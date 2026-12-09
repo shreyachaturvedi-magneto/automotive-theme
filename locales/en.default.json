@@ -108,7 +108,11 @@
   },
   "hero_globe": {
     "stats_label": "Network statistics",
-    "cities_label": "Regional distribution hubs"
+    "cities_label": "Regional distribution hubs",
+    "place_not_found": "Place not found"
+  },
+  "category_grid": {
+    "label": "Product categories"
   },
   "trust_bar": {
     "label": "Store guarantees"

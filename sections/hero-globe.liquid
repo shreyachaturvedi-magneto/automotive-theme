@@ -21,6 +21,12 @@
     aria-label="{{ 'hero_globe.cities_label' | t }}"
   {% endif %}
   data-hero-globe
+  data-globe-land-url="{{ 'globe-land.json' | asset_url }}"
+  data-geo-places-url="{{ 'geo-places.json' | asset_url }}"
+  data-center-lon="{{ section.settings.globe_center_lon }}"
+  data-center-lat="{{ section.settings.globe_center_lat }}"
+  data-rotation="{{ section.settings.globe_rotation }}"
+  data-not-found-label="{{ 'hero_globe.place_not_found' | t }}"
 >
   <div class="hero-globe__inner">
     <div class="hero-globe__copy">
@@ -118,16 +124,19 @@
           {%- if city_blocks.size > 0 -%}
             <div class="hero-globe__pins" aria-label="{{ 'hero_globe.cities_label' | t }}">
               {%- for block in city_blocks -%}
+                {%- assign display_label = block.settings.label | default: block.settings.place -%}
                 <div
                   class="hero-globe__pin{% if block.settings.highlight %} hero-globe__pin--highlight{% endif %}"
-                  style="left: {{ block.settings.x }}%; top: {{ block.settings.y }}%;"
+                  hidden
                   data-globe-city
-                  data-x="{{ block.settings.x }}"
-                  data-y="{{ block.settings.y }}"
+                  data-place="{{ block.settings.place | escape }}"
+                  data-label="{{ display_label | escape }}"
+                  data-lat="{{ block.settings.latitude | escape }}"
+                  data-lon="{{ block.settings.longitude | escape }}"
                   {{ block.shopify_attributes }}
                 >
-                  {%- if block.settings.name != blank -%}
-                    <span class="hero-globe__pin-tag">{{ block.settings.name }}</span>
+                  {%- if display_label != blank -%}
+                    <span class="hero-globe__pin-tag">{{ display_label }}</span>
                   {%- endif -%}
                   <span class="hero-globe__pin-dot" aria-hidden="true"></span>
                 </div>
@@ -403,6 +412,12 @@
     border-color: var(--color-accent);
   }
 
+  .hero-globe__pin--warning .hero-globe__pin-tag {
+    border-color: var(--color-warning);
+    background-color: var(--color-warning-container);
+    color: var(--color-on-warning-container);
+  }
+
   /* Tablet: 48rem to 64rem */
   @media (min-width: 48rem) {
     .hero-globe__inner {
@@ -535,6 +550,43 @@
       "id": "show_stats",
       "label": "t:labels.show_stats",
       "default": true
+    },
+    {
+      "type": "range",
+      "id": "globe_center_lon",
+      "min": -180,
+      "max": 180,
+      "step": 5,
+      "unit": "°",
+      "label": "t:labels.globe_center_lon",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "globe_center_lat",
+      "min": -60,
+      "max": 60,
+      "step": 5,
+      "unit": "°",
+      "label": "t:labels.globe_center_lat",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "globe_rotation",
+      "label": "t:labels.globe_rotation",
+      "info": "t:info.globe_rotation",
+      "options": [
+        {
+          "value": "off",
+          "label": "t:options.globe_rotation.off"
+        },
+        {
+          "value": "slow",
+          "label": "t:options.globe_rotation.slow"
+        }
+      ],
+      "default": "off"
     }
   ],
   "blocks": [
@@ -570,29 +622,25 @@
       "settings": [
         {
           "type": "text",
-          "id": "name",
-          "label": "t:labels.city_name",
+          "id": "place",
+          "label": "t:labels.city_place",
+          "info": "t:info.city_place",
           "default": "t:defaults.hero_globe.city_1_name"
         },
         {
-          "type": "range",
-          "id": "x",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "unit": "%",
-          "label": "t:labels.city_x",
-          "default": 50
+          "type": "text",
+          "id": "label",
+          "label": "t:labels.city_label"
         },
         {
-          "type": "range",
-          "id": "y",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "unit": "%",
-          "label": "t:labels.city_y",
-          "default": 50
+          "type": "text",
+          "id": "latitude",
+          "label": "t:labels.city_lat"
+        },
+        {
+          "type": "text",
+          "id": "longitude",
+          "label": "t:labels.city_lon"
         },
         {
           "type": "checkbox",
@@ -635,54 +683,42 @@
         {
           "type": "city",
           "settings": {
-            "name": "t:defaults.hero_globe.city_1_name",
-            "x": 37,
-            "y": 26,
+            "place": "t:defaults.hero_globe.city_1_name",
             "highlight": false
           }
         },
         {
           "type": "city",
           "settings": {
-            "name": "t:defaults.hero_globe.city_2_name",
-            "x": 19,
-            "y": 41,
-            "highlight": false
-          }
-        },
-        {
-          "type": "city",
-          "settings": {
-            "name": "t:defaults.hero_globe.city_3_name",
-            "x": 51,
-            "y": 40,
+            "place": "t:defaults.hero_globe.city_3_name",
             "highlight": true
           }
         },
         {
           "type": "city",
           "settings": {
-            "name": "t:defaults.hero_globe.city_4_name",
-            "x": 60,
-            "y": 47,
+            "place": "t:defaults.hero_globe.city_4_name",
             "highlight": false
           }
         },
         {
           "type": "city",
           "settings": {
-            "name": "t:defaults.hero_globe.city_5_name",
-            "x": 68,
-            "y": 57,
+            "place": "t:defaults.hero_globe.city_5_name",
             "highlight": false
           }
         },
         {
           "type": "city",
           "settings": {
-            "name": "t:defaults.hero_globe.city_6_name",
-            "x": 74,
-            "y": 72,
+            "place": "t:defaults.hero_globe.city_6_name",
+            "highlight": false
+          }
+        },
+        {
+          "type": "city",
+          "settings": {
+            "place": "t:defaults.hero_globe.city_2_name",
             "highlight": false
           }
         }

@@ -30,54 +30,42 @@
         "city-1": {
           "type": "city",
           "settings": {
-            "name": "Rotterdam",
-            "x": 37,
-            "y": 26,
+            "place": "Rotterdam",
             "highlight": false
           }
         },
         "city-2": {
           "type": "city",
           "settings": {
-            "name": "Houston",
-            "x": 19,
-            "y": 41,
-            "highlight": false
+            "place": "Dubai",
+            "highlight": true
           }
         },
         "city-3": {
           "type": "city",
           "settings": {
-            "name": "Dubai",
-            "x": 51,
-            "y": 40,
-            "highlight": true
+            "place": "Mumbai",
+            "highlight": false
           }
         },
         "city-4": {
           "type": "city",
           "settings": {
-            "name": "Mumbai",
-            "x": 60,
-            "y": 47,
+            "place": "Singapore",
             "highlight": false
           }
         },
         "city-5": {
           "type": "city",
           "settings": {
-            "name": "Singapore",
-            "x": 68,
-            "y": 57,
+            "place": "Sydney",
             "highlight": false
           }
         },
         "city-6": {
           "type": "city",
           "settings": {
-            "name": "Sydney",
-            "x": 74,
-            "y": 72,
+            "place": "Houston",
             "highlight": false
           }
         }
@@ -154,11 +142,71 @@
     "hero-vehicle-finder": {
       "type": "hero-vehicle-finder",
       "settings": {}
+    },
+    "category-grid": {
+      "type": "category-grid",
+      "blocks": {
+        "cat-1": {
+          "type": "category",
+          "settings": {
+            "icon": "brakes",
+            "title": "Brakes"
+          }
+        },
+        "cat-2": {
+          "type": "category",
+          "settings": {
+            "icon": "engine",
+            "title": "Engine"
+          }
+        },
+        "cat-3": {
+          "type": "category",
+          "settings": {
+            "icon": "wrench",
+            "title": "Suspension"
+          }
+        },
+        "cat-4": {
+          "type": "category",
+          "settings": {
+            "icon": "filter",
+            "title": "Filters"
+          }
+        },
+        "cat-5": {
+          "type": "category",
+          "settings": {
+            "icon": "bulb",
+            "title": "Lighting"
+          }
+        },
+        "cat-6": {
+          "type": "category",
+          "settings": {
+            "icon": "tools",
+            "title": "Accessories"
+          }
+        }
+      },
+      "block_order": [
+        "cat-1",
+        "cat-2",
+        "cat-3",
+        "cat-4",
+        "cat-5",
+        "cat-6"
+      ],
+      "settings": {
+        "columns_desktop": 6,
+        "show_shop_now": true
+      }
     }
   },
   "order": [
     "hero-globe",
     "trust-bar",
+    "category-grid",
     "hero-vehicle-finder"
   ]
 }
