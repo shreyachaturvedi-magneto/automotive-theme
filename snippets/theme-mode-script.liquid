@@ -1,0 +1,18 @@
+{%- comment -%}
+  Render FIRST in <head>, before any stylesheet. Sets data-theme before first paint
+  (saved choice, else the merchant default, else the visitor's device setting).
+{%- endcomment -%}
+<script>
+  (function () {
+    var root = document.documentElement;
+    var mode = 'light';
+    try {
+      var saved = localStorage.getItem('theme-mode');
+      var fallback = '{{ settings.default_mode }}';
+      if (saved === 'light' || saved === 'dark') mode = saved;
+      else if (fallback === 'dark') mode = 'dark';
+      else if (fallback === 'system') mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch (e) {}
+    root.setAttribute('data-theme', mode);
+  })();
+</script>

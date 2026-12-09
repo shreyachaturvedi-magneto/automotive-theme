@@ -1,0 +1,146 @@
+{%- comment -%}
+  GLOBAL TOKENS. With config/settings_schema.json this is the only place raw colours,
+  font names, sizes, radii, durations or easings may appear. Everything else uses var(--token).
+{%- endcomment -%}
+{% style %}
+  {% # Loads all font variations with display: swap %}
+  {{ settings.type_primary_font | font_face: font_display: 'swap' }}
+  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
+  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+
+  :root {
+    /* Type */
+    --font-primary--family: {{ settings.type_primary_font.family }}, {{ settings.type_primary_font.fallback_families }};
+    --font-primary--style: {{ settings.type_primary_font.style }};
+    --font-primary--weight: {{ settings.type_primary_font.weight }};
+    --font-body: var(--font-primary--family);
+    --font-heading: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+    --text-xs: 0.6875rem;
+    --text-sm: 0.75rem;
+    --text-base: 0.875rem;
+    --text-md: 0.9375rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.5rem;
+    --text-2xl: 2.5rem;
+    --text-hero: clamp(2.5rem, 6vw, 5.5rem);
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+    --weight-heavy: 800;
+    --leading-tight: 1.1;
+    --leading-snug: 1.25;
+    --leading-normal: 1.5;
+    --tracking-tight: -0.02em;
+    --tracking-label: 0.02em;
+
+    /* Space (4px base) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --grid-gap: var(--space-4);
+
+    /* Layout (existing Skeleton settings kept) */
+    --page-width: {{ settings.max_page_width }};
+    --page-margin: {{ settings.min_page_margin }}px;
+    --header-height: 5rem;
+    --icon-md: 2rem;
+    --card-min-xs: 10rem;
+    --card-min-sm: 12.5rem;
+    --card-min-md: 17.5rem;
+    --card-min-lg: 31.25rem;
+    --z-header: 100;
+    --z-drawer: 200;
+    --z-modal: 300;
+    --z-preloader: 1000;
+
+    /* Shape */
+    --radius-md: {{ settings.radius_md }}px;
+    --radius-sm: max(0px, calc(var(--radius-md) - 2px));
+    --radius-lg: calc(var(--radius-md) + 2px);
+    --radius-input: {{ settings.input_corner_radius }}px;
+    --radius-pill: 9999px;
+    --border-width: 1px;
+    --focus-width: 2px;
+    --shadow-sm: 0 1px 2px rgba(17, 19, 21, 0.06);
+    --shadow-md: 0 4px 12px rgba(17, 19, 21, 0.08);
+
+    /* Motion */
+    --dur-instant: 0.01ms;
+    --dur-fast: 100ms;
+    --dur-base: 180ms;
+    --dur-exit: 120ms;
+    --dur-slow: 600ms;
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    --ease-in: cubic-bezier(0.3, 0, 1, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+    /* Legacy Skeleton names, aliased so existing blocks keep working.
+       Delete once `grep -rn "color-background\|color-foreground\|style-border-radius-inputs" .` finds nothing. */
+    --color-background: var(--color-bg);
+    --color-foreground: var(--color-text);
+    --style-border-radius-inputs: var(--radius-input);
+  }
+
+  :root,
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --color-bg: {{ settings.light_bg }};
+    --color-surface: {{ settings.light_surface }};
+    --color-surface-sunken: {{ settings.light_surface_sunken }};
+    --color-surface-tint: {{ settings.light_surface_tint }};
+    --color-text: {{ settings.light_text }};
+    --color-text-muted: {{ settings.light_text_muted }};
+    --color-border: {{ settings.light_border }};
+    --color-border-strong: {{ settings.light_border_strong }};
+    --color-accent: {{ settings.light_accent }};
+    --color-accent-hover: {{ settings.light_accent_hover }};
+    --color-on-accent: {{ settings.light_on_accent }};
+    --color-accent-text: {{ settings.light_accent_text }};
+    --color-fits: {{ settings.light_fits }};
+    --color-fits-container: {{ settings.light_fits_container }};
+    --color-on-fits-container: {{ settings.light_on_fits_container }};
+    --color-doesnt-fit: {{ settings.light_doesnt_fit }};
+    --color-doesnt-fit-container: {{ settings.light_doesnt_fit_container }};
+    --color-on-doesnt-fit-container: {{ settings.light_on_doesnt_fit_container }};
+    --color-warning: {{ settings.light_warning }};
+    --color-warning-container: {{ settings.light_warning_container }};
+    --color-on-warning-container: {{ settings.light_on_warning_container }};
+    --color-focus: var(--color-accent-text);
+    --color-overlay: rgba(17, 19, 21, 0.5);
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-bg: {{ settings.dark_bg }};
+    --color-surface: {{ settings.dark_surface }};
+    --color-surface-sunken: {{ settings.dark_surface_sunken }};
+    --color-surface-tint: {{ settings.dark_surface_tint }};
+    --color-text: {{ settings.dark_text }};
+    --color-text-muted: {{ settings.dark_text_muted }};
+    --color-border: {{ settings.dark_border }};
+    --color-border-strong: {{ settings.dark_border_strong }};
+    --color-accent: {{ settings.dark_accent }};
+    --color-accent-hover: {{ settings.dark_accent_hover }};
+    --color-on-accent: {{ settings.dark_on_accent }};
+    --color-accent-text: {{ settings.dark_accent_text }};
+    --color-fits: {{ settings.dark_fits }};
+    --color-fits-container: {{ settings.dark_fits_container }};
+    --color-on-fits-container: {{ settings.dark_on_fits_container }};
+    --color-doesnt-fit: {{ settings.dark_doesnt_fit }};
+    --color-doesnt-fit-container: {{ settings.dark_doesnt_fit_container }};
+    --color-on-doesnt-fit-container: {{ settings.dark_on_doesnt_fit_container }};
+    --color-warning: {{ settings.dark_warning }};
+    --color-warning-container: {{ settings.dark_warning_container }};
+    --color-on-warning-container: {{ settings.dark_on_warning_container }};
+    --color-focus: var(--color-accent-text);
+    --color-overlay: rgba(10, 11, 13, 0.7);
+  }
+{% endstyle %}
