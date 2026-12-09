@@ -22,6 +22,11 @@
           %}
         {% endif %}
         <div class="collection-product__content">
+          {%- if product.available == false and settings.show_sold_out_badge -%}
+            <span class="badge badge--sold-out">{{ 'products.sold_out' | t }}</span>
+          {%- elsif product.compare_at_price > product.price -%}
+            <span class="badge badge--sale">{{ 'products.on_sale' | t }}</span>
+          {%- endif -%}
           <p>{{ product.title | escape | link_to: product.url }}</p>
           <p>{{ product.price | money }}</p>
         </div>
@@ -35,7 +40,13 @@
 {% stylesheet %}
   .collection-products {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--card-min-md), 1fr));
+    gap: var(--grid-gap);
+    padding-block: var(--section-spacing);
+  }
+  .collection-product {
+    border-radius: var(--radius-card);
+    overflow: hidden;
   }
 {% endstylesheet %}
 

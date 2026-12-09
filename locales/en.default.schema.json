@@ -1,6 +1,8 @@
 {
   "general": {
     "404": "Not found",
+    "announcement": "Announcement",
+    "announcement_bar": "Announcement bar",
     "article": "Article",
     "block": "Block",
     "blog": "Blog",
@@ -33,23 +35,32 @@
     "theme": "Theme",
     "typography": "Typography",
     "appearance": "Appearance",
+    "badges": "Badges",
+    "buttons_and_inputs": "Buttons and inputs",
     "heading": "Heading",
+    "logo": "Logo",
+    "motion": "Motion",
+    "social_media": "Social media",
     "colors_light": "Light mode colours",
     "colors_dark": "Dark mode colours"
   },
   "labels": {
     "alignment": "Alignment",
+    "animation": "Animation",
+    "autoplay": "Autoplay",
     "background": "Background",
     "foreground": "Foreground",
     "grid_gap": "Grid spacing",
     "grid_item_width": "Grid item width",
     "input_corner_radius": "Input corner radius",
     "layout_direction": "Layout direction",
+    "link": "Link",
     "menu": "Menu",
     "padding": "Padding",
     "page_margin": "Page margin",
     "page_width": "Page width",
     "show_payment_icons": "Show payment icons",
+    "show_arrows": "Show Arrows",
     "text_style": "Text style",
     "text": "Text",
     "default_mode": "Default colour mode",
@@ -80,6 +91,29 @@
     "wholesale_url": "Wholesale link URL",
     "tagline": "Tagline",
     "logo": "Logo image",
+    "logo_inverse": "Dark mode logo",
+    "logo_width_desktop": "Desktop logo width",
+    "logo_width_mobile": "Mobile logo width",
+    "show_logo_mark": "Show logo mark",
+    "type_base_size": "Base font size",
+    "type_heading_weight": "Heading weight",
+    "button_radius": "Button corner radius",
+    "button_text_transform": "Button text case",
+    "section_spacing": "Section spacing",
+    "card_radius": "Card corner radius",
+    "cart_type": "Cart type",
+    "cart_note": "Enable order note",
+    "free_shipping_threshold": "Free shipping threshold",
+    "social_instagram": "Instagram",
+    "social_facebook": "Facebook",
+    "social_youtube": "YouTube",
+    "social_tiktok": "TikTok",
+    "social_x_twitter": "X (Twitter)",
+    "social_linkedin": "LinkedIn",
+    "badge_sale_style": "Sale badge style",
+    "show_sold_out_badge": "Show sold-out badge",
+    "enable_animations": "Enable animations",
+    "rotation_speed": "Seconds between messages",
     "sticky_header": "Enable sticky header"
   },
   "options": {
@@ -87,6 +121,12 @@
       "left": "Left",
       "center": "Center",
       "right": "Right"
+    },
+    "motion": {
+      "fade": "Fade",
+      "slide": "Slide",
+      "slide_up": "Slide up",
+      "zoom": "Zoom"
     },
     "direction": {
       "horizontal": "Horizontal",
@@ -109,6 +149,40 @@
       "system": "Follow visitor's device",
       "light": "Light",
       "dark": "Dark"
+    },
+    "heading_weight": {
+      "normal": "Normal",
+      "semibold": "Semibold",
+      "bold": "Bold"
+    },
+    "button_text_transform": {
+      "none": "Normal",
+      "uppercase": "Uppercase"
+    },
+    "cart_type": {
+      "drawer": "Drawer",
+      "page": "Page"
+    },
+    "badge_sale_style": {
+      "accent": "Accent",
+      "warning": "Warning"
     }
+  },
+  "info": {
+    "logo": "Main logo shown in light mode.",
+    "logo_inverse": "Optional logo shown in dark mode. Falls back to the main logo when empty.",
+    "show_logo_mark": "Shows the small emblem beside the store name when no logo image is uploaded.",
+    "type_base_size": "Sets the base body text size across the store.",
+    "type_heading_weight": "Font weight used for headings, subject to weights supported by the heading font.",
+    "button_text_transform": "Choose whether button labels stay in their written case or appear in all caps.",
+    "section_spacing": "Vertical space between page sections.",
+    "card_radius": "Corner roundness applied to product and content cards.",
+    "cart_type": "Choose whether the cart opens as a slide-out drawer or a full page.",
+    "cart_note": "Lets customers include order or delivery instructions on the cart page.",
+    "free_shipping_threshold": "Used by a future progress bar.",
+    "social_url": "Enter your full profile URL. Leave blank to hide.",
+    "badge_sale_style": "Colour style used for sale badges.",
+    "show_sold_out_badge": "Displays a badge on out-of-stock products.",
+    "enable_animations": "Turn off to disable UI transitions and animations. Visitors with reduced-motion enabled always get minimal motion."
   }
 }

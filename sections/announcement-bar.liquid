@@ -1,0 +1,434 @@
+{%- liquid
+  assign wholesale_href = section.settings.wholesale_url | default: routes.account_login_url
+  assign anim = section.settings.animation
+  assign valid_count = 0
+  for block in section.blocks
+    if block.settings.text != blank
+      assign valid_count = valid_count | plus: 1
+    endif
+  endfor
+  assign show_arrows = false
+  if valid_count > 1 and section.settings.show_arrows
+    assign show_arrows = true
+  endif
+-%}
+
+{%- if valid_count > 0 or section.settings.wholesale_label != blank -%}
+  <div
+    class="announcement-bar full-width"
+    role="region"
+    aria-label="{{ 'announcement_bar.label' | t }}"
+    data-section-id="{{ section.id }}"
+    data-animation="{{ anim }}"
+    data-autoplay="{{ section.settings.autoplay }}"
+    data-speed="{{ section.settings.speed }}"
+  >
+    <div class="announcement-bar__inner">
+      {%- if valid_count > 0 -%}
+        <div class="announcement-bar__center">
+          {%- if show_arrows -%}
+            <button
+              type="button"
+              class="announcement-bar__arrow"
+              aria-label="{{ 'announcement_bar.previous' | t }}"
+              data-announcement-prev
+            >
+              {{- 'icon-chevron-left.svg' | inline_asset_content -}}
+            </button>
+          {%- endif -%}
+
+          <div
+            class="announcement-bar__viewport"
+            aria-live="{% if section.settings.autoplay %}off{% else %}polite{% endif %}"
+            aria-atomic="true"
+            data-announcement-viewport
+          >
+            {%- assign first_rendered = false -%}
+            {%- for block in section.blocks -%}
+              {%- if block.settings.text != blank -%}
+                {%- assign is_first = false -%}
+                {%- unless first_rendered -%}
+                  {%- assign is_first = true -%}
+                  {%- assign first_rendered = true -%}
+                {%- endunless -%}
+                <div
+                  class="announcement-bar__item{% if is_first %} is-active{% endif %}"
+                  data-announcement-item
+                  data-block-id="{{ block.id }}"
+                  {% unless is_first %}
+                    hidden
+                    aria-hidden="true"
+                  {% endunless %}
+                  {{ block.shopify_attributes }}
+                >
+                  {%- if block.settings.link != blank -%}
+                    <a
+                      href="{{ block.settings.link }}"
+                      class="announcement-bar__link"
+                      {% unless is_first %}tabindex="-1"{% endunless %}
+                    >
+                      {{- block.settings.text -}}
+                    </a>
+                  {%- else -%}
+                    <span class="announcement-bar__text">{{ block.settings.text }}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+
+          {%- if show_arrows -%}
+            <button
+              type="button"
+              class="announcement-bar__arrow"
+              aria-label="{{ 'announcement_bar.next' | t }}"
+              data-announcement-next
+            >
+              {{- 'icon-chevron-right.svg' | inline_asset_content -}}
+            </button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.wholesale_label != blank -%}
+        <a href="{{ wholesale_href }}" class="announcement-bar__wholesale">
+          <span>{{ section.settings.wholesale_label }}</span>
+          <span class="announcement-bar__wholesale-icon" aria-hidden="true">
+            {{- 'icon-arrow-right.svg' | inline_asset_content -}}
+          </span>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <script src="{{ 'announcement-bar.js' | asset_url }}" type="module" defer></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .announcement-bar {
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text);
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+
+  .announcement-bar :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .announcement-bar__inner {
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding-inline: var(--space-3);
+    min-height: var(--control-height);
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .announcement-bar__center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .announcement-bar__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: var(--control-height);
+    min-height: var(--control-height);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .announcement-bar__arrow:hover {
+    background-color: var(--color-surface-tint);
+    color: var(--color-text);
+  }
+
+  .announcement-bar__arrow svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .announcement-bar__viewport {
+    display: grid;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    align-items: center;
+  }
+
+  .announcement-bar__item {
+    grid-area: 1 / 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transform: none;
+  }
+
+  .announcement-bar__item[hidden] {
+    display: none;
+  }
+
+  .announcement-bar__item.is-active,
+  .announcement-bar__item.is-exiting {
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      opacity var(--dur-base) var(--ease-out);
+  }
+
+  .announcement-bar[data-animation='fade'] .announcement-bar__item.is-entering,
+  .announcement-bar[data-animation='fade'] .announcement-bar__item.is-exiting {
+    opacity: 0;
+  }
+
+  .announcement-bar[data-animation='slide'] .announcement-bar__item.is-entering {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+
+  .announcement-bar[data-animation='slide'] .announcement-bar__item.is-exiting {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+
+  .announcement-bar[data-animation='slide_up'] .announcement-bar__item.is-entering {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  .announcement-bar[data-animation='slide_up'] .announcement-bar__item.is-exiting {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  .announcement-bar[data-animation='zoom'] .announcement-bar__item.is-entering {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  .announcement-bar[data-animation='zoom'] .announcement-bar__item.is-exiting {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+
+  .announcement-bar__text,
+  .announcement-bar__link {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    line-height: var(--leading-snug);
+    text-align: center;
+    color: var(--color-text);
+  }
+
+  .announcement-bar__link {
+    text-decoration: none;
+  }
+
+  .announcement-bar__link:hover {
+    text-decoration: underline;
+  }
+
+  /* Hidden on mobile because the header drawer already carries the wholesale link */
+  .announcement-bar__wholesale {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .announcement-bar__inner {
+      padding-inline: var(--page-margin);
+      min-height: var(--bar-height);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .announcement-bar__center {
+      grid-column: 2;
+      justify-self: center;
+      width: auto;
+      max-width: 100%;
+      gap: var(--space-3);
+    }
+
+    .announcement-bar__arrow {
+      min-width: var(--control-height-sm);
+      min-height: var(--control-height-sm);
+      width: var(--control-height-sm);
+      height: var(--control-height-sm);
+    }
+
+    .announcement-bar__wholesale {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      grid-column: 3;
+      justify-self: end;
+      color: var(--color-accent-text);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-snug);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+
+    .announcement-bar__wholesale:hover {
+      text-decoration: underline;
+    }
+
+    .announcement-bar__wholesale-icon {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .announcement-bar__wholesale-icon svg {
+      width: var(--icon-xs);
+      height: var(--icon-xs);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .announcement-bar__center {
+      gap: var(--space-4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .announcement-bar *,
+    .announcement-bar *::before,
+    .announcement-bar *::after {
+      animation-duration: var(--dur-instant);
+      transition-duration: var(--dur-instant);
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.announcement_bar",
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "select",
+      "id": "animation",
+      "label": "t:labels.animation",
+      "options": [
+        {
+          "value": "fade",
+          "label": "t:options.motion.fade"
+        },
+        {
+          "value": "slide",
+          "label": "t:options.motion.slide"
+        },
+        {
+          "value": "slide_up",
+          "label": "t:options.motion.slide_up"
+        },
+        {
+          "value": "zoom",
+          "label": "t:options.motion.zoom"
+        }
+      ],
+      "default": "fade"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:labels.autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "t:labels.rotation_speed",
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "t:labels.show_arrows",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "wholesale_label",
+      "label": "t:labels.wholesale_label",
+      "default": "Wholesale login"
+    },
+    {
+      "type": "url",
+      "id": "wholesale_url",
+      "label": "t:labels.wholesale_url"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "t:general.announcement",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:labels.announcement_text",
+          "default": "Free shipping on orders over $100"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.announcement_bar",
+      "blocks": [
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "Free shipping on orders over $100"
+          }
+        },
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "Same-day dispatch on orders before 3 PM"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

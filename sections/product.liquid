@@ -12,6 +12,11 @@
 </div>
 
 <div class="product-info">
+  {%- if product.available == false and settings.show_sold_out_badge -%}
+    <span class="badge badge--sold-out">{{ 'products.sold_out' | t }}</span>
+  {%- elsif product.compare_at_price > product.price -%}
+    <span class="badge badge--sale">{{ 'products.on_sale' | t }}</span>
+  {%- endif -%}
   <h1>{{ product.title }}</h1>
   <p>{{ product.price | money }}</p>
   <p>{{ product.description }}</p>

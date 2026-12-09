@@ -34,6 +34,15 @@ select {
   border-radius: var(--radius-input);
 }
 
+button,
+input[type='submit'],
+input[type='button'],
+.button {
+  font: inherit;
+  border-radius: var(--radius-button);
+  text-transform: var(--button-text-transform);
+}
+
 select {
   background-color: var(--color-surface);
   color: currentcolor;
@@ -88,6 +97,7 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
+  font-weight: var(--weight-heading);
   line-height: var(--leading-snug);
   letter-spacing: var(--tracking-tight);
 }
@@ -142,6 +152,35 @@ a {
 /* Child elements that use the full-width utility class span the entire viewport. */
 .shopify-section > .full-width {
   grid-column: 1 / -1;
+}
+
+/** Badges & Cards */
+.card {
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-tight);
+}
+
+.badge--sale {
+  background-color: var(--badge-sale-bg);
+  color: var(--badge-sale-text);
+}
+
+.badge--sold-out {
+  background-color: var(--badge-sold-out-bg);
+  color: var(--badge-sold-out-text);
+  border: var(--border-width) solid var(--color-border);
 }
 
 /** Light / dark mode toggle */

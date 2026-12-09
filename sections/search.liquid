@@ -53,7 +53,13 @@
 {% stylesheet %}
   .search-results {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--card-min-sm), 1fr));
+    gap: var(--grid-gap);
+    padding-block: var(--section-spacing);
+  }
+  .search-result {
+    border-radius: var(--radius-card);
+    overflow: hidden;
   }
   .search-results .prev,
   .search-results .page,

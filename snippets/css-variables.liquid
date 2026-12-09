@@ -2,6 +2,27 @@
   GLOBAL TOKENS. With config/settings_schema.json this is the only place raw colours,
   font names, sizes, radii, durations or easings may appear. Everything else uses var(--token).
 {%- endcomment -%}
+{%- liquid
+  case settings.type_heading_weight
+    when 'normal'
+      assign heading_weight_num = '400'
+      assign heading_weight_token = 'var(--weight-regular)'
+    when 'semibold'
+      assign heading_weight_num = '600'
+      assign heading_weight_token = 'var(--weight-semibold)'
+    else
+      assign heading_weight_num = '700'
+      assign heading_weight_token = 'var(--weight-bold)'
+  endcase
+
+  if settings.badge_sale_style == 'warning'
+    assign badge_sale_bg = 'var(--color-warning-container)'
+    assign badge_sale_text = 'var(--color-on-warning-container)'
+  else
+    assign badge_sale_bg = 'var(--color-accent)'
+    assign badge_sale_text = 'var(--color-on-accent)'
+  endif
+-%}
 {% style %}
   {% # Loads all font variations with display: swap %}
   {{ settings.type_primary_font | font_face: font_display: 'swap' }}
@@ -9,6 +30,7 @@
   {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
   {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
   {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+  {{ settings.type_heading_font | font_modify: 'weight', heading_weight_num | font_face: font_display: 'swap' }}
 
   :root {
     /* Type */
@@ -19,7 +41,7 @@
     --font-heading: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
     --text-xs: 0.6875rem;
     --text-sm: 0.75rem;
-    --text-base: 0.875rem;
+    --text-base: {{ settings.type_base_size }}px;
     --text-md: 0.9375rem;
     --text-lg: 1.125rem;
     --text-xl: 1.5rem;
@@ -30,6 +52,7 @@
     --weight-semibold: 600;
     --weight-bold: 700;
     --weight-heavy: 800;
+    --weight-heading: {{ heading_weight_token }};
     --leading-tight: 1.1;
     --leading-snug: 1.25;
     --leading-normal: 1.5;
@@ -51,9 +74,14 @@
     /* Layout (existing Skeleton settings kept) */
     --page-width: {{ settings.max_page_width }};
     --page-margin: {{ settings.min_page_margin }}px;
+    --section-spacing: {{ settings.section_spacing }}px;
     --header-height: 5rem;
+    --bar-height: 2.25rem;
     --control-height: 2.75rem;
+    --control-height-sm: 1.75rem;
     --logo-mark-size: 2.25rem;
+    --logo-width-desktop: {{ settings.logo_width_desktop }}px;
+    --logo-width-mobile: {{ settings.logo_width_mobile }}px;
     --badge-size: 1.25rem;
     --icon-xs: 1rem;
     --icon-sm: 1.125rem;
@@ -67,11 +95,15 @@
     --z-drawer: 200;
     --z-modal: 300;
     --z-preloader: 1000;
+    --drawer-width: min(20rem, calc(100vw - var(--space-12)));
 
-    /* Shape */
+    /* Shape & Controls */
     --radius-md: {{ settings.radius_md }}px;
     --radius-sm: max(0px, calc(var(--radius-md) - 2px));
     --radius-lg: calc(var(--radius-md) + 2px);
+    --radius-card: {{ settings.card_radius }}px;
+    --radius-button: {{ settings.button_radius }}px;
+    --button-text-transform: {{ settings.button_text_transform }};
     --radius-input: {{ settings.input_corner_radius }}px;
     --radius-pill: 9999px;
     --border-width: 1px;
@@ -81,10 +113,17 @@
 
     /* Motion */
     --dur-instant: 0.01ms;
-    --dur-fast: 100ms;
-    --dur-base: 180ms;
-    --dur-exit: 120ms;
-    --dur-slow: 600ms;
+    {% if settings.enable_animations %}
+      --dur-fast: 100ms;
+      --dur-base: 180ms;
+      --dur-exit: 120ms;
+      --dur-slow: 600ms;
+    {% else %}
+      --dur-fast: var(--dur-instant);
+      --dur-base: var(--dur-instant);
+      --dur-exit: var(--dur-instant);
+      --dur-slow: var(--dur-instant);
+    {% endif %}
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
     --ease-in: cubic-bezier(0.3, 0, 1, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -124,6 +163,10 @@
     --color-accent-tint: color-mix(in srgb, var(--color-accent) 10%, transparent);
     --color-accent-border: color-mix(in srgb, var(--color-accent) 30%, transparent);
     --color-overlay: rgba(17, 19, 21, 0.5);
+    --badge-sale-bg: {{ badge_sale_bg }};
+    --badge-sale-text: {{ badge_sale_text }};
+    --badge-sold-out-bg: var(--color-surface-sunken);
+    --badge-sold-out-text: var(--color-text-muted);
   }
 
   :root[data-theme='dark'] {
@@ -151,5 +194,14 @@
     --color-on-warning-container: {{ settings.dark_on_warning_container }};
     --color-focus: var(--color-accent-text);
     --color-overlay: rgba(10, 11, 13, 0.7);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --dur-fast: var(--dur-instant);
+      --dur-base: var(--dur-instant);
+      --dur-exit: var(--dur-instant);
+      --dur-slow: var(--dur-instant);
+    }
   }
 {% endstyle %}

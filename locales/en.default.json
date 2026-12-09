@@ -15,9 +15,24 @@
   },
   "cart": {
     "checkout": "Checkout",
+    "note_label": "Order note",
+    "note_placeholder": "Add special instructions for your order",
     "title": "Cart",
     "update": "Update",
     "remove": "Remove"
+  },
+  "products": {
+    "on_sale": "Sale",
+    "sold_out": "Sold out"
+  },
+  "social": {
+    "label": "Social media",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "x_twitter": "X (Twitter)",
+    "linkedin": "LinkedIn"
   },
   "customers": {
     "login": {
@@ -29,6 +44,9 @@
   },
   "collections": {
     "title": "Collections"
+  },
+  "footer": {
+    "nav_label": "Footer navigation"
   },
   "gift_card": {
     "add_to_apple_wallet": "Add to Apple Wallet",
@@ -52,16 +70,26 @@
   "accessibility": {
     "theme_toggle": "Switch between light and dark mode"
   },
+  "announcement_bar": {
+    "label": "Announcements",
+    "next": "Next announcement",
+    "previous": "Previous announcement"
+  },
   "header": {
     "account": "Account",
+    "appearance": "Theme",
     "cart": "Cart",
     "cart_items_count": {
       "one": "{{ count }} item in cart",
       "other": "{{ count }} items in cart"
     },
     "garage": "Garage",
+    "menu_close": "Close menu",
+    "menu_open": "Open menu",
+    "menu_title": "Menu",
     "nav_label": "Category navigation",
     "search_label": "Search products",
+    "search_open": "Search",
     "search_placeholder": "Search by part name, number or OEM"
   }
 }

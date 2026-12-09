@@ -26,6 +26,17 @@
     {% endfor %}
   </table>
 
+  {%- if settings.cart_note -%}
+    <div class="cart__note">
+      <label for="CartNote-{{ section.id }}">{{ 'cart.note_label' | t }}</label>
+      <textarea
+        id="CartNote-{{ section.id }}"
+        name="note"
+        placeholder="{{ 'cart.note_placeholder' | t }}"
+      >{{ cart.note }}</textarea>
+    </div>
+  {%- endif -%}
+
   <input type="submit" name="checkout" value="{{ 'cart.checkout' | t }}">
 </form>
 
