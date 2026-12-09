@@ -23,7 +23,10 @@
   },
   "products": {
     "on_sale": "Sale",
-    "sold_out": "Sold out"
+    "sold_out": "Sold out",
+    "fits_vehicle": "Fits your vehicle",
+    "compare": "Compare",
+    "compare_add_aria": "Add {{ title }} to compare"
   },
   "social": {
     "label": "Social media",

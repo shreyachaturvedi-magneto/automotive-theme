@@ -201,12 +201,24 @@
         "columns_desktop": 6,
         "show_shop_now": true
       }
+    },
+    "product_row": {
+      "type": "product-row",
+      "settings": {
+        "heading": "Best sellers in Brakes",
+        "products_count": 4,
+        "columns_desktop": 4,
+        "show_fits_demo": true,
+        "show_compare": true,
+        "show_colors": true
+      }
     }
   },
   "order": [
     "hero-globe",
     "trust-bar",
     "category-grid",
+    "product_row",
     "hero-vehicle-finder"
   ]
 }

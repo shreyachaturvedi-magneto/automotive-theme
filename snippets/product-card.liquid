@@ -1,0 +1,343 @@
+{%- comment -%}
+  Product card. Params: product, show_fits, show_compare, show_colors.
+  "Fits your vehicle" and "Compare" are placeholders until the vehicle store exists.
+{%- endcomment -%}
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign sku = variant.sku
+  assign specs = product.metafields.custom.specs.value
+  assign variant_label = variant.title
+  if variant_label == 'Default Title'
+    assign variant_label = blank
+  endif
+  assign color_option = nil
+  for option in product.options_with_values
+    assign option_key = option.name | downcase
+    if option_key == 'color' or option_key == 'colour' or option_key == 'finish'
+      assign color_option = option
+      break
+    endif
+  endfor
+  assign on_sale = false
+  if variant.compare_at_price > variant.price
+    assign on_sale = true
+  endif
+  assign image = product.featured_image
+  assign image_alt = image.alt | default: product.title
+-%}
+
+<article class="product-card" data-product-id="{{ product.id }}">
+  <div class="product-card__head">
+    <div class="product-card__meta">
+      {%- if sku != blank -%}
+        <span class="product-card__sku">{{ sku }}</span>
+      {%- else -%}
+        <span></span>
+      {%- endif -%}
+      {%- if show_fits -%}
+        <button type="button" class="product-card__fits" data-fitment-badge data-product-id="{{ product.id }}">
+          {{- 'icon-check-circle.svg' | inline_asset_content -}}
+          <span>{{ 'products.fits_vehicle' | t }}</span>
+        </button>
+      {%- endif -%}
+    </div>
+    <h3 class="product-card__title">
+      <a href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+  </div>
+
+  <a class="product-card__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+    {%- if image -%}
+      {{
+        image
+        | image_url: width: 640
+        | image_tag:
+          loading: 'lazy',
+          widths: '320, 480, 640',
+          sizes: '(min-width: 64rem) 25vw, (min-width: 48rem) 50vw, 80vw',
+          alt: image_alt
+      }}
+    {%- endif -%}
+  </a>
+
+  <div class="product-card__info">
+    {%- if variant_label != blank -%}
+      <p class="product-card__variant">{{ variant_label }}</p>
+    {%- endif -%}
+    {%- if specs != blank -%}
+      <p class="product-card__specs">{{ specs }}</p>
+    {%- endif -%}
+    {%- if show_colors and color_option -%}
+      <ul class="product-card__swatches" role="list" aria-label="{{ color_option.name | escape }}">
+        {%- for value in color_option.values limit: 6 -%}
+          <li
+            class="product-card__swatch{% if value.selected %} is-selected{% endif %}"
+            title="{{ value | escape }}"
+            {% if value.swatch.color %}style="--swatch-color: {{ value.swatch.color }}"{% endif %}
+          >
+            <span class="product-card__sr">{{ value | escape }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+
+  <div class="product-card__foot">
+    {%- if product.available -%}
+      <p class="product-card__price">
+        <span class="product-card__price-tag">{{ variant.price | money }}</span>
+        {%- if on_sale -%}
+          <s class="product-card__compare-at">{{ variant.compare_at_price | money }}</s>
+        {%- endif -%}
+      </p>
+    {%- else -%}
+      <span class="product-card__sold-out">{{ 'products.sold_out' | t }}</span>
+    {%- endif -%}
+    {%- if show_compare -%}
+      <button
+        type="button"
+        class="product-card__compare"
+        data-compare-add
+        data-product-id="{{ product.id }}"
+        aria-label="{{ 'products.compare_add_aria' | t: title: product.title }}"
+      >
+        <span aria-hidden="true">+</span>
+        <span>{{ 'products.compare' | t }}</span>
+      </button>
+    {%- endif -%}
+  </div>
+</article>
+
+{% stylesheet %}
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+
+  .product-card:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .product-card a:focus-visible,
+  .product-card button:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .product-card__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+
+  .product-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .product-card__sku {
+    padding: var(--space-1) var(--space-2);
+    background-color: var(--color-surface-tint);
+    color: var(--color-accent-text);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+  }
+
+  .product-card__fits {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--control-height-sm);
+    padding: 0 var(--space-2);
+    background-color: var(--color-surface-tint);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    cursor: pointer;
+  }
+
+  .product-card__fits svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+    flex-shrink: 0;
+  }
+
+  .product-card__title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    text-transform: uppercase;
+  }
+
+  .product-card__title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .product-card__title a:hover {
+    text-decoration: underline;
+  }
+
+  .product-card__media {
+    display: block;
+    aspect-ratio: var(--card-image-aspect);
+    background-color: var(--color-bg);
+    border-block: var(--border-width) solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .product-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .product-card:hover .product-card__media img {
+    transform: scale(1.03);
+  }
+
+  .product-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+  }
+
+  .product-card__variant {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text);
+  }
+
+  .product-card__specs {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .product-card__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .product-card__swatch {
+    width: var(--swatch-size);
+    height: var(--swatch-size);
+    background-color: var(--swatch-color, var(--color-surface-sunken));
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+  }
+
+  .product-card__swatch.is-selected {
+    outline: var(--border-width) solid var(--color-text-muted);
+    outline-offset: var(--border-width);
+  }
+
+  .product-card__sr {
+    position: absolute;
+    width: var(--border-width);
+    height: var(--border-width);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .product-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: auto;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .product-card__price {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .product-card__price-tag {
+    padding: var(--space-1) var(--space-2);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .product-card__compare-at {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .product-card__sold-out {
+    padding: var(--space-1) var(--space-2);
+    background-color: var(--badge-sold-out-bg);
+    color: var(--badge-sold-out-text);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .product-card__compare {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .product-card__compare:hover {
+    background-color: var(--color-surface-tint);
+  }
+
+  .product-card--empty {
+    min-height: var(--card-min-md);
+    box-shadow: none;
+    background-color: var(--color-surface);
+  }
+{% endstylesheet %}

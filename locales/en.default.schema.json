@@ -51,7 +51,8 @@
     "motion": "Motion",
     "social_media": "Social media",
     "colors_light": "Light mode colours",
-    "colors_dark": "Dark mode colours"
+    "colors_dark": "Dark mode colours",
+    "product_row": "Product row"
   },
   "labels": {
     "alignment": "Alignment",
@@ -161,7 +162,14 @@
     "globe_center_lat": "Globe centre latitude",
     "globe_rotation": "Globe rotation",
     "rotation_speed": "Seconds between messages",
-    "sticky_header": "Enable sticky header"
+    "sticky_header": "Enable sticky header",
+    "collection": "Collection",
+    "products_count": "Number of products",
+    "view_all_label": "View all label",
+    "view_all_url": "View all link (optional)",
+    "show_fits_demo": "Show \"Fits your vehicle\" badge",
+    "show_compare": "Show Compare button",
+    "show_colors": "Show colour options"
   },
   "options": {
     "alignment": {
@@ -195,11 +203,6 @@
       "columns_desktop": "Desktop columns",
       "show_shop_now": "Show 'Shop now' link",
       "image": "Image",
-    "subheading": "Subheading",
-    "shop_now_label": "Shop now label",
-    "columns_desktop": "Desktop columns",
-    "show_shop_now": "Show 'Shop now' link",
-    "image": "Image",
       "normal": "Normal text"
     },
     "default_mode": {
@@ -253,22 +256,6 @@
       "battery": "Battery",
       "oil": "Oil",
       "steering": "Steering"
-    },
-    "globe_rotation": {
-      "off": "Off",
-      "slow": "Slow"
-    },
-    "category_icon": {
-      "brakes": "Brakes",
-      "engine": "Engine",
-      "wrench": "Wrench",
-      "filter": "Filter",
-      "bulb": "Bulb",
-      "tools": "Tools",
-      "tyre": "Tyre",
-      "battery": "Battery",
-      "oil": "Oil",
-      "steering": "Steering"
     }
   },
   "info": {
@@ -294,7 +281,8 @@
     "stat_suffix": "Optional text shown after the number, such as +.",
     "city_place": "Type a city, state or country; use latitude and longitude for anything not found.",
     "city_highlight": "Gives this city's label an accent border.",
-    "globe_rotation": "Slowly rotates the globe. Uses more battery."
+    "globe_rotation": "Slowly rotates the globe. Uses more battery.",
+    "show_fits_demo": "Placeholder until the vehicle selector exists. Shows the badge on every card."
   },
   "defaults": {
     "hero_vehicle_finder": {
