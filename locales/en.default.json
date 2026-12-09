@@ -51,5 +51,17 @@
   },
   "accessibility": {
     "theme_toggle": "Switch between light and dark mode"
+  },
+  "header": {
+    "account": "Account",
+    "cart": "Cart",
+    "cart_items_count": {
+      "one": "{{ count }} item in cart",
+      "other": "{{ count }} items in cart"
+    },
+    "garage": "Garage",
+    "nav_label": "Category navigation",
+    "search_label": "Search products",
+    "search_placeholder": "Search by part name, number or OEM"
   }
 }

@@ -35,6 +35,7 @@
     --leading-normal: 1.5;
     --tracking-tight: -0.02em;
     --tracking-label: 0.02em;
+    --tracking-wide: 0.08em;
 
     /* Space (4px base) */
     --space-1: 0.25rem;
@@ -51,7 +52,13 @@
     --page-width: {{ settings.max_page_width }};
     --page-margin: {{ settings.min_page_margin }}px;
     --header-height: 5rem;
+    --control-height: 2.75rem;
+    --logo-mark-size: 2.25rem;
+    --badge-size: 1.25rem;
+    --icon-xs: 1rem;
+    --icon-sm: 1.125rem;
     --icon-md: 2rem;
+    --icon-stroke-width: 1.75;
     --card-min-xs: 10rem;
     --card-min-sm: 12.5rem;
     --card-min-md: 17.5rem;
@@ -114,6 +121,8 @@
     --color-warning-container: {{ settings.light_warning_container }};
     --color-on-warning-container: {{ settings.light_on_warning_container }};
     --color-focus: var(--color-accent-text);
+    --color-accent-tint: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    --color-accent-border: color-mix(in srgb, var(--color-accent) 30%, transparent);
     --color-overlay: rgba(17, 19, 21, 0.5);
   }
 

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="var(--icon-stroke-width)"
+    d="M3.75 13.75H2.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1H11a1 1 0 0 1 1 1v8.75H7.25M12 7.5h3.25l2.75 2.75v2.5a1 1 0 0 1-1 1h-.75M12 13.75h.75" />
+  <circle cx="5.5" cy="14" r="1.75" stroke="currentColor" stroke-width="var(--icon-stroke-width)" />
+  <circle cx="14.5" cy="14" r="1.75" stroke="currentColor" stroke-width="var(--icon-stroke-width)" />
+</svg>

@@ -74,7 +74,13 @@
     "color_on_doesnt_fit_container": "Text on doesn't-fit container",
     "color_warning": "Warning (low stock)",
     "color_warning_container": "Warning container",
-    "color_on_warning_container": "Text on warning container"
+    "color_on_warning_container": "Text on warning container",
+    "announcement_text": "Announcement text",
+    "wholesale_label": "Wholesale link label",
+    "wholesale_url": "Wholesale link URL",
+    "tagline": "Tagline",
+    "logo": "Logo image",
+    "sticky_header": "Enable sticky header"
   },
   "options": {
     "alignment": {
