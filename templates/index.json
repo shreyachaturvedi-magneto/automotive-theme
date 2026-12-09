@@ -1,4 +1,11 @@
 {
-  "sections": {},
-  "order": []
+  "sections": {
+    "hero-vehicle-finder": {
+      "type": "hero-vehicle-finder",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero-vehicle-finder"
+  ]
 }

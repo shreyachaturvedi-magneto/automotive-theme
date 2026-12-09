@@ -13,6 +13,10 @@
   @param {number} [width] - The highest resolution width of the image to be rendered
   @param {number} [height] - The highest resolution height of the image to be rendered
   @param {string} [crop] - The crop position of the image
+  @param {string} [widths] - Optional comma-separated srcset widths
+  @param {string} [sizes] - Optional sizes attribute
+  @param {string} [loading] - Optional loading attribute ('eager' or 'lazy')
+  @param {string} [fetchpriority] - Optional fetchpriority attribute ('high', 'low', 'auto')
 
   @example
   {% render 'image', image: product.featured_image %}
@@ -37,6 +41,8 @@
   else
     assign wrapper = 'div'
   endif
+
+  assign img_loading = loading | default: 'lazy'
 %}
 
 <{{ wrapper }}
@@ -45,7 +51,27 @@
     href="{{ url }}"
   {% endif %}
 >
-  {{ image | image_url: width: width, height: height, crop: crop | image_tag }}
+  {%- if widths != blank and sizes != blank and fetchpriority != blank -%}
+    {{
+      image
+      | image_url: width: width, height: height, crop: crop
+      | image_tag: widths: widths, sizes: sizes, loading: img_loading, fetchpriority: fetchpriority
+    }}
+  {%- elsif widths != blank and sizes != blank -%}
+    {{
+      image
+      | image_url: width: width, height: height, crop: crop
+      | image_tag: widths: widths, sizes: sizes, loading: img_loading
+    }}
+  {%- elsif fetchpriority != blank -%}
+    {{
+      image
+      | image_url: width: width, height: height, crop: crop
+      | image_tag: loading: img_loading, fetchpriority: fetchpriority
+    }}
+  {%- else -%}
+    {{ image | image_url: width: width, height: height, crop: crop | image_tag }}
+  {%- endif -%}
 </{{ wrapper }}>
 
 {% stylesheet %}

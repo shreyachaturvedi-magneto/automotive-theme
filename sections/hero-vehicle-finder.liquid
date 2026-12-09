@@ -1,0 +1,649 @@
+{%- liquid
+  assign eyebrow_text = section.settings.eyebrow
+  if section.settings.heading != blank
+    assign heading_text = section.settings.heading
+  else
+    assign heading_text = 'hero_finder.default_heading' | t
+  endif
+  assign subtext_text = section.settings.subtext
+  if section.settings.button_label != blank
+    assign button_text = section.settings.button_label
+  else
+    assign button_text = 'hero_finder.default_button' | t
+  endif
+  if section.settings.link_label != blank
+    assign link_text = section.settings.link_label
+  else
+    assign link_text = 'hero_finder.default_link' | t
+  endif
+-%}
+
+<section
+  class="hero-finder full-width"
+  aria-labelledby="HeroFinderHeading-{{ section.id }}"
+  data-hero-vehicle-finder
+  data-in-view="true"
+>
+  <div class="hero-finder__backdrop" aria-hidden="true"></div>
+
+  {%- if section.settings.show_cursor_glow -%}
+    <div class="hero-finder__cursor-glow" aria-hidden="true" data-hero-cursor-glow data-active="false"></div>
+  {%- endif -%}
+
+  <div class="hero-finder__inner">
+    <div class="hero-finder__top">
+      <div class="hero-finder__copy">
+        {%- if eyebrow_text != blank -%}
+          <p class="hero-finder__eyebrow hero-finder__reveal hero-finder__reveal--1">
+            <span class="hero-finder__eyebrow-dot" aria-hidden="true"></span>
+            <span>{{ eyebrow_text }}</span>
+          </p>
+        {%- endif -%}
+
+        <h1
+          id="HeroFinderHeading-{{ section.id }}"
+          class="hero-finder__title hero-finder__reveal hero-finder__reveal--2"
+        >
+          {{- heading_text -}}
+        </h1>
+
+        {%- if subtext_text != blank -%}
+          <p class="hero-finder__subtext hero-finder__reveal hero-finder__reveal--3">
+            {{- subtext_text -}}
+          </p>
+        {%- endif -%}
+      </div>
+
+      <div class="hero-finder__visual-wrap">
+        {%- if section.settings.show_rotating_ring -%}
+          <div class="hero-finder__ring" aria-hidden="true"></div>
+        {%- endif -%}
+
+        <div class="hero-finder__visual">
+          {%- if section.settings.vehicle_image != blank -%}
+            {% render 'image',
+              class: 'hero-finder__image',
+              image: section.settings.vehicle_image,
+              width: 1200,
+              height: 620,
+              crop: 'center',
+              widths: '360, 620, 960, 1200',
+              sizes: '(max-width: 48rem) 100vw, 31rem',
+              loading: 'eager',
+              fetchpriority: 'high'
+            %}
+          {%- else -%}
+            <span class="hero-finder__car" aria-hidden="true">
+              {{- 'icon-car-silhouette.svg' | inline_asset_content -}}
+            </span>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-finder__selector-wrap hero-finder__reveal hero-finder__reveal--4">
+      <div class="hero-finder__card">
+        <form
+          action="{{ routes.search_url }}"
+          method="get"
+          role="search"
+          aria-label="{{ 'hero_finder.form_label' | t }}"
+          class="hero-finder__form"
+          data-vehicle-form
+        >
+          <input type="hidden" name="q" value="" data-vehicle-query>
+
+          <div class="hero-finder__field">
+            <label for="HeroYear-{{ section.id }}" class="hero-finder__label">
+              {{- 'hero_finder.year_label' | t -}}
+            </label>
+            <select
+              id="HeroYear-{{ section.id }}"
+              class="hero-finder__select"
+              data-vehicle-year
+              required
+            >
+              <option value="">{{ 'hero_finder.select_year' | t }}</option>
+            </select>
+          </div>
+
+          <div class="hero-finder__field">
+            <label for="HeroMake-{{ section.id }}" class="hero-finder__label">
+              {{- 'hero_finder.make_label' | t -}}
+            </label>
+            <select
+              id="HeroMake-{{ section.id }}"
+              class="hero-finder__select"
+              data-vehicle-make
+              disabled
+              required
+            >
+              <option value="">{{ 'hero_finder.select_make' | t }}</option>
+            </select>
+          </div>
+
+          <div class="hero-finder__field">
+            <label for="HeroModel-{{ section.id }}" class="hero-finder__label">
+              {{- 'hero_finder.model_label' | t -}}
+            </label>
+            <select
+              id="HeroModel-{{ section.id }}"
+              class="hero-finder__select"
+              data-vehicle-model
+              disabled
+              required
+            >
+              <option value="">{{ 'hero_finder.select_model' | t }}</option>
+            </select>
+          </div>
+
+          <button type="submit" class="hero-finder__submit">
+            <span>{{ button_text }}</span>
+            <span class="hero-finder__submit-icon" aria-hidden="true">
+              {{- 'icon-arrow-right.svg' | inline_asset_content -}}
+            </span>
+          </button>
+        </form>
+      </div>
+
+      {%- if link_text != blank -%}
+        <div class="hero-finder__alt">
+          <a href="{{ routes.search_url }}" class="hero-finder__part-link">
+            <span class="hero-finder__part-icon" aria-hidden="true">
+              {{- 'icon-hash.svg' | inline_asset_content -}}
+            </span>
+            <span>{{ link_text }}</span>
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {% render 'vehicle-data' %}
+</section>
+
+<script src="{{ 'hero-vehicle-finder.js' | asset_url }}" type="module" defer></script>
+
+{% stylesheet %}
+  @keyframes hero-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(var(--reveal-distance));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes hero-ring-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .hero-finder {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .hero-finder :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .hero-finder__backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--color-hero-grid) var(--border-width), transparent var(--border-width)),
+      linear-gradient(to bottom, var(--color-hero-grid) var(--border-width), transparent var(--border-width));
+    background-size: var(--hero-grid-size) var(--hero-grid-size);
+  }
+
+  .hero-finder__cursor-glow {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hero-finder__cursor-glow {
+      display: block;
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      width: var(--hero-cursor-glow-size);
+      height: var(--hero-cursor-glow-size);
+      border-radius: var(--radius-pill);
+      background: radial-gradient(circle, var(--color-hero-glow), transparent 70%);
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
+
+    .hero-finder__cursor-glow[data-active='true'] {
+      opacity: var(--hero-cursor-glow-opacity);
+    }
+  }
+
+  .hero-finder__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+    padding-block: var(--section-spacing) var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+  }
+
+  .hero-finder__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--hero-visual-width));
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .hero-finder__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .hero-finder__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: 100%;
+    padding: var(--space-1) var(--space-3);
+    background-color: var(--color-surface-tint);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    line-height: var(--leading-snug);
+    text-transform: uppercase;
+    color: var(--color-text);
+  }
+
+  .hero-finder__eyebrow-dot {
+    width: var(--dot-size);
+    height: var(--dot-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .hero-finder__title {
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .hero-finder__subtext {
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+    max-width: var(--measure-sm);
+  }
+
+  .hero-finder__visual-wrap {
+    position: relative;
+    width: 100%;
+    max-width: var(--hero-visual-width);
+    justify-self: end;
+  }
+
+  .hero-finder__ring {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
+    width: var(--hero-ring-size);
+    height: var(--hero-ring-size);
+    border-radius: var(--radius-pill);
+    border: var(--border-width) solid var(--color-accent-border);
+    border-block-start-color: var(--color-accent);
+    opacity: var(--hero-ring-opacity);
+    pointer-events: none;
+    animation: hero-ring-spin var(--dur-ring) linear infinite;
+  }
+
+  .hero-finder[data-in-view='false'] .hero-finder__ring {
+    animation-play-state: paused;
+  }
+
+  .hero-finder__visual {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    aspect-ratio: var(--hero-visual-aspect);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface-tint);
+    border: var(--border-width) solid var(--color-border);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+
+  .hero-finder__image,
+  .hero-finder__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-finder__car {
+    display: inline-flex;
+    width: min(var(--hero-car-width), 70%);
+    color: var(--color-text-muted);
+  }
+
+  .hero-finder__car svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .hero-finder__selector-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    width: 100%;
+  }
+
+  .hero-finder__card {
+    width: 100%;
+    max-width: var(--hero-card-max-width);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-4);
+  }
+
+  .hero-finder__form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: var(--space-3);
+  }
+
+  .hero-finder__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .hero-finder__label {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .hero-finder__select {
+    width: 100%;
+    min-width: 0;
+    height: var(--control-height);
+    padding-inline: var(--space-3);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-input);
+    font-size: var(--text-input);
+    line-height: var(--leading-tight);
+    cursor: pointer;
+  }
+
+  .hero-finder__select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .hero-finder__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding-inline: var(--space-6);
+    border: 0;
+    border-radius: var(--radius-button);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    text-transform: var(--button-text-transform);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .hero-finder__submit:hover,
+  .hero-finder__submit:focus-visible {
+    background-color: var(--color-accent-hover);
+    transform: translateY(var(--lift-sm));
+  }
+
+  .hero-finder__submit:active {
+    transform: translateY(0);
+  }
+
+  .hero-finder__submit-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .hero-finder__submit-icon svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .hero-finder__alt {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .hero-finder__part-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: var(--control-height);
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-accent-text);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .hero-finder__part-link:hover {
+    text-decoration: underline;
+  }
+
+  .hero-finder__part-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .hero-finder__part-icon svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  /* Staggered load animation */
+  .hero-finder__reveal {
+    animation: hero-fade-up var(--dur-slow) var(--ease-out) both;
+  }
+
+  .hero-finder__reveal--1 {
+    animation-delay: var(--dur-instant);
+  }
+
+  .hero-finder__reveal--2 {
+    animation-delay: var(--stagger-step);
+  }
+
+  .hero-finder__reveal--3 {
+    animation-delay: calc(var(--stagger-step) * 2);
+  }
+
+  .hero-finder__reveal--4 {
+    animation-delay: calc(var(--stagger-step) * 3);
+  }
+
+  /* Tablet */
+  @media (max-width: 64rem) {
+    .hero-finder__top {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+
+    .hero-finder__visual-wrap {
+      justify-self: start;
+      max-width: var(--hero-visual-width);
+    }
+
+    .hero-finder__form {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .hero-finder__submit {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+  }
+
+  /* Mobile (matches header breakpoint) */
+  @media (max-width: 48rem) {
+    .hero-finder__inner {
+      padding-block: var(--space-8) var(--space-4);
+      gap: var(--space-6);
+    }
+
+    .hero-finder__title {
+      font-size: var(--text-hero-title);
+    }
+
+    .hero-finder__visual-wrap {
+      max-width: 100%;
+    }
+
+    .hero-finder__visual {
+      aspect-ratio: var(--hero-visual-aspect-mobile);
+    }
+
+    .hero-finder__form {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-finder__submit {
+      grid-column: auto;
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-finder__cursor-glow {
+      display: none;
+    }
+
+    .hero-finder__ring,
+    .hero-finder__reveal {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+
+    .hero-finder__submit:hover,
+    .hero-finder__submit:focus-visible {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.hero_vehicle_finder",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "t:defaults.hero_vehicle_finder.eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "t:defaults.hero_vehicle_finder.heading"
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "t:labels.subtext",
+      "default": "t:defaults.hero_vehicle_finder.subtext"
+    },
+    {
+      "type": "image_picker",
+      "id": "vehicle_image",
+      "label": "t:labels.vehicle_image",
+      "info": "t:info.hero_vehicle_image"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:labels.button_label",
+      "default": "t:defaults.hero_vehicle_finder.button_label"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:labels.link_label",
+      "default": "t:defaults.hero_vehicle_finder.link_label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cursor_glow",
+      "label": "t:labels.show_cursor_glow",
+      "info": "t:info.hero_cursor_glow",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rotating_ring",
+      "label": "t:labels.show_rotating_ring",
+      "info": "t:info.hero_rotating_ring",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.hero_vehicle_finder"
+    }
+  ]
+}
+{% endschema %}

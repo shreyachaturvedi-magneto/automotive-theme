@@ -91,5 +91,19 @@
     "search_label": "Search products",
     "search_open": "Search",
     "search_placeholder": "Search by part name, number or OEM"
+  },
+  "hero_finder": {
+    "default_eyebrow": "Exact OEM & aftermarket fitment",
+    "default_heading": "Find parts that fit your vehicle",
+    "default_subtext": "Select your year, make, and model to verify guaranteed compatibility across 250,000+ in-stock parts—priced for both weekend repairs and commercial shops.",
+    "default_button": "Find parts",
+    "default_link": "Search by part number instead",
+    "form_label": "Find parts by vehicle",
+    "year_label": "Year",
+    "make_label": "Make",
+    "model_label": "Model",
+    "select_year": "Select year",
+    "select_make": "Select make",
+    "select_model": "Select model"
   }
 }

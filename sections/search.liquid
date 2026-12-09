@@ -5,7 +5,8 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/search
 {% endcomment %}
 
-<h1>{{ 'search.title' | t }}</h1>
+<div class="search-section">
+  <h1>{{ 'search.title' | t }}</h1>
 
 <form action="{{ routes.search_url }}" method="get" role="search">
   <input
@@ -49,13 +50,17 @@
     </div>
   {% endif %}
 {% endif %}
+</div>
 
 {% stylesheet %}
+  .search-section {
+    padding-block: var(--section-spacing);
+  }
   .search-results {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(var(--card-min-sm), 1fr));
     gap: var(--grid-gap);
-    padding-block: var(--section-spacing);
+    padding-block-start: var(--space-6);
   }
   .search-result {
     border-radius: var(--radius-card);

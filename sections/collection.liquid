@@ -5,9 +5,10 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
 {% endcomment %}
 
-<h1>{{ collection.title }}</h1>
+<div class="collection-section">
+  <h1>{{ collection.title }}</h1>
 
-<div class="collection-products">
+  <div class="collection-products">
   {% paginate collection.products by 20 %}
     {% for product in collection.products %}
       <div class="collection-product">
@@ -35,14 +36,18 @@
 
     {{ paginate | default_pagination }}
   {% endpaginate %}
+  </div>
 </div>
 
 {% stylesheet %}
+  .collection-section {
+    padding-block: var(--section-spacing);
+  }
   .collection-products {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(var(--card-min-md), 1fr));
     gap: var(--grid-gap);
-    padding-block: var(--section-spacing);
+    padding-block-start: var(--space-6);
   }
   .collection-product {
     border-radius: var(--radius-card);

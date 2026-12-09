@@ -31,6 +31,7 @@
   {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
   {{ settings.type_heading_font | font_face: font_display: 'swap' }}
   {{ settings.type_heading_font | font_modify: 'weight', heading_weight_num | font_face: font_display: 'swap' }}
+  {{ settings.type_heading_font | font_modify: 'weight', '800' | font_face: font_display: 'swap' }}
 
   :root {
     /* Type */
@@ -42,11 +43,13 @@
     --text-xs: 0.6875rem;
     --text-sm: 0.75rem;
     --text-base: {{ settings.type_base_size }}px;
+    --text-input: 1rem;
     --text-md: 0.9375rem;
     --text-lg: 1.125rem;
     --text-xl: 1.5rem;
     --text-2xl: 2.5rem;
     --text-hero: clamp(2.5rem, 6vw, 5.5rem);
+    --text-hero-title: clamp(var(--text-xl), 7vw, var(--text-2xl));
     --weight-regular: 400;
     --weight-medium: 500;
     --weight-semibold: 600;
@@ -67,9 +70,11 @@
     --space-4: 1rem;
     --space-6: 1.5rem;
     --space-8: 2rem;
+    --space-10: 2.5rem;
     --space-12: 3rem;
     --space-16: 4rem;
     --grid-gap: var(--space-4);
+    --measure-sm: 32rem;
 
     /* Layout (existing Skeleton settings kept) */
     --page-width: {{ settings.max_page_width }};
@@ -83,10 +88,21 @@
     --logo-width-desktop: {{ settings.logo_width_desktop }}px;
     --logo-width-mobile: {{ settings.logo_width_mobile }}px;
     --badge-size: 1.25rem;
+    --dot-size: 0.5rem;
     --icon-xs: 1rem;
     --icon-sm: 1.125rem;
     --icon-md: 2rem;
     --icon-stroke-width: 1.75;
+    --hero-grid-size: 1.125rem;
+    --hero-visual-width: 31rem;
+    --hero-visual-aspect: 31 / 16;
+    --hero-visual-aspect-mobile: 16 / 9;
+    --hero-card-max-width: 56rem;
+    --hero-cursor-glow-size: 18.75rem;
+    --hero-cursor-glow-opacity: 0.7;
+    --hero-ring-size: 22rem;
+    --hero-ring-opacity: 0.25;
+    --hero-car-width: 14rem;
     --card-min-xs: 10rem;
     --card-min-sm: 12.5rem;
     --card-min-md: 17.5rem;
@@ -113,16 +129,22 @@
 
     /* Motion */
     --dur-instant: 0.01ms;
+    --lift-sm: -0.125rem;
+    --reveal-distance: var(--space-4);
     {% if settings.enable_animations %}
       --dur-fast: 100ms;
       --dur-base: 180ms;
       --dur-exit: 120ms;
       --dur-slow: 600ms;
+      --dur-ring: 12s;
+      --stagger-step: 80ms;
     {% else %}
       --dur-fast: var(--dur-instant);
       --dur-base: var(--dur-instant);
       --dur-exit: var(--dur-instant);
       --dur-slow: var(--dur-instant);
+      --dur-ring: var(--dur-instant);
+      --stagger-step: var(--dur-instant);
     {% endif %}
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
     --ease-in: cubic-bezier(0.3, 0, 1, 1);
@@ -162,6 +184,8 @@
     --color-focus: var(--color-accent-text);
     --color-accent-tint: color-mix(in srgb, var(--color-accent) 10%, transparent);
     --color-accent-border: color-mix(in srgb, var(--color-accent) 30%, transparent);
+    --color-hero-grid: color-mix(in srgb, var(--color-text) 3%, transparent);
+    --color-hero-glow: color-mix(in srgb, var(--color-accent) 12%, transparent);
     --color-overlay: rgba(17, 19, 21, 0.5);
     --badge-sale-bg: {{ badge_sale_bg }};
     --badge-sale-text: {{ badge_sale_text }};
@@ -193,6 +217,8 @@
     --color-warning-container: {{ settings.dark_warning_container }};
     --color-on-warning-container: {{ settings.dark_on_warning_container }};
     --color-focus: var(--color-accent-text);
+    --color-hero-grid: color-mix(in srgb, var(--color-text) 3%, transparent);
+    --color-hero-glow: color-mix(in srgb, var(--color-accent) 12%, transparent);
     --color-overlay: rgba(10, 11, 13, 0.7);
   }
 
@@ -202,6 +228,8 @@
       --dur-base: var(--dur-instant);
       --dur-exit: var(--dur-instant);
       --dur-slow: var(--dur-instant);
+      --dur-ring: var(--dur-instant);
+      --stagger-step: var(--dur-instant);
     }
   }
 {% endstyle %}

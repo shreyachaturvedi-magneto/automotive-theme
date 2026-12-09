@@ -38,6 +38,7 @@
     "badges": "Badges",
     "buttons_and_inputs": "Buttons and inputs",
     "heading": "Heading",
+    "hero_vehicle_finder": "Hero vehicle finder",
     "logo": "Logo",
     "motion": "Motion",
     "social_media": "Social media",
@@ -113,6 +114,14 @@
     "badge_sale_style": "Sale badge style",
     "show_sold_out_badge": "Show sold-out badge",
     "enable_animations": "Enable animations",
+    "eyebrow": "Eyebrow text",
+    "heading": "Heading",
+    "subtext": "Subtext",
+    "vehicle_image": "Vehicle image",
+    "button_label": "Button label",
+    "link_label": "Secondary link label",
+    "show_cursor_glow": "Show cursor glow",
+    "show_rotating_ring": "Show rotating ring",
     "rotation_speed": "Seconds between messages",
     "sticky_header": "Enable sticky header"
   },
@@ -183,6 +192,18 @@
     "social_url": "Enter your full profile URL. Leave blank to hide.",
     "badge_sale_style": "Colour style used for sale badges.",
     "show_sold_out_badge": "Displays a badge on out-of-stock products.",
-    "enable_animations": "Turn off to disable UI transitions and animations. Visitors with reduced-motion enabled always get minimal motion."
+    "enable_animations": "Turn off to disable UI transitions and animations. Visitors with reduced-motion enabled always get minimal motion.",
+    "hero_vehicle_image": "Optional custom vehicle photo. Shows a decorative line-art silhouette when left empty.",
+    "hero_cursor_glow": "Displays a subtle accent glow that follows the pointer on desktop.",
+    "hero_rotating_ring": "Displays a slowly rotating decorative accent ring behind the vehicle panel."
+  },
+  "defaults": {
+    "hero_vehicle_finder": {
+      "eyebrow": "Exact OEM & aftermarket fitment",
+      "heading": "Find parts that fit your vehicle",
+      "subtext": "Select your year, make, and model to verify guaranteed compatibility across 250,000+ in-stock parts—priced for both weekend repairs and commercial shops.",
+      "button_label": "Find parts",
+      "link_label": "Search by part number instead"
+    }
   }
 }

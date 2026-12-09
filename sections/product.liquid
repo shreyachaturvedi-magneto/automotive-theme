@@ -5,7 +5,8 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/product
 {% endcomment %}
 
-<div class="product-images">
+<div class="product-section">
+  <div class="product-images">
   {% for image in product.images %}
     {% render 'image', class: 'product-image', image: image %}
   {% endfor %}
@@ -44,7 +45,14 @@
     <input type="submit" value="Add to cart">
     {{ form | payment_button }}
   {% endform %}
+  </div>
 </div>
+
+{% stylesheet %}
+  .product-section {
+    padding-block: var(--section-spacing);
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
