@@ -105,5 +105,12 @@
     "select_year": "Select year",
     "select_make": "Select make",
     "select_model": "Select model"
+  },
+  "hero_globe": {
+    "stats_label": "Network statistics",
+    "cities_label": "Regional distribution hubs"
+  },
+  "trust_bar": {
+    "label": "Store guarantees"
   }
 }

@@ -12,6 +12,8 @@
     "collection_card": "Collection card",
     "collections_grid": "Collections grid",
     "colors": "Colors",
+    "card_radius": "Card corner radius",
+    "city": "City pin",
     "column": "Column",
     "content": "Content",
     "custom_section": "Custom section",
@@ -31,13 +33,17 @@
     "section": "Section",
     "settings": "Settings",
     "sidebar": "Sidebar",
+    "stat": "Stat",
     "text": "Text",
     "theme": "Theme",
+    "trust_bar": "Trust bar",
+    "trust_item": "Trust item",
     "typography": "Typography",
     "appearance": "Appearance",
     "badges": "Badges",
     "buttons_and_inputs": "Buttons and inputs",
     "heading": "Heading",
+    "hero_globe": "Hero globe",
     "hero_vehicle_finder": "Hero vehicle finder",
     "logo": "Logo",
     "motion": "Motion",
@@ -122,6 +128,26 @@
     "link_label": "Secondary link label",
     "show_cursor_glow": "Show cursor glow",
     "show_rotating_ring": "Show rotating ring",
+    "show_borders": "Show top and bottom borders",
+    "desktop_alignment": "Desktop alignment",
+    "icon": "Icon",
+    "title": "Title",
+    "subtitle": "Subtitle",
+    "description": "Description",
+    "primary_label": "Primary button label",
+    "primary_url": "Primary button link",
+    "secondary_label": "Secondary button label",
+    "secondary_url": "Secondary button link",
+    "show_globe": "Show globe",
+    "show_routes": "Show shipping routes",
+    "show_stats": "Show stats",
+    "stat_value": "Value",
+    "stat_suffix": "Suffix",
+    "stat_label": "Label",
+    "city_name": "City name",
+    "city_x": "Horizontal position",
+    "city_y": "Vertical position",
+    "city_highlight": "Highlight city",
     "rotation_speed": "Seconds between messages",
     "sticky_header": "Enable sticky header"
   },
@@ -175,6 +201,20 @@
     "badge_sale_style": {
       "accent": "Accent",
       "warning": "Warning"
+    },
+    "trust_alignment": {
+      "start": "Start",
+      "center": "Center"
+    },
+    "trust_icon": {
+      "shield": "Shield",
+      "truck": "Truck",
+      "return": "Return",
+      "headset": "Headset",
+      "wrench": "Wrench",
+      "star": "Star",
+      "phone": "Phone",
+      "package": "Package"
     }
   },
   "info": {
@@ -195,7 +235,10 @@
     "enable_animations": "Turn off to disable UI transitions and animations. Visitors with reduced-motion enabled always get minimal motion.",
     "hero_vehicle_image": "Optional custom vehicle photo. Shows a decorative line-art silhouette when left empty.",
     "hero_cursor_glow": "Displays a subtle accent glow that follows the pointer on desktop.",
-    "hero_rotating_ring": "Displays a slowly rotating decorative accent ring behind the vehicle panel."
+    "hero_rotating_ring": "Displays a slowly rotating decorative accent ring behind the vehicle panel.",
+    "hero_globe_heading": "Each line renders on its own line.",
+    "stat_suffix": "Optional text shown after the number, such as +.",
+    "city_highlight": "Gives this city's label an accent border."
   },
   "defaults": {
     "hero_vehicle_finder": {
@@ -204,6 +247,36 @@
       "subtext": "Select your year, make, and model to verify guaranteed compatibility across 250,000+ in-stock parts—priced for both weekend repairs and commercial shops.",
       "button_label": "Find parts",
       "link_label": "Search by part number instead"
+    },
+    "trust_bar": {
+      "default_title": "Fitment guarantee",
+      "default_subtitle": "Verified by year, make, and model",
+      "item_1_title": "Fitment guarantee",
+      "item_1_subtitle": "Verified by year, make, and model",
+      "item_2_title": "Free shipping over $100",
+      "item_2_subtitle": "Same-day dispatch from 14 hubs",
+      "item_3_title": "Easy returns",
+      "item_3_subtitle": "30-day hassle-free return window",
+      "item_4_title": "Expert support",
+      "item_4_subtitle": "ASE-certified specialists on call"
+    },
+    "hero_globe": {
+      "eyebrow": "One network",
+      "heading": "Every part.\nEvery market.",
+      "description": "Direct OEM and aftermarket fulfillment linking six regional distribution hubs to commercial fleets and independent bays worldwide.",
+      "primary_label": "Talk with us",
+      "secondary_label": "View catalogue",
+      "stat_1_suffix": "+",
+      "stat_1_label": "parts",
+      "stat_2_suffix": "+",
+      "stat_2_label": "countries",
+      "stat_3_label": "dealers",
+      "city_1_name": "Rotterdam",
+      "city_2_name": "Houston",
+      "city_3_name": "Dubai",
+      "city_4_name": "Mumbai",
+      "city_5_name": "Singapore",
+      "city_6_name": "Sydney"
     }
   }
 }

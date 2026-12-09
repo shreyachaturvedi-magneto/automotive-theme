@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="var(--icon-stroke-width)"
+    d="M3.5 11.5v-1.75a6.5 6.5 0 0 1 13 0v1.75" />
+  <rect x="2.5" y="10.5" width="3" height="4.5" rx="1" stroke="currentColor" stroke-width="var(--icon-stroke-width)" />
+  <rect x="14.5" y="10.5" width="3" height="4.5" rx="1" stroke="currentColor" stroke-width="var(--icon-stroke-width)" />
+  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="var(--icon-stroke-width)"
+    d="M16 15a2.5 2.5 0 0 1-2.5 2.5H11" />
+</svg>

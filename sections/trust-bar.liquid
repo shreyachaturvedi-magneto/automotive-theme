@@ -1,0 +1,323 @@
+{%- if section.blocks.size > 0 -%}
+  {%- liquid
+    assign block_count = section.blocks.size
+    if block_count <= 4
+      assign desktop_cols = block_count
+    else
+      assign desktop_cols = 3
+    endif
+    assign desktop_align = section.settings.alignment | default: 'center'
+  -%}
+
+  <section
+    class="trust-bar full-width{% if section.settings.show_borders %} trust-bar--bordered{% endif %}"
+    aria-label="{{ 'trust_bar.label' | t }}"
+    style="--trust-cols: {{ desktop_cols }}; --trust-align: {{ desktop_align }};"
+  >
+    <div class="trust-bar__inner">
+      <ul class="trust-bar__list">
+        {%- for block in section.blocks -%}
+          {%- capture item_inner -%}
+            <span class="trust-bar__icon" aria-hidden="true">
+              {%- case block.settings.icon -%}
+                {%- when 'truck' -%}
+                  {{- 'icon-truck.svg' | inline_asset_content -}}
+                {%- when 'return' -%}
+                  {{- 'icon-return.svg' | inline_asset_content -}}
+                {%- when 'headset' -%}
+                  {{- 'icon-headset.svg' | inline_asset_content -}}
+                {%- when 'wrench' -%}
+                  {{- 'icon-wrench.svg' | inline_asset_content -}}
+                {%- when 'star' -%}
+                  {{- 'icon-star.svg' | inline_asset_content -}}
+                {%- when 'phone' -%}
+                  {{- 'icon-phone.svg' | inline_asset_content -}}
+                {%- when 'package' -%}
+                  {{- 'icon-package.svg' | inline_asset_content -}}
+                {%- else -%}
+                  {{- 'icon-shield-check.svg' | inline_asset_content -}}
+              {%- endcase -%}
+            </span>
+
+            <span class="trust-bar__text">
+              {%- if block.settings.title != blank -%}
+                <span class="trust-bar__title">{{ block.settings.title }}</span>
+              {%- endif -%}
+              {%- if block.settings.subtitle != blank -%}
+                <span class="trust-bar__subtitle">{{ block.settings.subtitle }}</span>
+              {%- endif -%}
+            </span>
+          {%- endcapture -%}
+
+          <li class="trust-bar__item" {{ block.shopify_attributes }}>
+            {%- if block.settings.link != blank -%}
+              <a href="{{ block.settings.link }}" class="trust-bar__content trust-bar__link">
+                {{ item_inner }}
+              </a>
+            {%- else -%}
+              <div class="trust-bar__content">
+                {{ item_inner }}
+              </div>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .trust-bar {
+    background-color: var(--color-surface-tint);
+    color: var(--color-text);
+  }
+
+  .trust-bar--bordered {
+    border-block: var(--border-width) solid var(--color-border);
+  }
+
+  .trust-bar :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .trust-bar__inner {
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+    padding-block: var(--space-4);
+  }
+
+  .trust-bar__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .trust-bar__item {
+    display: flex;
+    min-width: 0;
+  }
+
+  .trust-bar__content {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius-md);
+  }
+
+  .trust-bar__link {
+    min-height: var(--control-height);
+    padding: var(--space-2);
+    margin: calc(var(--space-2) * -1);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .trust-bar__link:hover {
+    background-color: var(--color-accent-tint);
+  }
+
+  .trust-bar__link:hover .trust-bar__title {
+    text-decoration: underline;
+  }
+
+  .trust-bar__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-accent);
+    margin-block-start: calc(var(--space-1) / 2);
+  }
+
+  .trust-bar__icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .trust-bar__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .trust-bar__title {
+    font-size: var(--text-base);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    color: var(--color-text);
+  }
+
+  .trust-bar__subtitle {
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .trust-bar__inner {
+      padding-block: var(--space-6);
+    }
+
+    .trust-bar__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6) var(--space-4);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .trust-bar__list {
+      grid-template-columns: repeat(var(--trust-cols, 4), minmax(0, 1fr));
+      justify-items: var(--trust-align, center);
+      gap: var(--space-6);
+    }
+
+    .trust-bar__content {
+      width: auto;
+      max-width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.trust_bar",
+  "tag": "div",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_borders",
+      "label": "t:labels.show_borders",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.desktop_alignment",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:options.trust_alignment.start"
+        },
+        {
+          "value": "center",
+          "label": "t:options.trust_alignment.center"
+        }
+      ],
+      "default": "center"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "t:general.trust_item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:labels.icon",
+          "options": [
+            {
+              "value": "shield",
+              "label": "t:options.trust_icon.shield"
+            },
+            {
+              "value": "truck",
+              "label": "t:options.trust_icon.truck"
+            },
+            {
+              "value": "return",
+              "label": "t:options.trust_icon.return"
+            },
+            {
+              "value": "headset",
+              "label": "t:options.trust_icon.headset"
+            },
+            {
+              "value": "wrench",
+              "label": "t:options.trust_icon.wrench"
+            },
+            {
+              "value": "star",
+              "label": "t:options.trust_icon.star"
+            },
+            {
+              "value": "phone",
+              "label": "t:options.trust_icon.phone"
+            },
+            {
+              "value": "package",
+              "label": "t:options.trust_icon.package"
+            }
+          ],
+          "default": "shield"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:labels.title",
+          "default": "t:defaults.trust_bar.default_title"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "t:labels.subtitle",
+          "default": "t:defaults.trust_bar.default_subtitle"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.trust_bar",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon": "shield",
+            "title": "t:defaults.trust_bar.item_1_title",
+            "subtitle": "t:defaults.trust_bar.item_1_subtitle"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "t:defaults.trust_bar.item_2_title",
+            "subtitle": "t:defaults.trust_bar.item_2_subtitle"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "return",
+            "title": "t:defaults.trust_bar.item_3_title",
+            "subtitle": "t:defaults.trust_bar.item_3_subtitle"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "headset",
+            "title": "t:defaults.trust_bar.item_4_title",
+            "subtitle": "t:defaults.trust_bar.item_4_subtitle"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

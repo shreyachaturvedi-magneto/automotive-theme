@@ -1,0 +1,693 @@
+{%- liquid
+  assign stat_blocks = section.blocks | where: 'type', 'stat'
+  assign city_blocks = section.blocks | where: 'type', 'city'
+  assign stat_count = stat_blocks.size
+  if stat_count <= 3
+    assign mobile_stat_cols = stat_count
+  else
+    assign mobile_stat_cols = 2
+  endif
+
+  assign heading_lines = section.settings.heading | newline_to_br | split: '<br />'
+  assign primary_href = section.settings.primary_url | default: routes.root_url
+  assign secondary_href = section.settings.secondary_url | default: routes.all_products_collection_url
+-%}
+
+<section
+  class="hero-globe full-width"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="HeroGlobeHeading-{{ section.id }}"
+  {% else %}
+    aria-label="{{ 'hero_globe.cities_label' | t }}"
+  {% endif %}
+  data-hero-globe
+>
+  <div class="hero-globe__inner">
+    <div class="hero-globe__copy">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="hero-globe__eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h1 id="HeroGlobeHeading-{{ section.id }}" class="hero-globe__title">
+          {%- for line in heading_lines -%}
+            {%- assign clean_line = line | strip -%}
+            {%- if clean_line != blank -%}
+              <span class="hero-globe__title-line">{{ clean_line }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+        </h1>
+      {%- endif -%}
+
+      {%- if section.settings.description != blank -%}
+        <p class="hero-globe__description">{{ section.settings.description }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.primary_label != blank or section.settings.secondary_label != blank -%}
+        <div class="hero-globe__actions">
+          {%- if section.settings.primary_label != blank -%}
+            <a href="{{ primary_href }}" class="hero-globe__btn hero-globe__btn--primary">
+              <span>{{ section.settings.primary_label }}</span>
+              <span class="hero-globe__btn-icon" aria-hidden="true">
+                {{- 'icon-arrow-right.svg' | inline_asset_content -}}
+              </span>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.secondary_label != blank -%}
+            <a href="{{ secondary_href }}" class="hero-globe__btn hero-globe__btn--secondary">
+              <span>{{ section.settings.secondary_label }}</span>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_stats and stat_count > 0 -%}
+        <div
+          class="hero-globe__stats"
+          aria-label="{{ 'hero_globe.stats_label' | t }}"
+          style="--stat-cols-mobile: {{ mobile_stat_cols }}; --stat-cols: {{ stat_count }};"
+        >
+          {%- for block in stat_blocks -%}
+            {%- liquid
+              assign raw_val = block.settings.value | round
+              assign raw_str = raw_val | append: ''
+              assign str_len = raw_str | size
+              if str_len > 3
+                assign head_len = str_len | minus: 3
+                assign head_str = raw_str | slice: 0, head_len
+                assign tail_str = raw_str | slice: head_len, 3
+                assign formatted_val = head_str | append: ',' | append: tail_str
+              else
+                assign formatted_val = raw_str
+              endif
+            -%}
+            <div class="hero-globe__stat" {{ block.shopify_attributes }}>
+              <div class="hero-globe__stat-value tnum">
+                <span data-count-target="{{ raw_val }}">{{ formatted_val }}</span>
+                {%- if block.settings.suffix != blank -%}
+                  <span>{{ block.settings.suffix }}</span>
+                {%- endif -%}
+              </div>
+              {%- if block.settings.label != blank -%}
+                <div class="hero-globe__stat-label">{{ block.settings.label }}</div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.show_globe -%}
+      <div class="hero-globe__visual">
+        <div class="hero-globe__globe" data-globe-stage>
+          <div class="hero-globe__glow" aria-hidden="true"></div>
+          <canvas class="hero-globe__canvas" aria-hidden="true" data-globe-canvas></canvas>
+          <div class="hero-globe__rim" aria-hidden="true"></div>
+
+          {%- if section.settings.show_routes -%}
+            <svg
+              class="hero-globe__routes"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              data-globe-routes
+            ></svg>
+          {%- endif -%}
+
+          {%- if city_blocks.size > 0 -%}
+            <div class="hero-globe__pins" aria-label="{{ 'hero_globe.cities_label' | t }}">
+              {%- for block in city_blocks -%}
+                <div
+                  class="hero-globe__pin{% if block.settings.highlight %} hero-globe__pin--highlight{% endif %}"
+                  style="left: {{ block.settings.x }}%; top: {{ block.settings.y }}%;"
+                  data-globe-city
+                  data-x="{{ block.settings.x }}"
+                  data-y="{{ block.settings.y }}"
+                  {{ block.shopify_attributes }}
+                >
+                  {%- if block.settings.name != blank -%}
+                    <span class="hero-globe__pin-tag">{{ block.settings.name }}</span>
+                  {%- endif -%}
+                  <span class="hero-globe__pin-dot" aria-hidden="true"></span>
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<script src="{{ 'hero-globe.js' | asset_url }}" type="module" defer></script>
+
+{% stylesheet %}
+  .hero-globe {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border-block: var(--border-width) solid var(--color-border);
+  }
+
+  .hero-globe :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .hero-globe__inner {
+    position: relative;
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+    padding-block-start: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .hero-globe__copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    max-width: var(--measure-md);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .hero-globe__eyebrow {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    line-height: var(--leading-snug);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .hero-globe__title {
+    font-family: var(--font-heading);
+    font-size: var(--text-globe-hero);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .hero-globe__title-line {
+    display: block;
+  }
+
+  .hero-globe__description {
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+    max-width: var(--measure-xs);
+  }
+
+  .hero-globe__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    width: 100%;
+    padding-block-start: var(--space-2);
+  }
+
+  .hero-globe__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    flex: 1 1 auto;
+    min-height: var(--control-height);
+    padding-inline: var(--space-6);
+    border-radius: var(--radius-button);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    text-transform: var(--button-text-transform);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .hero-globe__btn--primary {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .hero-globe__btn--primary:hover {
+    background-color: var(--color-accent-hover);
+  }
+
+  .hero-globe__btn--secondary {
+    background-color: transparent;
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+  }
+
+  .hero-globe__btn--secondary:hover {
+    background-color: var(--color-surface-tint);
+  }
+
+  .hero-globe__btn-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .hero-globe__btn-icon svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .hero-globe__stats {
+    display: grid;
+    grid-template-columns: repeat(var(--stat-cols-mobile, 3), minmax(0, 1fr));
+    gap: var(--space-4);
+    width: 100%;
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-6);
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+
+  .hero-globe__stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .hero-globe__stat-value {
+    display: inline-flex;
+    align-items: baseline;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+  }
+
+  .hero-globe__stat-label {
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    color: var(--color-text-muted);
+  }
+
+  /* Globe stage (mobile: full width square, bottom cropped by section) */
+  .hero-globe__visual {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: var(--globe-mobile-height);
+  }
+
+  .hero-globe__globe {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+  }
+
+  .hero-globe__glow {
+    position: absolute;
+    inset: calc(var(--space-6) * -1);
+    border-radius: var(--radius-pill);
+    background: radial-gradient(circle, var(--color-globe-glow) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-globe__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  .hero-globe__rim {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-pill);
+    border: var(--border-width) solid var(--color-globe-rim);
+    box-shadow: 0 0 var(--space-8) var(--color-globe-glow);
+    pointer-events: none;
+  }
+
+  .hero-globe__routes {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .hero-globe__route-path {
+    fill: none;
+    stroke: var(--color-globe-route);
+    stroke-width: var(--globe-route-width);
+    stroke-linecap: round;
+  }
+
+  .hero-globe__route-dot {
+    fill: var(--color-accent);
+  }
+
+  .hero-globe__pins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero-globe__pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-globe__pin-dot {
+    width: var(--dot-size);
+    height: var(--dot-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    box-shadow: 0 0 0 var(--focus-width) var(--color-bg);
+  }
+
+  .hero-globe__pin-tag {
+    display: none;
+    position: absolute;
+    inset-block-end: calc(100% + var(--space-1));
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    padding: var(--space-1) var(--space-2);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+    color: var(--color-text);
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+
+  .hero-globe__pin--highlight .hero-globe__pin-tag {
+    border-color: var(--color-accent);
+  }
+
+  /* Tablet: 48rem to 64rem */
+  @media (min-width: 48rem) {
+    .hero-globe__inner {
+      padding-block-start: var(--space-12);
+    }
+
+    .hero-globe__actions {
+      width: auto;
+    }
+
+    .hero-globe__btn {
+      flex: 0 0 auto;
+    }
+
+    .hero-globe__stats {
+      grid-template-columns: repeat(var(--stat-cols, 3), minmax(0, 1fr));
+      gap: var(--space-6);
+    }
+
+    .hero-globe__stat-value {
+      font-size: var(--text-xl);
+    }
+
+    .hero-globe__visual {
+      width: var(--globe-tablet-width);
+      height: var(--globe-tablet-height);
+      margin-inline: auto;
+    }
+
+    .hero-globe__pin--highlight .hero-globe__pin-tag {
+      display: inline-block;
+    }
+  }
+
+  /* Desktop: 64rem and up */
+  @media (min-width: 64rem) {
+    .hero-globe {
+      min-height: var(--hero-globe-min-height);
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-globe__inner {
+      padding-block: var(--section-spacing);
+    }
+
+    .hero-globe__visual {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-end: calc(var(--globe-size) * -0.18);
+      transform: translateY(-50%);
+      width: var(--globe-size);
+      height: auto;
+      margin-inline: 0;
+    }
+
+    .hero-globe__pin-tag {
+      display: inline-block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-globe__btn {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.hero_globe",
+  "tag": "div",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "t:defaults.hero_globe.eyebrow"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "info": "t:info.hero_globe_heading",
+      "default": "t:defaults.hero_globe.heading"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:labels.description",
+      "default": "t:defaults.hero_globe.description"
+    },
+    {
+      "type": "text",
+      "id": "primary_label",
+      "label": "t:labels.primary_label",
+      "default": "t:defaults.hero_globe.primary_label"
+    },
+    {
+      "type": "url",
+      "id": "primary_url",
+      "label": "t:labels.primary_url"
+    },
+    {
+      "type": "text",
+      "id": "secondary_label",
+      "label": "t:labels.secondary_label",
+      "default": "t:defaults.hero_globe.secondary_label"
+    },
+    {
+      "type": "url",
+      "id": "secondary_url",
+      "label": "t:labels.secondary_url"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_globe",
+      "label": "t:labels.show_globe",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_routes",
+      "label": "t:labels.show_routes",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stats",
+      "label": "t:labels.show_stats",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "t:general.stat",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "number",
+          "id": "value",
+          "label": "t:labels.stat_value",
+          "default": 250000
+        },
+        {
+          "type": "text",
+          "id": "suffix",
+          "label": "t:labels.stat_suffix",
+          "info": "t:info.stat_suffix"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:labels.stat_label",
+          "default": "t:defaults.hero_globe.stat_1_label"
+        }
+      ]
+    },
+    {
+      "type": "city",
+      "name": "t:general.city",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "t:labels.city_name",
+          "default": "t:defaults.hero_globe.city_1_name"
+        },
+        {
+          "type": "range",
+          "id": "x",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "t:labels.city_x",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "t:labels.city_y",
+          "default": 50
+        },
+        {
+          "type": "checkbox",
+          "id": "highlight",
+          "label": "t:labels.city_highlight",
+          "info": "t:info.city_highlight",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.hero_globe",
+      "blocks": [
+        {
+          "type": "stat",
+          "settings": {
+            "value": 250000,
+            "suffix": "+",
+            "label": "t:defaults.hero_globe.stat_1_label"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "value": 40,
+            "suffix": "+",
+            "label": "t:defaults.hero_globe.stat_2_label"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "value": 1200,
+            "suffix": "",
+            "label": "t:defaults.hero_globe.stat_3_label"
+          }
+        },
+        {
+          "type": "city",
+          "settings": {
+            "name": "t:defaults.hero_globe.city_1_name",
+            "x": 37,
+            "y": 26,
+            "highlight": false
+          }
+        },
+        {
+          "type": "city",
+          "settings": {
+            "name": "t:defaults.hero_globe.city_2_name",
+            "x": 19,
+            "y": 41,
+            "highlight": false
+          }
+        },
+        {
+          "type": "city",
+          "settings": {
+            "name": "t:defaults.hero_globe.city_3_name",
+            "x": 51,
+            "y": 40,
+            "highlight": true
+          }
+        },
+        {
+          "type": "city",
+          "settings": {
+            "name": "t:defaults.hero_globe.city_4_name",
+            "x": 60,
+            "y": 47,
+            "highlight": false
+          }
+        },
+        {
+          "type": "city",
+          "settings": {
+            "name": "t:defaults.hero_globe.city_5_name",
+            "x": 68,
+            "y": 57,
+            "highlight": false
+          }
+        },
+        {
+          "type": "city",
+          "settings": {
+            "name": "t:defaults.hero_globe.city_6_name",
+            "x": 74,
+            "y": 72,
+            "highlight": false
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

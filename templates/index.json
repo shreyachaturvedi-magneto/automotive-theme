@@ -1,11 +1,164 @@
 {
   "sections": {
+    "hero-globe": {
+      "type": "hero-globe",
+      "blocks": {
+        "stat-1": {
+          "type": "stat",
+          "settings": {
+            "value": 250000,
+            "suffix": "+",
+            "label": "parts"
+          }
+        },
+        "stat-2": {
+          "type": "stat",
+          "settings": {
+            "value": 40,
+            "suffix": "+",
+            "label": "countries"
+          }
+        },
+        "stat-3": {
+          "type": "stat",
+          "settings": {
+            "value": 1200,
+            "suffix": "",
+            "label": "dealers"
+          }
+        },
+        "city-1": {
+          "type": "city",
+          "settings": {
+            "name": "Rotterdam",
+            "x": 37,
+            "y": 26,
+            "highlight": false
+          }
+        },
+        "city-2": {
+          "type": "city",
+          "settings": {
+            "name": "Houston",
+            "x": 19,
+            "y": 41,
+            "highlight": false
+          }
+        },
+        "city-3": {
+          "type": "city",
+          "settings": {
+            "name": "Dubai",
+            "x": 51,
+            "y": 40,
+            "highlight": true
+          }
+        },
+        "city-4": {
+          "type": "city",
+          "settings": {
+            "name": "Mumbai",
+            "x": 60,
+            "y": 47,
+            "highlight": false
+          }
+        },
+        "city-5": {
+          "type": "city",
+          "settings": {
+            "name": "Singapore",
+            "x": 68,
+            "y": 57,
+            "highlight": false
+          }
+        },
+        "city-6": {
+          "type": "city",
+          "settings": {
+            "name": "Sydney",
+            "x": 74,
+            "y": 72,
+            "highlight": false
+          }
+        }
+      },
+      "block_order": [
+        "stat-1",
+        "stat-2",
+        "stat-3",
+        "city-1",
+        "city-2",
+        "city-3",
+        "city-4",
+        "city-5",
+        "city-6"
+      ],
+      "settings": {
+        "eyebrow": "One network",
+        "heading": "Every part.\nEvery market.",
+        "description": "Direct OEM and aftermarket fulfillment linking six regional distribution hubs to commercial fleets and independent bays worldwide.",
+        "primary_label": "Talk with us",
+        "secondary_label": "View catalogue",
+        "show_globe": true,
+        "show_routes": true,
+        "show_stats": true
+      }
+    },
+    "trust-bar": {
+      "type": "trust-bar",
+      "blocks": {
+        "item-1": {
+          "type": "item",
+          "settings": {
+            "icon": "shield",
+            "title": "Fitment guarantee",
+            "subtitle": "Verified by year, make, and model"
+          }
+        },
+        "item-2": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Free shipping over $100",
+            "subtitle": "Same-day dispatch from 14 hubs"
+          }
+        },
+        "item-3": {
+          "type": "item",
+          "settings": {
+            "icon": "return",
+            "title": "Easy returns",
+            "subtitle": "30-day hassle-free return window"
+          }
+        },
+        "item-4": {
+          "type": "item",
+          "settings": {
+            "icon": "headset",
+            "title": "Expert support",
+            "subtitle": "ASE-certified specialists on call"
+          }
+        }
+      },
+      "block_order": [
+        "item-1",
+        "item-2",
+        "item-3",
+        "item-4"
+      ],
+      "settings": {
+        "show_borders": true,
+        "alignment": "center"
+      }
+    },
     "hero-vehicle-finder": {
       "type": "hero-vehicle-finder",
       "settings": {}
     }
   },
   "order": [
+    "hero-globe",
+    "trust-bar",
     "hero-vehicle-finder"
   ]
 }

@@ -42,3 +42,17 @@ Skeleton v1.0.0 (sections + JSON templates). Read this before changing code.
 
 ## Design source
 - Stitch screens are visual references only. Do not copy their markup or styles.
+
+## Section build rules (apply to every task)
+- Workspace is /home/shreya/Desktop/apex-auto-theme only.
+- Read only AGENTS.md and the files the task names. Do not scan the whole repo.
+- CSS: var(--token) only. Add a missing token once in snippets/css-variables.liquid with a role-based name and report it. Never copy numbers from screenshots; use the closest token.
+- One set of CSS, no per-mode overrides. Scope styles under the section's own class inside {% stylesheet %}.
+- Strings: {{ 'key' | t }} with keys in locales/en.default.json and schema labels in locales/en.default.schema.json. Keep JSON valid, no trailing commas.
+- Icons: separate .svg in assets/ with currentColor, inlined with inline_asset_content.
+- Blocks include {{ block.shopify_attributes }}. Use routes.* for URLs.
+- Motion: transform and opacity only, duration/easing tokens, respect prefers-reduced-motion. No external libraries or CDNs. Vanilla JS in assets/, loaded with defer. Clean up on shopify:section:unload.
+- Responsive: mobile-first. Only literals allowed are breakpoints 48rem (tablet) and 64rem (desktop). Single column on mobile, no horizontal scroll, touch targets at least --control-height. Content hidden on mobile must be reachable another way.
+- Placement: add new sections to the template the task names, keeping the auto-generated comment block at the top of JSON templates.
+- Finish: run bash tools/verify.sh and fix everything it reports.
+- Final report, max 10 lines: tokens added, files changed, approximated colours, open doubts. No file listings or long summaries.
