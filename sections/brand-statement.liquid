@@ -9,12 +9,35 @@
 {%- liquid
   assign words = section.settings.heading | strip | split: ' '
   assign media_type = 'svg'
-  if section.settings.video != blank
+  if section.settings.media_3d
+    assign media_type = '3d'
+  elsif section.settings.video != blank
     assign media_type = 'video'
   elsif section.settings.image != blank
     assign media_type = 'image'
   endif
 -%}
+
+{%- capture rotor_svg -%}
+              <svg class="brand-statement__asset brand-statement__rotor" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+                <g class="brand-statement__spin">
+                  <circle class="rotor__disc" cx="120" cy="120" r="96" stroke-width="2"/>
+                  <circle class="rotor__track" cx="120" cy="120" r="84" stroke-width="1" stroke-dasharray="3 5"/>
+                  <path class="rotor__slots" d="M120 34v14M181 59l-10 10M206 120h-14M181 181l-10-10M120 206v-14M59 181l10-10M34 120h14M59 59l10 10" stroke-width="2" stroke-linecap="round"/>
+                  <circle class="rotor__hub" cx="120" cy="120" r="40" stroke-width="2"/>
+                  <circle class="rotor__bore" cx="120" cy="120" r="18" stroke-width="1.5"/>
+                  <g class="rotor__studs">
+                    <circle cx="120" cy="92" r="4"/>
+                    <circle cx="146.6" cy="111.3" r="4"/>
+                    <circle cx="136.5" cy="142.7" r="4"/>
+                    <circle cx="103.5" cy="142.7" r="4"/>
+                    <circle cx="93.4" cy="111.3" r="4"/>
+                  </g>
+                </g>
+                <path class="rotor__caliper" d="M168 44 A92 92 0 0 1 168 196 L150 178 A66 66 0 0 0 150 62 Z" stroke-width="2"/>
+                <path class="rotor__pad" d="M188 84 A77 77 0 0 1 188 156" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+{%- endcapture -%}
 
 <section
   class="brand-statement full-width{% if section.settings.sticky_scroll %} brand-statement--sticky{% endif %}{% if section.settings.spin_media %} brand-statement--spin{% endif %}"
@@ -59,6 +82,15 @@
       <figure class="brand-statement__card">
         <div class="brand-statement__visual">
           {%- case media_type -%}
+            {%- when '3d' -%}
+              <div
+                class="brand-statement__wheel"
+                data-wheel-3d
+                data-finish="{{ section.settings.wheel_finish }}"
+                data-three-src="{{ 'three.min.js' | asset_url }}"
+              >
+                {{ rotor_svg }}
+              </div>
             {%- when 'video' -%}
               {{
                 section.settings.video
@@ -83,24 +115,7 @@
                   class: 'brand-statement__asset brand-statement__spin'
               }}
             {%- else -%}
-              <svg class="brand-statement__asset brand-statement__rotor" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
-                <g class="brand-statement__spin">
-                  <circle class="rotor__disc" cx="120" cy="120" r="96" stroke-width="2"/>
-                  <circle class="rotor__track" cx="120" cy="120" r="84" stroke-width="1" stroke-dasharray="3 5"/>
-                  <path class="rotor__slots" d="M120 34v14M181 59l-10 10M206 120h-14M181 181l-10-10M120 206v-14M59 181l10-10M34 120h14M59 59l10 10" stroke-width="2" stroke-linecap="round"/>
-                  <circle class="rotor__hub" cx="120" cy="120" r="40" stroke-width="2"/>
-                  <circle class="rotor__bore" cx="120" cy="120" r="18" stroke-width="1.5"/>
-                  <g class="rotor__studs">
-                    <circle cx="120" cy="92" r="4"/>
-                    <circle cx="146.6" cy="111.3" r="4"/>
-                    <circle cx="136.5" cy="142.7" r="4"/>
-                    <circle cx="103.5" cy="142.7" r="4"/>
-                    <circle cx="93.4" cy="111.3" r="4"/>
-                  </g>
-                </g>
-                <path class="rotor__caliper" d="M168 44 A92 92 0 0 1 168 196 L150 178 A66 66 0 0 0 150 62 Z" stroke-width="2"/>
-                <path class="rotor__pad" d="M188 84 A77 77 0 0 1 188 156" stroke-width="3" stroke-linecap="round"/>
-              </svg>
+              {{ rotor_svg }}
           {%- endcase -%}
         </div>
 
@@ -113,6 +128,9 @@
 </section>
 
 <script src="{{ 'brand-statement.js' | asset_url }}" type="module"></script>
+{%- if media_type == '3d' -%}
+  <script src="{{ 'wheel-3d.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 
 {% stylesheet %}
   .brand-statement {
@@ -310,6 +328,41 @@
     border-radius: var(--radius-sm);
   }
 
+  /* 3D wheel: the drawing shows until the model is ready */
+  .brand-statement__wheel {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    --wheel-finish: var(--wheel-gunmetal);
+  }
+
+  .brand-statement__wheel[data-finish='black'] { --wheel-finish: var(--wheel-black); }
+  .brand-statement__wheel[data-finish='bronze'] { --wheel-finish: var(--wheel-bronze); }
+  .brand-statement__wheel[data-finish='silver'] { --wheel-finish: var(--wheel-silver); }
+
+  .brand-statement__wheel canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--dur-slow) var(--ease-out);
+  }
+
+  .brand-statement__wheel > svg {
+    transition: opacity var(--dur-slow) var(--ease-out);
+  }
+
+  .brand-statement__wheel.is-ready canvas {
+    opacity: 1;
+  }
+
+  .brand-statement__wheel.is-ready > svg {
+    opacity: 0;
+  }
+
   .brand-statement__spin {
     transform-box: fill-box;
     transform-origin: center;
@@ -457,6 +510,25 @@
       "id": "caption",
       "label": "t:sections.brand_statement.caption",
       "default": "Brake assembly, rotor and caliper"
+    },
+    {
+      "type": "checkbox",
+      "id": "media_3d",
+      "label": "t:sections.brand_statement.media_3d",
+      "info": "t:sections.brand_statement.media_3d_info",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "wheel_finish",
+      "label": "t:sections.brand_statement.wheel_finish",
+      "options": [
+        { "value": "gunmetal", "label": "t:sections.brand_statement.finish_gunmetal" },
+        { "value": "black", "label": "t:sections.brand_statement.finish_black" },
+        { "value": "bronze", "label": "t:sections.brand_statement.finish_bronze" },
+        { "value": "silver", "label": "t:sections.brand_statement.finish_silver" }
+      ],
+      "default": "gunmetal"
     },
     {
       "type": "checkbox",

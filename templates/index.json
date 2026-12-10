@@ -218,6 +218,10 @@
       "type": "spec-explorer",
       "settings": {}
     },
+    "image-with-text": {
+      "type": "image-with-text",
+      "settings": {}
+    },
     "brand-statement": {
       "type": "brand-statement",
       "settings": {}
@@ -230,6 +234,7 @@
     "category-grid",
     "product_row",
     "spec-explorer",
+    "image-with-text",
     "brand-statement"
   ]
 }
