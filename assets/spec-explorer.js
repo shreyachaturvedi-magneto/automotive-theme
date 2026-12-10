@@ -1,1 +1,125 @@
-const RM=matchMedia("(prefers-reduced-motion: reduce)"),DS=matchMedia("(min-width: 64rem)"),pad=t=>String(t).padStart(2,"0"),abs=Math.abs;class SpecExplorer{constructor(t){if(this.root=t,this.slides=[...t.querySelectorAll(".spec-explorer__slide")],this.fulls=[...t.querySelectorAll(".spec-explorer__full-slide")],this.n=this.slides.length,this.i=-1,this.count=t.querySelector("[data-se-count]"),this.tick=this.in=!1,!this.n)return;t.style.setProperty("--se-count",this.n);const e=t.dataset.seDotLabel||"",s=Array.from({length:this.n},((t,s)=>`<button type="button" class="spec-explorer__dot" data-se-dot="${s}" aria-label="${e.replace("{i}",s+1)}"></button>`)).join("");t.querySelectorAll("[data-se-rail],[data-se-pagination]").forEach((t=>t.innerHTML=s)),this.onScroll=this.onScroll.bind(this),this.onKey=this.onKey.bind(this),t.onclick=t=>this.click(t),addEventListener("keydown",this.onKey),t.querySelectorAll(".spec-explorer__frame").forEach((t=>{let e,s,i;t.onpointerdown=t=>{t.target.closest("button")||(e=t.clientX,s=t.clientY,i=1)},t.onpointerup=t=>{if(!i)return;i=0;const o=t.clientX-e,r=t.clientY-s;abs(o)>48&&abs(o)>1.5*abs(r)&&this.go(this.i+(o<0?1:-1),1)},t.onpointercancel=()=>i=0})),this.io=new IntersectionObserver((([t])=>{this.in=t.isIntersecting;for(const t of["scroll","resize"])this.in?window.addEventListener(t,this.onScroll,{passive:1}):window.removeEventListener(t,this.onScroll);this.in&&this.onScroll()})),this.io.observe(t),this.go(0)}sm(){return this.root.classList.contains("spec-explorer--scroll")&&DS.matches&&!RM.matches}go(t,e){if(this.i=(t%this.n+this.n)%this.n,this.slides.forEach(((t,e)=>t.classList.toggle("is-active",e===this.i))),this.fulls.forEach(((t,e)=>t.classList.toggle("is-active",e===this.i))),this.count&&(this.count.textContent=`${pad(this.i+1)} / ${pad(this.n)}`),this.root.querySelectorAll("[data-se-dot]").forEach((t=>{+t.dataset.seDot===this.i?t.setAttribute("aria-current","true"):t.removeAttribute("aria-current")})),e&&this.sm()){const t=this.root.getBoundingClientRect();scrollTo({top:scrollY+t.top+(this.i+.5)/this.n*(t.height-innerHeight)})}}click(t){const e=t.target.closest("[data-se-dot]");if(e)return this.go(+e.dataset.seDot,1);if(t.target.closest("[data-se-prev]"))return this.go(this.i-1,1);if(t.target.closest("[data-se-next]"))return this.go(this.i+1,1);const s=t.target.closest(".spec-explorer__card-btn");if(!s)return;const i=s.closest(".spec-explorer__card"),o=!i.classList.contains("is-open");[...i.parentElement.children].forEach((t=>{const e=t===i&&o;t.classList.toggle("is-open",e),t.querySelector(".spec-explorer__card-btn").setAttribute("aria-expanded",e)}))}onKey(t){!this.in||t.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.target.tagName)||("ArrowLeft"===t.key?(t.preventDefault(),this.go(this.i-1,1)):"ArrowRight"===t.key&&(t.preventDefault(),this.go(this.i+1,1)))}onScroll(){!this.tick&&this.sm()&&(this.tick=1,requestAnimationFrame((()=>{this.tick=0;const t=this.root.getBoundingClientRect(),e=Math.min(Math.max(-t.top/Math.max(t.height-innerHeight,1),0),1);this.go(Math.min(this.n-1,Math.floor(e*this.n)))})))}destroy(){removeEventListener("scroll",this.onScroll),removeEventListener("resize",this.onScroll),removeEventListener("keydown",this.onKey),this.root.onclick=null,this.io?.disconnect()}}function init(t=document){t.querySelectorAll("[data-spec-explorer]").forEach((t=>{t.specExplorer||(t.specExplorer=new SpecExplorer(t))}))}init(),document.addEventListener("shopify:section:load",(t=>t.target&&init(t.target))),document.addEventListener("shopify:section:unload",(t=>t.target?.querySelectorAll("[data-spec-explorer]").forEach((t=>t.specExplorer?.destroy()))));
+const pad = (n) => String(n).padStart(2, "0");
+const abs = Math.abs;
+
+class SpecExplorer {
+  constructor(root) {
+    this.root = root;
+    this.slides = [...root.querySelectorAll(".spec-explorer__slide")];
+    this.fulls = [...root.querySelectorAll(".spec-explorer__full-slide")];
+    this.n = this.slides.length;
+    this.i = -1;
+    this.count = root.querySelector("[data-se-count]");
+    if (!this.n) return;
+
+    const dotLabel = root.dataset.seDotLabel || "";
+    const dots = Array.from(
+      { length: this.n },
+      (_, s) =>
+        `<button type="button" class="spec-explorer__dot" data-se-dot="${s}" aria-label="${dotLabel.replace("{i}", s + 1)}"></button>`
+    ).join("");
+    root
+      .querySelectorAll("[data-se-rail],[data-se-pagination]")
+      .forEach((el) => (el.innerHTML = dots));
+
+    this.onKey = this.onKey.bind(this);
+    root.onclick = (e) => this.click(e);
+    addEventListener("keydown", this.onKey);
+
+    root.querySelectorAll(".spec-explorer__frame").forEach((frame) => {
+      let startX, startY, tracking;
+      frame.onpointerdown = (e) => {
+        if (e.target.closest("button")) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        tracking = true;
+      };
+      frame.onpointerup = (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (abs(dx) > 48 && abs(dx) > 1.5 * abs(dy))
+          this.go(this.i + (dx < 0 ? 1 : -1));
+      };
+      frame.onpointercancel = () => {
+        tracking = false;
+      };
+    });
+
+    this.go(0);
+  }
+
+  go(i) {
+    this.i = ((i % this.n) + this.n) % this.n;
+    this.slides.forEach((el, idx) =>
+      el.classList.toggle("is-active", idx === this.i)
+    );
+    this.fulls.forEach((el, idx) =>
+      el.classList.toggle("is-active", idx === this.i)
+    );
+    if (this.count)
+      this.count.textContent = `${pad(this.i + 1)} / ${pad(this.n)}`;
+    this.root.querySelectorAll("[data-se-dot]").forEach((dot) => {
+      if (+dot.dataset.seDot === this.i) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    });
+  }
+
+  click(e) {
+    const dot = e.target.closest("[data-se-dot]");
+    if (dot) return this.go(+dot.dataset.seDot);
+    if (e.target.closest("[data-se-prev]")) return this.go(this.i - 1);
+    if (e.target.closest("[data-se-next]")) return this.go(this.i + 1);
+
+    const btn = e.target.closest(".spec-explorer__card-btn");
+    if (!btn) return;
+    const card = btn.closest(".spec-explorer__card");
+    const open = !card.classList.contains("is-open");
+    [...card.parentElement.children].forEach((el) => {
+      const isOpen = el === card && open;
+      el.classList.toggle("is-open", isOpen);
+      el.querySelector(".spec-explorer__card-btn").setAttribute(
+        "aria-expanded",
+        isOpen
+      );
+    });
+  }
+
+  onKey(e) {
+    if (
+      e.target.isContentEditable ||
+      /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)
+    )
+      return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      this.go(this.i - 1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      this.go(this.i + 1);
+    }
+  }
+
+  destroy() {
+    removeEventListener("keydown", this.onKey);
+    this.root.onclick = null;
+  }
+}
+
+function init(root = document) {
+  root
+    .querySelectorAll("[data-spec-explorer]")
+    .forEach((el) => {
+      if (!el.specExplorer) el.specExplorer = new SpecExplorer(el);
+    });
+}
+
+init();
+document.addEventListener("shopify:section:load", (e) => {
+  if (e.target) init(e.target);
+});
+document.addEventListener("shopify:section:unload", (e) => {
+  e.target
+    ?.querySelectorAll("[data-spec-explorer]")
+    .forEach((el) => el.specExplorer?.destroy());
+});

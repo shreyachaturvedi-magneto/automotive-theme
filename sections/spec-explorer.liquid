@@ -1,14 +1,16 @@
 {%- comment -%}
-  Spec explorer. One "slide" block per product. Per product it reads two
-  metafields in the "specs" namespace:
+  Spec explorer. One "slide" block per item. Each slide can be filled in by
+  hand (block settings) or pulled from a product. Priority per field:
+  block setting > product metafield > product data > hidden.
+
+  Product metafields in the "specs" namespace:
 
     specs.explorer (json list, up to 5 shown):
       [{"label": "Weight", "value": "1.4 kg", "percent": 0-100, "explain": "..."}]
     specs.full (json object):
       {"Weight": "1.4 kg", "Material": "Aluminium", ...}
 
-  Missing metafields hide that part (cards column / full-specs accordion).
-  Desktop can pin the section and switch slides on scroll (setting).
+  Manual spec cards and the full-specs textarea override the metafields.
   JS lives in assets/spec-explorer.js. All values come from tokens.
 {%- endcomment -%}
 
@@ -17,7 +19,7 @@
     <div class="spec-explorer__info">
       <p class="spec-explorer__sku">{{ 'spec_explorer.placeholder_sku' | t }}</p>
       <h3 class="spec-explorer__title">{{ 'spec_explorer.placeholder_title' | t }}</h3>
-      <p class="spec-explorer__vendor">{{ 'spec_explorer.placeholder_vendor' | t }}</p>
+      <p class="spec-explorer__subtitle">{{ 'spec_explorer.placeholder_vendor' | t }}</p>
       <p class="spec-explorer__price">{{ 'spec_explorer.placeholder_price' | t }}</p>
       <a class="spec-explorer__cta" href="{{ routes.all_products_collection_url }}">
         <span>{{ section.settings.view_product_label | escape }}</span>
@@ -52,10 +54,9 @@
 
 {%- if section.blocks.size > 0 or request.design_mode -%}
   <section
-    class="spec-explorer full-width{% if section.settings.scroll_explore %} spec-explorer--scroll{% endif %}"
+    class="spec-explorer full-width"
     data-spec-explorer
     data-se-dot-label="{{ 'spec_explorer.dot' | t }}"
-    style="--se-count: {{ section.blocks.size | at_least: 1 }};"
   >
     <div class="spec-explorer__stage">
       <div class="spec-explorer__inner">
@@ -63,48 +64,154 @@
           {%- if section.settings.heading != blank -%}
             <h2 class="spec-explorer__heading">{{ section.settings.heading | escape }}</h2>
           {%- endif -%}
-          <div class="spec-explorer__head-side">
-            {%- if section.settings.scroll_explore -%}
-              <span class="spec-explorer__hint">{{ section.settings.scroll_label | escape }}</span>
-            {%- endif -%}
-            <p class="spec-explorer__counter" aria-live="polite"><span data-se-count>01 / 01</span></p>
-          </div>
+          <p class="spec-explorer__counter" aria-live="polite"><span data-se-count>01 / 01</span></p>
         </header>
 
         <div class="spec-explorer__slides">
           {%- for block in section.blocks -%}
-            {%- assign slide_product = block.settings.product -%}
-            {%- if slide_product != blank or request.design_mode -%}
-              {%- liquid
+            {%- liquid
+              assign slide_product = block.settings.product
+              assign slide_variant = blank
+              assign slide_sku = blank
+              assign slide_price = blank
+              assign slide_image = blank
+              assign slide_url = blank
+              assign slide_subtitle = blank
+              assign slide_title = blank
+              assign slide_explorer = blank
+              if slide_product != blank
                 assign slide_variant = slide_product.selected_or_first_available_variant
                 assign slide_sku = slide_variant.sku
-                assign slide_explorer = slide_product.metafields.specs.explorer.value
+                if slide_variant != blank
+                  assign slide_price = slide_variant.price | money
+                endif
                 assign slide_image = slide_product.featured_image
-              -%}
+                assign slide_url = slide_product.url
+                assign slide_subtitle = slide_product.vendor
+                assign slide_title = slide_product.title
+                assign slide_explorer = slide_product.metafields.specs.explorer.value
+                endif
+              assign se_sku = block.settings.sku | default: slide_sku
+              assign se_title = block.settings.title | default: slide_title
+              assign se_subtitle = block.settings.subtitle | default: slide_subtitle
+              assign se_price = block.settings.price_text | default: slide_price
+              assign se_image = block.settings.image | default: slide_image
+              assign se_btn_label = block.settings.button_label | default: section.settings.view_product_label
+              assign se_btn_url = block.settings.button_link | default: slide_url
+              assign se_manual_cards = false
+              if block.settings.spec1_label != blank or block.settings.spec2_label != blank or block.settings.spec3_label != blank or block.settings.spec4_label != blank or block.settings.spec5_label != blank
+                assign se_manual_cards = true
+              endif
+              assign se_has_content = false
+              if slide_product != blank or block.settings.sku != blank or block.settings.title != blank or block.settings.subtitle != blank or block.settings.price_text != blank or block.settings.image != blank or block.settings.button_label != blank or block.settings.button_link != blank or block.settings.full_specs != blank or se_manual_cards
+                assign se_has_content = true
+              endif
+            -%}
+            {%- if se_has_content or request.design_mode -%}
+              {%- if se_has_content -%}
+                {%- capture se_cards -%}
+                  {%- if se_manual_cards -%}
+                    {%- assign se_card_open = true -%}
+                    {%- for i in (1..5) -%}
+                      {%- case i -%}
+                        {%- when 1 -%}
+                          {%- assign c_label = block.settings.spec1_label -%}
+                          {%- assign c_value = block.settings.spec1_value -%}
+                          {%- assign c_pct = block.settings.spec1_percent -%}
+                          {%- assign c_explain = block.settings.spec1_explain -%}
+                        {%- when 2 -%}
+                          {%- assign c_label = block.settings.spec2_label -%}
+                          {%- assign c_value = block.settings.spec2_value -%}
+                          {%- assign c_pct = block.settings.spec2_percent -%}
+                          {%- assign c_explain = block.settings.spec2_explain -%}
+                        {%- when 3 -%}
+                          {%- assign c_label = block.settings.spec3_label -%}
+                          {%- assign c_value = block.settings.spec3_value -%}
+                          {%- assign c_pct = block.settings.spec3_percent -%}
+                          {%- assign c_explain = block.settings.spec3_explain -%}
+                        {%- when 4 -%}
+                          {%- assign c_label = block.settings.spec4_label -%}
+                          {%- assign c_value = block.settings.spec4_value -%}
+                          {%- assign c_pct = block.settings.spec4_percent -%}
+                          {%- assign c_explain = block.settings.spec4_explain -%}
+                        {%- when 5 -%}
+                          {%- assign c_label = block.settings.spec5_label -%}
+                          {%- assign c_value = block.settings.spec5_value -%}
+                          {%- assign c_pct = block.settings.spec5_percent -%}
+                          {%- assign c_explain = block.settings.spec5_explain -%}
+                      {%- endcase -%}
+                      {%- if c_label != blank -%}
+                        {%- assign c_pct = c_pct | default: 0 | plus: 0 | at_least: 0 | at_most: 100 -%}
+                        <div class="spec-explorer__card{% if se_card_open %} is-open{% endif %}">
+                          <button type="button" class="spec-explorer__card-btn" aria-expanded="{% if se_card_open %}true{% else %}false{% endif %}">
+                            <span class="spec-explorer__card-top">
+                              <span class="spec-explorer__card-label">{{ c_label | escape }}</span>
+                              <span class="spec-explorer__card-value">{{ c_value | escape }}</span>
+                            </span>
+                            {%- if c_pct > 0 -%}
+                              <span class="spec-explorer__bar"><span class="spec-explorer__bar-fill" style="--se-pct: {{ c_pct }}"></span></span>
+                            {%- endif -%}
+                          </button>
+                          {%- if c_explain != blank -%}
+                            <p class="spec-explorer__explain">{{ c_explain | escape }}</p>
+                          {%- endif -%}
+                        </div>
+                        {%- assign se_card_open = false -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- elsif slide_explorer != blank -%}
+                    {%- assign se_card_open = true -%}
+                    {%- for spec in slide_explorer limit: 5 -%}
+                      {%- if spec.label != blank -%}
+                        {%- assign spec_pct = spec.percent | default: 0 | plus: 0 | at_least: 0 | at_most: 100 -%}
+                        <div class="spec-explorer__card{% if se_card_open %} is-open{% endif %}">
+                          <button type="button" class="spec-explorer__card-btn" aria-expanded="{% if se_card_open %}true{% else %}false{% endif %}">
+                            <span class="spec-explorer__card-top">
+                              <span class="spec-explorer__card-label">{{ spec.label | escape }}</span>
+                              <span class="spec-explorer__card-value">{{ spec.value | escape }}</span>
+                            </span>
+                            {%- if spec_pct > 0 -%}
+                              <span class="spec-explorer__bar"><span class="spec-explorer__bar-fill" style="--se-pct: {{ spec_pct }}"></span></span>
+                            {%- endif -%}
+                          </button>
+                          {%- if spec.explain != blank -%}
+                            <p class="spec-explorer__explain">{{ spec.explain | escape }}</p>
+                          {%- endif -%}
+                        </div>
+                        {%- assign se_card_open = false -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                {%- endcapture -%}
+              {%- endif -%}
               <div class="spec-explorer__slide{% if forloop.first %} is-active{% endif %}" {{ block.shopify_attributes }}>
-                {%- if slide_product != blank -%}
+                {%- if se_has_content -%}
                   <div class="spec-explorer__grid">
                     <div class="spec-explorer__info">
-                      {%- if slide_sku != blank -%}
-                        <p class="spec-explorer__sku">{{ 'spec_explorer.sku' | t }} {{ slide_sku | escape }}</p>
+                      {%- if se_sku != blank -%}
+                        <p class="spec-explorer__sku">{{ 'spec_explorer.sku' | t }} {{ se_sku | escape }}</p>
                       {%- endif -%}
-                      <h3 class="spec-explorer__title">{{ slide_product.title | escape }}</h3>
-                      {%- if slide_product.vendor != blank -%}
-                        <p class="spec-explorer__vendor">{{ slide_product.vendor | escape }}</p>
+                      {%- if se_title != blank -%}
+                        <h3 class="spec-explorer__title">{{ se_title | escape }}</h3>
                       {%- endif -%}
-                      {%- if slide_variant != blank -%}
-                        <p class="spec-explorer__price">{{ slide_variant.price | money }}</p>
+                      {%- if se_subtitle != blank -%}
+                        <p class="spec-explorer__subtitle">{{ se_subtitle | escape }}</p>
                       {%- endif -%}
-                      <a class="spec-explorer__cta" href="{{ slide_product.url }}">
-                        <span>{{ section.settings.view_product_label | escape }}</span>
-                      </a>
+                      {%- if se_price != blank -%}
+                        <p class="spec-explorer__price">{{ se_price | escape }}</p>
+                      {%- endif -%}
+                      {%- if se_btn_url != blank -%}
+                        <a class="spec-explorer__cta" href="{{ se_btn_url | escape }}">
+                          <span>{{ se_btn_label | escape }}</span>
+                        </a>
+                      {%- endif -%}
                     </div>
 
                     <div class="spec-explorer__media">
                       <div class="spec-explorer__frame">
-                        {%- if slide_image -%}
+                        {%- if se_image -%}
                           {% render 'image',
-                            image: slide_image,
+                            image: se_image,
                             class: 'spec-explorer__media-image',
                             widths: '480, 720, 960, 1440',
                             sizes: '(min-width: 64rem) 30vw, 90vw',
@@ -121,24 +228,8 @@
                       <div class="spec-explorer__rail" data-se-rail role="group" aria-label="{{ 'spec_explorer.dots_label' | t }}"></div>
                     </div>
 
-                    {%- if slide_explorer != blank -%}
-                      <div class="spec-explorer__cards">
-                        {%- for spec in slide_explorer limit: 5 -%}
-                          {%- assign spec_pct = spec.percent | default: 0 | plus: 0 | at_least: 0 | at_most: 100 -%}
-                          <div class="spec-explorer__card{% if forloop.first %} is-open{% endif %}">
-                            <button type="button" class="spec-explorer__card-btn" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
-                              <span class="spec-explorer__card-top">
-                                <span class="spec-explorer__card-label">{{ spec.label | escape }}</span>
-                                <span class="spec-explorer__card-value">{{ spec.value | escape }}</span>
-                              </span>
-                              <span class="spec-explorer__bar"><span class="spec-explorer__bar-fill" style="--se-pct: {{ spec_pct }}"></span></span>
-                            </button>
-                            {%- if spec.explain != blank -%}
-                              <p class="spec-explorer__explain">{{ spec.explain | escape }}</p>
-                            {%- endif -%}
-                          </div>
-                        {%- endfor -%}
-                      </div>
+                    {%- if se_cards != blank -%}
+                      <div class="spec-explorer__cards">{{ se_cards }}</div>
                     {%- endif -%}
                   </div>
                 {%- else -%}
@@ -154,12 +245,55 @@
 
         <div class="spec-explorer__full">
           {%- for block in section.blocks -%}
-            {%- assign full_product = block.settings.product -%}
-            {%- if full_product != blank or request.design_mode -%}
+            {%- liquid
+              assign full_product = block.settings.product
+              assign full_manual = false
+              if block.settings.full_specs != blank
+                assign full_manual = true
+              endif
+              assign full_has_content = false
+              if full_product != blank or full_manual or block.settings.sku != blank or block.settings.title != blank or block.settings.subtitle != blank or block.settings.price_text != blank or block.settings.image != blank or block.settings.button_label != blank or block.settings.button_link != blank or block.settings.spec1_label != blank or block.settings.spec2_label != blank or block.settings.spec3_label != blank or block.settings.spec4_label != blank or block.settings.spec5_label != blank
+                assign full_has_content = true
+              endif
+            -%}
+            {%- if full_has_content or request.design_mode -%}
               <div class="spec-explorer__full-slide">
-                {%- if full_product != blank -%}
-                  {%- assign slide_full = full_product.metafields.specs.full.value -%}
-                  {%- if slide_full != blank -%}
+                {%- if full_has_content -%}
+                  {%- assign se_full_rows = '' -%}
+                  {%- if full_manual -%}
+                    {%- assign se_spec_lines = block.settings.full_specs | newline_to_br | split: '<br />' -%}
+                    {%- capture se_full_rows -%}
+                      {%- for line in se_spec_lines -%}
+                        {%- assign line = line | strip -%}
+                        {%- if line != blank -%}
+                          {%- assign kv = line | split: '|' -%}
+                          {%- if kv.size > 1 -%}
+                            {%- assign f_label = kv.first | strip -%}
+                            {%- assign f_value = line | remove_first: kv.first | remove_first: '|' | strip -%}
+                            {%- if f_label != blank and f_value != blank -%}
+                              <div class="spec-explorer__spec-row">
+                                <dt>{{ f_label | escape }}</dt>
+                                <dd>{{ f_value | escape }}</dd>
+                              </div>
+                            {%- endif -%}
+                          {%- endif -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endcapture -%}
+                  {%- elsif full_product != blank -%}
+                    {%- assign slide_full = full_product.metafields.specs.full.value -%}
+                    {%- if slide_full != blank -%}
+                      {%- capture se_full_rows -%}
+                        {%- for pair in slide_full -%}
+                          <div class="spec-explorer__spec-row">
+                            <dt>{{ pair.first | escape }}</dt>
+                            <dd>{{ pair.last | escape }}</dd>
+                          </div>
+                        {%- endfor -%}
+                      {%- endcapture -%}
+                    {%- endif -%}
+                  {%- endif -%}
+                  {%- if se_full_rows != blank -%}
                     <details class="spec-explorer__details">
                       <summary class="spec-explorer__summary">
                         <span>{{ 'spec_explorer.full_specs' | t }}</span>
@@ -167,14 +301,7 @@
                           {{- 'icon-chevron-right.svg' | inline_asset_content -}}
                         </span>
                       </summary>
-                      <dl class="spec-explorer__spec-list">
-                        {%- for pair in slide_full -%}
-                          <div class="spec-explorer__spec-row">
-                            <dt>{{ pair.first | escape }}</dt>
-                            <dd>{{ pair.last | escape }}</dd>
-                          </div>
-                        {%- endfor -%}
-                      </dl>
+                      <dl class="spec-explorer__spec-list">{{ se_full_rows }}</dl>
                     </details>
                   {%- endif -%}
                 {%- endif -%}
@@ -196,7 +323,6 @@
 
 {% stylesheet %}
   .spec-explorer {
-    --se-count: 1;
     background: var(--color-bg);
   }
 
@@ -226,21 +352,6 @@
     line-height: var(--leading-snug);
     letter-spacing: var(--tracking-tight);
     color: var(--color-text);
-  }
-
-  .spec-explorer__head-side {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    flex-shrink: 0;
-  }
-
-  .spec-explorer__hint {
-    font-size: var(--text-xs);
-    font-weight: var(--weight-medium);
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
   }
 
   .spec-explorer__counter {
@@ -311,7 +422,7 @@
     color: var(--color-text);
   }
 
-  .spec-explorer__vendor {
+  .spec-explorer__subtitle {
     margin: 0;
     font-size: var(--text-sm);
     color: var(--color-text-muted);
@@ -650,32 +761,6 @@
       gap: 0;
       padding: 0;
     }
-
-    /* Scroll-to-switch: tall section, sticky stage, scroll picks the slide */
-    .spec-explorer--scroll {
-      height: calc(100svh * var(--se-count));
-    }
-
-    .spec-explorer--scroll .spec-explorer__stage {
-      position: sticky;
-      top: 0;
-      display: grid;
-      align-items: center;
-      height: 100svh;
-      padding-block: var(--space-8);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .spec-explorer--scroll {
-      height: auto;
-    }
-
-    .spec-explorer--scroll .spec-explorer__stage {
-      position: relative;
-      height: auto;
-      display: block;
-    }
   }
 {% endstylesheet %}
 
@@ -691,22 +776,9 @@
     },
     {
       "type": "text",
-      "id": "scroll_label",
-      "label": "t:sections.spec_explorer.scroll_label",
-      "default": "Scroll to explore"
-    },
-    {
-      "type": "text",
       "id": "view_product_label",
       "label": "t:sections.spec_explorer.view_product_label",
       "default": "View product"
-    },
-    {
-      "type": "checkbox",
-      "id": "scroll_explore",
-      "label": "t:sections.spec_explorer.scroll_explore",
-      "info": "t:sections.spec_explorer.scroll_explore_info",
-      "default": true
     }
   ],
   "blocks": [
@@ -715,9 +787,225 @@
       "name": "t:sections.spec_explorer.slide",
       "settings": [
         {
+          "type": "header",
+          "content": "t:sections.spec_explorer.group_product"
+        },
+        {
           "type": "product",
           "id": "product",
-          "label": "t:general.product"
+          "label": "t:general.product",
+          "info": "t:sections.spec_explorer.product_info"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.spec_explorer.group_details"
+        },
+        {
+          "type": "text",
+          "id": "sku",
+          "label": "t:sections.spec_explorer.block_sku",
+          "info": "t:sections.spec_explorer.block_sku_info"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:labels.title",
+          "info": "t:sections.spec_explorer.block_title_info"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "t:labels.subtitle",
+          "info": "t:sections.spec_explorer.block_subtitle_info"
+        },
+        {
+          "type": "text",
+          "id": "price_text",
+          "label": "t:sections.spec_explorer.block_price",
+          "info": "t:sections.spec_explorer.block_price_info"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.image",
+          "info": "t:sections.spec_explorer.block_image_info"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "t:labels.button_label",
+          "info": "t:sections.spec_explorer.block_button_label_info"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "t:labels.link",
+          "info": "t:sections.spec_explorer.block_button_link_info"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.spec_explorer.spec_card_1"
+        },
+        {
+          "type": "text",
+          "id": "spec1_label",
+          "label": "t:sections.spec_explorer.spec_label",
+          "info": "t:sections.spec_explorer.spec_label_info"
+        },
+        {
+          "type": "text",
+          "id": "spec1_value",
+          "label": "t:sections.spec_explorer.spec_value"
+        },
+        {
+          "type": "range",
+          "id": "spec1_percent",
+          "label": "t:sections.spec_explorer.spec_percent",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 0,
+          "info": "t:sections.spec_explorer.spec_percent_info"
+        },
+        {
+          "type": "textarea",
+          "id": "spec1_explain",
+          "label": "t:sections.spec_explorer.spec_explain",
+          "info": "t:sections.spec_explorer.spec_explain_info"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.spec_explorer.spec_card_2"
+        },
+        {
+          "type": "text",
+          "id": "spec2_label",
+          "label": "t:sections.spec_explorer.spec_label",
+          "info": "t:sections.spec_explorer.spec_label_info"
+        },
+        {
+          "type": "text",
+          "id": "spec2_value",
+          "label": "t:sections.spec_explorer.spec_value"
+        },
+        {
+          "type": "range",
+          "id": "spec2_percent",
+          "label": "t:sections.spec_explorer.spec_percent",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 0,
+          "info": "t:sections.spec_explorer.spec_percent_info"
+        },
+        {
+          "type": "textarea",
+          "id": "spec2_explain",
+          "label": "t:sections.spec_explorer.spec_explain",
+          "info": "t:sections.spec_explorer.spec_explain_info"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.spec_explorer.spec_card_3"
+        },
+        {
+          "type": "text",
+          "id": "spec3_label",
+          "label": "t:sections.spec_explorer.spec_label",
+          "info": "t:sections.spec_explorer.spec_label_info"
+        },
+        {
+          "type": "text",
+          "id": "spec3_value",
+          "label": "t:sections.spec_explorer.spec_value"
+        },
+        {
+          "type": "range",
+          "id": "spec3_percent",
+          "label": "t:sections.spec_explorer.spec_percent",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 0,
+          "info": "t:sections.spec_explorer.spec_percent_info"
+        },
+        {
+          "type": "textarea",
+          "id": "spec3_explain",
+          "label": "t:sections.spec_explorer.spec_explain",
+          "info": "t:sections.spec_explorer.spec_explain_info"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.spec_explorer.spec_card_4"
+        },
+        {
+          "type": "text",
+          "id": "spec4_label",
+          "label": "t:sections.spec_explorer.spec_label",
+          "info": "t:sections.spec_explorer.spec_label_info"
+        },
+        {
+          "type": "text",
+          "id": "spec4_value",
+          "label": "t:sections.spec_explorer.spec_value"
+        },
+        {
+          "type": "range",
+          "id": "spec4_percent",
+          "label": "t:sections.spec_explorer.spec_percent",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 0,
+          "info": "t:sections.spec_explorer.spec_percent_info"
+        },
+        {
+          "type": "textarea",
+          "id": "spec4_explain",
+          "label": "t:sections.spec_explorer.spec_explain",
+          "info": "t:sections.spec_explorer.spec_explain_info"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.spec_explorer.spec_card_5"
+        },
+        {
+          "type": "text",
+          "id": "spec5_label",
+          "label": "t:sections.spec_explorer.spec_label",
+          "info": "t:sections.spec_explorer.spec_label_info"
+        },
+        {
+          "type": "text",
+          "id": "spec5_value",
+          "label": "t:sections.spec_explorer.spec_value"
+        },
+        {
+          "type": "range",
+          "id": "spec5_percent",
+          "label": "t:sections.spec_explorer.spec_percent",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 0,
+          "info": "t:sections.spec_explorer.spec_percent_info"
+        },
+        {
+          "type": "textarea",
+          "id": "spec5_explain",
+          "label": "t:sections.spec_explorer.spec_explain",
+          "info": "t:sections.spec_explorer.spec_explain_info"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.spec_explorer.group_full"
+        },
+        {
+          "type": "textarea",
+          "id": "full_specs",
+          "label": "t:sections.spec_explorer.full_specs",
+          "info": "t:sections.spec_explorer.full_specs_info"
         }
       ]
     }
