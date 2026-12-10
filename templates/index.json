@@ -90,7 +90,8 @@
         "show_globe": true,
         "show_routes": true,
         "show_stats": true
-      }
+      },
+      "disabled": true
     },
     "trust-bar": {
       "type": "trust-bar",
@@ -215,10 +216,10 @@
     }
   },
   "order": [
+    "hero-vehicle-finder",
     "hero-globe",
     "trust-bar",
     "category-grid",
-    "product_row",
-    "hero-vehicle-finder"
+    "product_row"
   ]
 }

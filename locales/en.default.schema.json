@@ -166,10 +166,10 @@
     "collection": "Collection",
     "products_count": "Number of products",
     "view_all_label": "View all label",
-    "view_all_url": "View all link (optional)",
-    "show_fits_demo": "Show \"Fits your vehicle\" badge",
-    "show_compare": "Show Compare button",
-    "show_colors": "Show colour options"
+    "view_all_url": "View all link",
+    "show_fits_demo": "Show demo fitment badge",
+    "show_compare": "Show compare button",
+    "show_colors": "Show colour swatches"
   },
   "options": {
     "alignment": {
@@ -282,7 +282,7 @@
     "city_place": "Type a city, state or country; use latitude and longitude for anything not found.",
     "city_highlight": "Gives this city's label an accent border.",
     "globe_rotation": "Slowly rotates the globe. Uses more battery.",
-    "show_fits_demo": "Placeholder until the vehicle selector exists. Shows the badge on every card."
+    "show_fits_demo": "Shows a sample \"Fits your vehicle\" badge on each card until real fitment data is connected."
   },
   "defaults": {
     "hero_vehicle_finder": {
