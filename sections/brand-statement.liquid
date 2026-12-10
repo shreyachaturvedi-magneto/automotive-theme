@@ -1,0 +1,502 @@
+{%- comment -%}
+  Brand statement. Pins itself while the visitor scrolls (desktop), lights the
+  headline word by word, then reveals the text and button. The media card drifts
+  and can rotate with scroll. Optional cursor glow (same idea as the hero).
+  All values come from tokens in snippets/css-variables.liquid.
+  JS writes one variable, --progress (0 to 1). CSS does the rest.
+{%- endcomment -%}
+
+{%- liquid
+  assign words = section.settings.heading | strip | split: ' '
+  assign media_type = 'svg'
+  if section.settings.video != blank
+    assign media_type = 'video'
+  elsif section.settings.image != blank
+    assign media_type = 'image'
+  endif
+-%}
+
+<section
+  class="brand-statement full-width{% if section.settings.sticky_scroll %} brand-statement--sticky{% endif %}{% if section.settings.spin_media %} brand-statement--spin{% endif %}"
+  style="--scroll-length: {{ section.settings.scroll_length }}svh;"
+  data-brand-statement
+>
+  <div class="brand-statement__stage">
+    {%- if section.settings.show_glow -%}
+      <div class="brand-statement__glow" aria-hidden="true"></div>
+    {%- endif -%}
+
+    <div class="brand-statement__inner">
+      <div class="brand-statement__copy">
+        {%- if words.size > 0 -%}
+          <h2 class="brand-statement__heading">
+            {%- for word in words -%}
+              <span class="brand-statement__word" style="--i: {{ forloop.index0 }};">{{ word | escape }}</span>
+              {%- unless forloop.last %}{{ ' ' }}{% endunless -%}
+            {%- endfor -%}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.text != blank -%}
+          <p class="brand-statement__text brand-statement__reveal">
+            {{- section.settings.text | escape | newline_to_br -}}
+          </p>
+        {%- endif -%}
+
+        {%- if section.settings.button_label != blank -%}
+          <a
+            class="brand-statement__button brand-statement__reveal"
+            href="{{ section.settings.button_link | default: routes.all_products_collection_url }}"
+          >
+            <span>{{ section.settings.button_label | escape }}</span>
+            <svg class="brand-statement__arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        {%- endif -%}
+      </div>
+
+      <figure class="brand-statement__card">
+        <div class="brand-statement__visual">
+          {%- case media_type -%}
+            {%- when 'video' -%}
+              {{
+                section.settings.video
+                | video_tag:
+                  autoplay: true,
+                  loop: true,
+                  muted: true,
+                  playsinline: true,
+                  controls: false,
+                  image_size: '800x',
+                  class: 'brand-statement__asset brand-statement__asset--video'
+              }}
+            {%- when 'image' -%}
+              {{
+                section.settings.image
+                | image_url: width: 1200
+                | image_tag:
+                  widths: '400, 600, 800, 1000, 1200',
+                  sizes: '(min-width: 750px) 25rem, 90vw',
+                  loading: 'lazy',
+                  alt: section.settings.image.alt,
+                  class: 'brand-statement__asset brand-statement__spin'
+              }}
+            {%- else -%}
+              <svg class="brand-statement__asset brand-statement__rotor" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+                <g class="brand-statement__spin">
+                  <circle class="rotor__disc" cx="120" cy="120" r="96" stroke-width="2"/>
+                  <circle class="rotor__track" cx="120" cy="120" r="84" stroke-width="1" stroke-dasharray="3 5"/>
+                  <path class="rotor__slots" d="M120 34v14M181 59l-10 10M206 120h-14M181 181l-10-10M120 206v-14M59 181l10-10M34 120h14M59 59l10 10" stroke-width="2" stroke-linecap="round"/>
+                  <circle class="rotor__hub" cx="120" cy="120" r="40" stroke-width="2"/>
+                  <circle class="rotor__bore" cx="120" cy="120" r="18" stroke-width="1.5"/>
+                  <g class="rotor__studs">
+                    <circle cx="120" cy="92" r="4"/>
+                    <circle cx="146.6" cy="111.3" r="4"/>
+                    <circle cx="136.5" cy="142.7" r="4"/>
+                    <circle cx="103.5" cy="142.7" r="4"/>
+                    <circle cx="93.4" cy="111.3" r="4"/>
+                  </g>
+                </g>
+                <path class="rotor__caliper" d="M168 44 A92 92 0 0 1 168 196 L150 178 A66 66 0 0 0 150 62 Z" stroke-width="2"/>
+                <path class="rotor__pad" d="M188 84 A77 77 0 0 1 188 156" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+          {%- endcase -%}
+        </div>
+
+        {%- if section.settings.caption != blank -%}
+          <figcaption class="brand-statement__caption">{{ section.settings.caption | escape }}</figcaption>
+        {%- endif -%}
+      </figure>
+    </div>
+  </div>
+</section>
+
+<script src="{{ 'brand-statement.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .brand-statement {
+    --progress: 0;
+    position: relative;
+    background: var(--color-bg);
+    border-block: var(--border-width) solid var(--color-border);
+  }
+
+  .brand-statement--sticky {
+    height: var(--scroll-length);
+  }
+
+  .brand-statement__stage {
+    position: relative;
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    padding-block: var(--section-spacing);
+  }
+
+  .brand-statement--sticky .brand-statement__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  /* Soft static light behind the media card */
+  .brand-statement__stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(50% 90% at 76% 48%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 70%);
+  }
+
+  /* Cursor glow: hidden until the pointer moves over the section */
+  .brand-statement__glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--glow-size);
+    height: var(--glow-size);
+    margin: calc(var(--glow-size) / -2) 0 0 calc(var(--glow-size) / -2);
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    transition: opacity var(--dur-slow) var(--ease-out);
+  }
+
+  .brand-statement__stage.is-glowing .brand-statement__glow {
+    opacity: 1;
+  }
+
+  .brand-statement__inner {
+    position: relative;
+    z-index: 1;
+    width: min(var(--page-width), 100% - var(--page-margin) * 2);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  /* Headline: words start faint and light up with scroll */
+  .brand-statement__heading {
+    margin: 0;
+    max-width: var(--measure-heading);
+    font-size: var(--text-display);
+    font-weight: var(--weight-light);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .brand-statement__word {
+    color: color-mix(in srgb, var(--color-text) 16%, var(--color-bg));
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .brand-statement__word.is-lit,
+  .brand-statement.is-revealed .brand-statement__word {
+    color: var(--color-text);
+  }
+
+  .brand-statement.is-revealed .brand-statement__word {
+    transition-delay: calc(var(--i) * var(--dur-fast) * 0.3);
+  }
+
+  .brand-statement__word.is-current {
+    color: var(--color-accent-text);
+  }
+
+  .brand-statement__text {
+    margin-block-start: var(--space-8);
+    max-width: var(--measure-body);
+    color: var(--color-text-muted);
+    line-height: var(--leading-normal);
+  }
+
+  .brand-statement__button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-block-start: var(--space-8);
+    padding: var(--space-4) var(--space-8);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .brand-statement__button:hover {
+    border-color: var(--color-text);
+  }
+
+  .brand-statement__arrow {
+    width: var(--space-4);
+    color: var(--color-accent-text);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .brand-statement__button:hover .brand-statement__arrow {
+    transform: translateX(var(--space-1));
+  }
+
+  /* Body text and button appear once the headline is mostly lit */
+  .brand-statement__reveal {
+    opacity: 0;
+    transform: translateY(var(--motion-lift));
+    transition:
+      opacity var(--dur-slow) var(--ease-out),
+      transform var(--dur-slow) var(--ease-out);
+  }
+
+  .brand-statement.is-done .brand-statement__reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .brand-statement.is-done .brand-statement__button {
+    transition-delay: calc(var(--dur-fast) * 0.5);
+  }
+
+  /* Media card */
+  .brand-statement__card {
+    position: relative;
+    justify-self: end;
+    width: min(var(--media-card-width), 100%);
+    aspect-ratio: 3 / 4;
+    margin: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--space-4);
+    padding: var(--space-8);
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--color-surface), var(--color-surface-tint));
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    transform: translate3d(0, calc((0.5 - var(--progress)) * var(--motion-parallax)), 0);
+    will-change: transform;
+  }
+
+  .brand-statement__card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 65%);
+  }
+
+  .brand-statement__visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+  }
+
+  .brand-statement__asset {
+    width: 80%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .brand-statement__asset--video {
+    width: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+
+  .brand-statement__spin {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .brand-statement--spin .brand-statement__spin {
+    transform: rotate(calc(var(--progress) * var(--motion-rotate)));
+    will-change: transform;
+  }
+
+  .brand-statement__caption {
+    position: relative;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  /* Fallback rotor drawing (used when no image or video is set) */
+  .rotor__disc { fill: var(--color-surface); stroke: var(--color-border-strong); }
+  .rotor__track { fill: none; stroke: var(--color-text-muted); opacity: 0.5; }
+  .rotor__slots { stroke: var(--color-text-muted); }
+  .rotor__hub { fill: var(--color-surface-tint); stroke: var(--color-text-muted); }
+  .rotor__bore { fill: var(--color-bg); stroke: var(--color-border-strong); }
+  .rotor__studs { fill: var(--color-text-muted); }
+  .rotor__caliper { fill: var(--color-surface-tint); stroke: var(--color-text); }
+  .rotor__pad { fill: none; stroke: var(--color-accent); }
+
+  /* Tablet */
+  @media (min-width: 750px) and (max-width: 989px) {
+    .brand-statement__card {
+      width: min(var(--media-card-width), 40vw);
+    }
+  }
+
+  /* Mobile: no pinning, words light up once when the section comes into view */
+  @media (max-width: 749px) {
+    .brand-statement--sticky {
+      height: auto;
+    }
+
+    .brand-statement--sticky .brand-statement__stage {
+      position: relative;
+      height: auto;
+    }
+
+    .brand-statement__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .brand-statement__card {
+      justify-self: stretch;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+    }
+
+    .brand-statement__button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  /* Reduced motion: everything visible and still */
+  @media (prefers-reduced-motion: reduce) {
+    .brand-statement--sticky {
+      height: auto;
+    }
+
+    .brand-statement--sticky .brand-statement__stage {
+      position: relative;
+      height: auto;
+    }
+
+    .brand-statement__word {
+      color: var(--color-text);
+    }
+
+    .brand-statement__reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    .brand-statement__card,
+    .brand-statement--spin .brand-statement__spin {
+      transform: none;
+    }
+
+    .brand-statement__glow {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.brand_statement.name",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.brand_statement.content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.brand_statement.heading",
+      "default": "Built to fit. Engineered to last."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:sections.brand_statement.text",
+      "default": "Precision-machined rotors, copper-free ceramic compounds, and OEM-grade hardware tested for exact fitment across street, tow, and fleet duty."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.brand_statement.button_label",
+      "default": "Explore the range"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.brand_statement.button_link",
+      "default": "/collections/all"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.brand_statement.media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.brand_statement.image"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:sections.brand_statement.video",
+      "info": "t:sections.brand_statement.video_info"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:sections.brand_statement.caption",
+      "default": "Brake assembly, rotor and caliper"
+    },
+    {
+      "type": "checkbox",
+      "id": "spin_media",
+      "label": "t:sections.brand_statement.spin_media",
+      "info": "t:sections.brand_statement.spin_media_info",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.brand_statement.motion"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_scroll",
+      "label": "t:sections.brand_statement.sticky_scroll",
+      "info": "t:sections.brand_statement.sticky_scroll_info",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "scroll_length",
+      "label": "t:sections.brand_statement.scroll_length",
+      "min": 150,
+      "max": 400,
+      "step": 50,
+      "unit": "vh",
+      "default": 250
+    },
+    {
+      "type": "checkbox",
+      "id": "show_glow",
+      "label": "t:sections.brand_statement.show_glow",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.brand_statement.name"
+    }
+  ]
+}
+{% endschema %}

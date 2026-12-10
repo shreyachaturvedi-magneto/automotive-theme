@@ -93,6 +93,64 @@
       },
       "disabled": true
     },
+    "where-does-it-hurt": {
+      "type": "where-does-it-hurt",
+      "blocks": {
+        "sys-headlights": {
+          "type": "system",
+          "settings": {
+            "label": "Headlights",
+            "icon": "headlights",
+            "hotspot_x": 13,
+            "hotspot_y": 57
+          }
+        },
+        "sys-engine": {
+          "type": "system",
+          "settings": {
+            "label": "Engine bay",
+            "icon": "engine",
+            "hotspot_x": 42,
+            "hotspot_y": 40
+          }
+        },
+        "sys-brakes": {
+          "type": "system",
+          "settings": {
+            "label": "Brakes",
+            "icon": "brakes",
+            "hotspot_x": 30,
+            "hotspot_y": 73
+          }
+        },
+        "sys-suspension": {
+          "type": "system",
+          "settings": {
+            "label": "Front suspension",
+            "icon": "suspension",
+            "hotspot_x": 36,
+            "hotspot_y": 63
+          }
+        },
+        "sys-exhaust": {
+          "type": "system",
+          "settings": {
+            "label": "Exhaust",
+            "icon": "exhaust",
+            "hotspot_x": 84,
+            "hotspot_y": 68
+          }
+        }
+      },
+      "block_order": [
+        "sys-headlights",
+        "sys-engine",
+        "sys-brakes",
+        "sys-suspension",
+        "sys-exhaust"
+      ],
+      "settings": {}
+    },
     "trust-bar": {
       "type": "trust-bar",
       "blocks": {
@@ -213,6 +271,10 @@
         "show_compare": true,
         "show_colors": true
       }
+    },
+    "brand-statement": {
+      "type": "brand-statement",
+      "settings": {}
     }
   },
   "order": [
@@ -220,6 +282,8 @@
     "hero-globe",
     "trust-bar",
     "category-grid",
-    "product_row"
+    "product_row",
+    "brand-statement",
+    "where-does-it-hurt"
   ]
 }

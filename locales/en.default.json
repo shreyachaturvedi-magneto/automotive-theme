@@ -119,5 +119,12 @@
   },
   "trust_bar": {
     "label": "Store guarantees"
+  },
+  "where_does_it_hurt": {
+    "label": "Shop by vehicle system",
+    "car_label": "Side view line drawing of a car",
+    "products_count": "{{ count }} products",
+    "hotspot_aria": "{{ label }}, {{ count }} products",
+    "shop_parts": "Shop parts"
   }
 }

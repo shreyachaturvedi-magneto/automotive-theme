@@ -52,7 +52,9 @@
     "social_media": "Social media",
     "colors_light": "Light mode colours",
     "colors_dark": "Dark mode colours",
-    "product_row": "Product row"
+    "product_row": "Product row",
+    "where_does_it_hurt": "Where does it hurt?",
+    "system": "System"
   },
   "labels": {
     "alignment": "Alignment",
@@ -169,7 +171,10 @@
     "view_all_url": "View all link",
     "show_fits_demo": "Show demo fitment badge",
     "show_compare": "Show compare button",
-    "show_colors": "Show colour swatches"
+    "show_colors": "Show colour swatches",
+    "car_image": "Car image (optional, replaces line drawing)",
+    "hotspot_x": "Hotspot horizontal position (%)",
+    "hotspot_y": "Hotspot vertical position (%)"
   },
   "options": {
     "alignment": {
@@ -256,6 +261,14 @@
       "battery": "Battery",
       "oil": "Oil",
       "steering": "Steering"
+    },
+    "system_icon": {
+      "headlights": "Headlights",
+      "engine": "Engine",
+      "brakes": "Brakes",
+      "suspension": "Suspension",
+      "exhaust": "Exhaust",
+      "interior": "Interior"
     }
   },
   "info": {
@@ -330,6 +343,37 @@
       "cat_4": "Filters",
       "cat_5": "Lighting",
       "cat_6": "Accessories"
+    },
+    "where_does_it_hurt": {
+      "heading": "Where does it hurt?",
+      "subheading": "Tap the part of the vehicle and we will point you to the right aisle.",
+      "block_headlights": "Headlights",
+      "block_engine": "Engine bay",
+      "block_brakes": "Brakes",
+      "block_suspension": "Front suspension",
+      "block_exhaust": "Exhaust"
+    }
+  },
+  "sections": {
+    "brand_statement": {
+      "name": "Brand statement",
+      "content": "Content",
+      "heading": "Heading",
+      "text": "Text",
+      "button_label": "Button label",
+      "button_link": "Button link",
+      "media": "Media",
+      "image": "Image",
+      "video": "Video",
+      "video_info": "Plays muted on a loop. Used instead of the image when set.",
+      "caption": "Caption",
+      "spin_media": "Rotate media on scroll",
+      "spin_media_info": "Best for cut-out part images such as rotors or wheels.",
+      "motion": "Motion",
+      "sticky_scroll": "Pin section while scrolling",
+      "sticky_scroll_info": "Words light up as the visitor scrolls. Mobile always uses a simple reveal.",
+      "scroll_length": "Scroll length",
+      "show_glow": "Show cursor glow"
     }
   }
 }
