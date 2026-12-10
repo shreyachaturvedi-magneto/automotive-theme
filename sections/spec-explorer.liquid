@@ -1,0 +1,736 @@
+{%- comment -%}
+  Spec explorer. One "slide" block per product. Per product it reads two
+  metafields in the "specs" namespace:
+
+    specs.explorer (json list, up to 5 shown):
+      [{"label": "Weight", "value": "1.4 kg", "percent": 0-100, "explain": "..."}]
+    specs.full (json object):
+      {"Weight": "1.4 kg", "Material": "Aluminium", ...}
+
+  Missing metafields hide that part (cards column / full-specs accordion).
+  Desktop can pin the section and switch slides on scroll (setting).
+  JS lives in assets/spec-explorer.js. All values come from tokens.
+{%- endcomment -%}
+
+{%- capture spec_explorer_placeholder -%}
+  <div class="spec-explorer__grid">
+    <div class="spec-explorer__info">
+      <p class="spec-explorer__sku">{{ 'spec_explorer.placeholder_sku' | t }}</p>
+      <h3 class="spec-explorer__title">{{ 'spec_explorer.placeholder_title' | t }}</h3>
+      <p class="spec-explorer__vendor">{{ 'spec_explorer.placeholder_vendor' | t }}</p>
+      <p class="spec-explorer__price">{{ 'spec_explorer.placeholder_price' | t }}</p>
+      <a class="spec-explorer__cta" href="{{ routes.all_products_collection_url }}">
+        <span>{{ section.settings.view_product_label | escape }}</span>
+      </a>
+    </div>
+    <div class="spec-explorer__media">
+      <div class="spec-explorer__frame">
+        <button type="button" class="spec-explorer__nav spec-explorer__nav--prev" data-se-prev aria-label="{{ 'spec_explorer.prev' | t }}">
+          {{- 'icon-chevron-left.svg' | inline_asset_content -}}
+        </button>
+        <button type="button" class="spec-explorer__nav spec-explorer__nav--next" data-se-next aria-label="{{ 'spec_explorer.next' | t }}">
+          {{- 'icon-chevron-right.svg' | inline_asset_content -}}
+        </button>
+      </div>
+      <div class="spec-explorer__rail" data-se-rail role="group" aria-label="{{ 'spec_explorer.dots_label' | t }}"></div>
+    </div>
+    <div class="spec-explorer__cards">
+      {%- for i in (1..5) -%}
+        <div class="spec-explorer__card{% if forloop.first %} is-open{% endif %}">
+          <button type="button" class="spec-explorer__card-btn" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
+            <span class="spec-explorer__card-top">
+              <span class="spec-explorer__card-label">{{ 'spec_explorer.placeholder_spec' | t }} {{ forloop.index }}</span>
+              <span class="spec-explorer__card-value">{{ 'spec_explorer.placeholder_value' | t }}</span>
+            </span>
+            <span class="spec-explorer__bar"><span class="spec-explorer__bar-fill" style="--se-pct: {{ forloop.index | times: 20 }}"></span></span>
+          </button>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endcapture -%}
+
+{%- if section.blocks.size > 0 or request.design_mode -%}
+  <section
+    class="spec-explorer full-width{% if section.settings.scroll_explore %} spec-explorer--scroll{% endif %}"
+    data-spec-explorer
+    data-se-dot-label="{{ 'spec_explorer.dot' | t }}"
+    style="--se-count: {{ section.blocks.size | at_least: 1 }};"
+  >
+    <div class="spec-explorer__stage">
+      <div class="spec-explorer__inner">
+        <header class="spec-explorer__header">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="spec-explorer__heading">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+          <div class="spec-explorer__head-side">
+            {%- if section.settings.scroll_explore -%}
+              <span class="spec-explorer__hint">{{ section.settings.scroll_label | escape }}</span>
+            {%- endif -%}
+            <p class="spec-explorer__counter" aria-live="polite"><span data-se-count>01 / 01</span></p>
+          </div>
+        </header>
+
+        <div class="spec-explorer__slides">
+          {%- for block in section.blocks -%}
+            {%- assign slide_product = block.settings.product -%}
+            {%- if slide_product != blank or request.design_mode -%}
+              {%- liquid
+                assign slide_variant = slide_product.selected_or_first_available_variant
+                assign slide_sku = slide_variant.sku
+                assign slide_explorer = slide_product.metafields.specs.explorer.value
+                assign slide_image = slide_product.featured_image
+              -%}
+              <div class="spec-explorer__slide{% if forloop.first %} is-active{% endif %}" {{ block.shopify_attributes }}>
+                {%- if slide_product != blank -%}
+                  <div class="spec-explorer__grid">
+                    <div class="spec-explorer__info">
+                      {%- if slide_sku != blank -%}
+                        <p class="spec-explorer__sku">{{ 'spec_explorer.sku' | t }} {{ slide_sku | escape }}</p>
+                      {%- endif -%}
+                      <h3 class="spec-explorer__title">{{ slide_product.title | escape }}</h3>
+                      {%- if slide_product.vendor != blank -%}
+                        <p class="spec-explorer__vendor">{{ slide_product.vendor | escape }}</p>
+                      {%- endif -%}
+                      {%- if slide_variant != blank -%}
+                        <p class="spec-explorer__price">{{ slide_variant.price | money }}</p>
+                      {%- endif -%}
+                      <a class="spec-explorer__cta" href="{{ slide_product.url }}">
+                        <span>{{ section.settings.view_product_label | escape }}</span>
+                      </a>
+                    </div>
+
+                    <div class="spec-explorer__media">
+                      <div class="spec-explorer__frame">
+                        {%- if slide_image -%}
+                          {% render 'image',
+                            image: slide_image,
+                            class: 'spec-explorer__media-image',
+                            widths: '480, 720, 960, 1440',
+                            sizes: '(min-width: 64rem) 30vw, 90vw',
+                            loading: 'lazy'
+                          %}
+                        {%- endif -%}
+                        <button type="button" class="spec-explorer__nav spec-explorer__nav--prev" data-se-prev aria-label="{{ 'spec_explorer.prev' | t }}">
+                          {{- 'icon-chevron-left.svg' | inline_asset_content -}}
+                        </button>
+                        <button type="button" class="spec-explorer__nav spec-explorer__nav--next" data-se-next aria-label="{{ 'spec_explorer.next' | t }}">
+                          {{- 'icon-chevron-right.svg' | inline_asset_content -}}
+                        </button>
+                      </div>
+                      <div class="spec-explorer__rail" data-se-rail role="group" aria-label="{{ 'spec_explorer.dots_label' | t }}"></div>
+                    </div>
+
+                    {%- if slide_explorer != blank -%}
+                      <div class="spec-explorer__cards">
+                        {%- for spec in slide_explorer limit: 5 -%}
+                          {%- assign spec_pct = spec.percent | default: 0 | plus: 0 | at_least: 0 | at_most: 100 -%}
+                          <div class="spec-explorer__card{% if forloop.first %} is-open{% endif %}">
+                            <button type="button" class="spec-explorer__card-btn" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
+                              <span class="spec-explorer__card-top">
+                                <span class="spec-explorer__card-label">{{ spec.label | escape }}</span>
+                                <span class="spec-explorer__card-value">{{ spec.value | escape }}</span>
+                              </span>
+                              <span class="spec-explorer__bar"><span class="spec-explorer__bar-fill" style="--se-pct: {{ spec_pct }}"></span></span>
+                            </button>
+                            {%- if spec.explain != blank -%}
+                              <p class="spec-explorer__explain">{{ spec.explain | escape }}</p>
+                            {%- endif -%}
+                          </div>
+                        {%- endfor -%}
+                      </div>
+                    {%- endif -%}
+                  </div>
+                {%- else -%}
+                  {{ spec_explorer_placeholder }}
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if section.blocks.size == 0 -%}
+            <div class="spec-explorer__slide is-active">{{ spec_explorer_placeholder }}</div>
+          {%- endif -%}
+        </div>
+
+        <div class="spec-explorer__full">
+          {%- for block in section.blocks -%}
+            {%- assign full_product = block.settings.product -%}
+            {%- if full_product != blank or request.design_mode -%}
+              <div class="spec-explorer__full-slide">
+                {%- if full_product != blank -%}
+                  {%- assign slide_full = full_product.metafields.specs.full.value -%}
+                  {%- if slide_full != blank -%}
+                    <details class="spec-explorer__details">
+                      <summary class="spec-explorer__summary">
+                        <span>{{ 'spec_explorer.full_specs' | t }}</span>
+                        <span class="spec-explorer__summary-icon" aria-hidden="true">
+                          {{- 'icon-chevron-right.svg' | inline_asset_content -}}
+                        </span>
+                      </summary>
+                      <dl class="spec-explorer__spec-list">
+                        {%- for pair in slide_full -%}
+                          <div class="spec-explorer__spec-row">
+                            <dt>{{ pair.first | escape }}</dt>
+                            <dd>{{ pair.last | escape }}</dd>
+                          </div>
+                        {%- endfor -%}
+                      </dl>
+                    </details>
+                  {%- endif -%}
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if section.blocks.size == 0 -%}
+            <div class="spec-explorer__full-slide"></div>
+          {%- endif -%}
+        </div>
+
+        <div class="spec-explorer__pagination" data-se-pagination role="group" aria-label="{{ 'spec_explorer.dots_label' | t }}"></div>
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+<script src="{{ 'spec-explorer.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .spec-explorer {
+    --se-count: 1;
+    background: var(--color-bg);
+  }
+
+  .spec-explorer__stage {
+    position: relative;
+    padding-block: var(--section-spacing);
+  }
+
+  .spec-explorer__inner {
+    width: min(var(--page-width), 100% - var(--page-margin) * 2);
+    margin-inline: auto;
+  }
+
+  .spec-explorer__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-block-end: var(--space-8);
+  }
+
+  .spec-explorer__heading {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .spec-explorer__head-side {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    flex-shrink: 0;
+  }
+
+  .spec-explorer__hint {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .spec-explorer__counter {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+
+  /* Stacked slides: only the active one is visible, all share one grid cell */
+  .spec-explorer__slides,
+  .spec-explorer__full {
+    display: grid;
+  }
+
+  .spec-explorer__slide,
+  .spec-explorer__full-slide {
+    grid-area: 1 / 1;
+    min-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--dur-slow) var(--ease-out),
+      visibility var(--dur-slow);
+  }
+
+  .spec-explorer__slide.is-active,
+  .spec-explorer__full-slide.is-active {
+    position: relative;
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .spec-explorer__grid {
+    display: grid;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .spec-explorer__info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .spec-explorer__sku {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .spec-explorer__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .spec-explorer__vendor {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .spec-explorer__price {
+    margin: var(--space-2) 0 0;
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-md);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spec-explorer__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    margin-block-start: var(--space-4);
+    padding: 0 var(--space-6);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border-radius: var(--radius-button);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: var(--button-text-transform);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .spec-explorer__cta:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .spec-explorer__media {
+    position: relative;
+    min-width: 0;
+  }
+
+  .spec-explorer__frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    touch-action: pan-y;
+  }
+
+  .spec-explorer__frame .image {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  .spec-explorer__frame .image > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .spec-explorer__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 0;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .spec-explorer__nav--prev { left: var(--space-3); }
+  .spec-explorer__nav--next { right: var(--space-3); }
+
+  .spec-explorer__nav:hover {
+    border-color: var(--color-text);
+    color: var(--color-accent-text);
+  }
+
+  .spec-explorer__nav svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  /* Dot rail: horizontal under the image on small screens, vertical on desktop */
+  .spec-explorer__rail {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--space-2);
+    padding-block-start: var(--space-3);
+  }
+
+  .spec-explorer__dot {
+    display: grid;
+    place-items: center;
+    padding: calc((var(--control-height) - var(--dot-size)) / 2);
+    margin: calc((var(--dot-size) - var(--control-height)) / 2);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .spec-explorer__dot::before {
+    content: '';
+    width: var(--dot-size);
+    height: var(--dot-size);
+    border-radius: var(--radius-pill);
+    background: var(--color-border-strong);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .spec-explorer__dot:hover::before {
+    background: var(--color-text-muted);
+  }
+
+  .spec-explorer__dot[aria-current='true']::before {
+    background: var(--color-accent);
+    transform: scale(1.3);
+  }
+
+  .spec-explorer__cards {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .spec-explorer__card {
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .spec-explorer__card.is-open {
+    border-color: var(--color-accent);
+  }
+
+  .spec-explorer__card-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .spec-explorer__card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .spec-explorer__card-label {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .spec-explorer__card-value {
+    font-size: var(--text-md);
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+    text-align: right;
+  }
+
+  .spec-explorer__bar {
+    display: block;
+    height: var(--space-1);
+    margin-block-start: var(--space-3);
+    overflow: hidden;
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-pill);
+  }
+
+  .spec-explorer__bar-fill {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+    border-radius: var(--radius-pill);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-base) var(--ease-out) calc(var(--i) * var(--stagger-step) * 0.75);
+  }
+
+  .spec-explorer__slide.is-active .spec-explorer__bar-fill {
+    transform: scaleX(calc(var(--se-pct, 0) * 0.01));
+  }
+
+  .spec-explorer__explain {
+    display: -webkit-box;
+    margin: var(--space-3) 0 0;
+    min-height: calc(var(--text-sm) * var(--leading-normal) * 2);
+    overflow: hidden;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+    opacity: 0;
+    visibility: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      visibility var(--dur-base);
+  }
+
+  .spec-explorer__card.is-open .spec-explorer__explain {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Full specifications accordion */
+  .spec-explorer__full {
+    margin-block-start: var(--space-8);
+  }
+
+  .spec-explorer__full:not(:has(.spec-explorer__details)) {
+    display: none;
+  }
+
+  .spec-explorer__details {
+    border-block: var(--border-width) solid var(--color-border);
+  }
+
+  .spec-explorer__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--control-height);
+    padding: var(--space-2) 0;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .spec-explorer__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .spec-explorer__summary-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-accent-text);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .spec-explorer__summary-icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .spec-explorer__details[open] .spec-explorer__summary-icon {
+    transform: rotate(90deg);
+  }
+
+  .spec-explorer__spec-list {
+    margin: 0;
+    padding-block-end: var(--space-4);
+  }
+
+  .spec-explorer__spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding-block: var(--space-2);
+    border-top: var(--border-width) solid var(--color-border);
+    font-size: var(--text-sm);
+  }
+
+  .spec-explorer__spec-row dt {
+    color: var(--color-text-muted);
+  }
+
+  .spec-explorer__spec-row dd {
+    margin: 0;
+    font-weight: var(--weight-medium);
+    color: var(--color-text);
+    text-align: right;
+  }
+
+  .spec-explorer__pagination {
+    display: flex;
+    justify-content: center;
+    margin-block-start: var(--space-8);
+  }
+
+  .spec-explorer :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (min-width: 48rem) {
+    .spec-explorer__grid {
+      gap: var(--space-10);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .spec-explorer__grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-12);
+    }
+
+    .spec-explorer__rail {
+      position: absolute;
+      right: var(--space-3);
+      bottom: var(--space-3);
+      flex-direction: column;
+      gap: 0;
+      padding: 0;
+    }
+
+    /* Scroll-to-switch: tall section, sticky stage, scroll picks the slide */
+    .spec-explorer--scroll {
+      height: calc(100svh * var(--se-count));
+    }
+
+    .spec-explorer--scroll .spec-explorer__stage {
+      position: sticky;
+      top: 0;
+      display: grid;
+      align-items: center;
+      height: 100svh;
+      padding-block: var(--space-8);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spec-explorer--scroll {
+      height: auto;
+    }
+
+    .spec-explorer--scroll .spec-explorer__stage {
+      position: relative;
+      height: auto;
+      display: block;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spec_explorer.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.spec_explorer.heading",
+      "default": "Built to spec"
+    },
+    {
+      "type": "text",
+      "id": "scroll_label",
+      "label": "t:sections.spec_explorer.scroll_label",
+      "default": "Scroll to explore"
+    },
+    {
+      "type": "text",
+      "id": "view_product_label",
+      "label": "t:sections.spec_explorer.view_product_label",
+      "default": "View product"
+    },
+    {
+      "type": "checkbox",
+      "id": "scroll_explore",
+      "label": "t:sections.spec_explorer.scroll_explore",
+      "info": "t:sections.spec_explorer.scroll_explore_info",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "t:sections.spec_explorer.slide",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:general.product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.spec_explorer.name",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide" },
+        { "type": "slide" }
+      ]
+    }
+  ]
+}
+{% endschema %}

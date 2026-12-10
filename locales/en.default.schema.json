@@ -374,6 +374,15 @@
       "sticky_scroll_info": "Words light up as the visitor scrolls. Mobile always uses a simple reveal.",
       "scroll_length": "Scroll length",
       "show_glow": "Show cursor glow"
+    },
+    "spec_explorer": {
+      "name": "Spec explorer",
+      "heading": "Heading",
+      "scroll_label": "Scroll hint",
+      "view_product_label": "View product label",
+      "scroll_explore": "Scroll to switch slides",
+      "scroll_explore_info": "On desktop the section pins while scrolling picks the slide. Mobile always uses buttons, dots and swipe.",
+      "slide": "Slide"
     }
   }
 }

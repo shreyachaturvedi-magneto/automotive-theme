@@ -126,5 +126,19 @@
     "products_count": "{{ count }} products",
     "hotspot_aria": "{{ label }}, {{ count }} products",
     "shop_parts": "Shop parts"
+  },
+  "spec_explorer": {
+    "sku": "SKU",
+    "prev": "Previous slide",
+    "next": "Next slide",
+    "dot": "Go to slide {i}",
+    "dots_label": "Slides",
+    "full_specs": "Full specifications",
+    "placeholder_sku": "SKU-0000",
+    "placeholder_title": "Product title",
+    "placeholder_vendor": "Brand name",
+    "placeholder_price": "Price",
+    "placeholder_spec": "Spec",
+    "placeholder_value": "—"
   }
 }
