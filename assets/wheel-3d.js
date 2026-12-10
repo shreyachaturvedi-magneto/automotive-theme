@@ -54,7 +54,8 @@ class Wheel3D {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
-    camera.position.set(0, 0, 6.2);
+    const scale = parseFloat(getComputedStyle(this.section || mount).getPropertyValue('--media-scale')) || 1;
+    camera.position.set(0, 0, 6.2 / scale);
 
     // Soft studio environment for metal reflections
     const envScene = new THREE.Scene();

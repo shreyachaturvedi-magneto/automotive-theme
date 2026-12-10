@@ -140,5 +140,13 @@
     "placeholder_price": "Price",
     "placeholder_spec": "Spec",
     "placeholder_value": "—"
+  },
+  "testimonials": {
+    "out_of": "/ 5.0",
+    "rated": "Rated {{ rating }} out of 5",
+    "prev": "Previous review",
+    "next": "Next review",
+    "dots_label": "Reviews",
+    "dot": "Go to review {i}"
   }
 }

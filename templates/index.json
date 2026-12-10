@@ -225,6 +225,37 @@
     "brand-statement": {
       "type": "brand-statement",
       "settings": {}
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "review-1": {
+          "type": "review",
+          "settings": {}
+        },
+        "review-2": {
+          "type": "review",
+          "settings": {
+            "quote": "We run six service bays and order daily. The fitment check and wholesale pricing save our writers an hour every morning.",
+            "author": "Elena Rostova",
+            "tag": "Workshop"
+          }
+        },
+        "review-3": {
+          "type": "review",
+          "settings": {
+            "quote": "I tow heavy trailers every weekend and these slotted rotors handle steep grades without a hint of fade. Best upgrade on the truck.",
+            "author": "Derek Vance",
+            "tag": "2021 Ford F-150"
+          }
+        }
+      },
+      "block_order": [
+        "review-1",
+        "review-2",
+        "review-3"
+      ],
+      "settings": {}
     }
   },
   "order": [
@@ -234,6 +265,7 @@
     "category-grid",
     "product_row",
     "spec-explorer",
+    "testimonials",
     "image-with-text",
     "brand-statement"
   ]

@@ -380,7 +380,15 @@
       "finish_gunmetal": "Gunmetal",
       "finish_black": "Matte black",
       "finish_bronze": "Bronze",
-      "finish_silver": "Silver"
+      "finish_silver": "Silver",
+      "media_card": "Show card behind media",
+      "media_card_info": "Off shows images, videos and the 3D wheel without a background. The drawing always uses the card.",
+      "media_width": "Media width",
+      "media_ratio": "Media shape",
+      "ratio_portrait": "Portrait",
+      "ratio_square": "Square",
+      "ratio_landscape": "Landscape",
+      "media_scale": "Media size"
     },
     "spec_explorer": {
       "name": "Spec explorer",
@@ -420,6 +428,23 @@
       "group_content": "Content",
       "group_media": "Media",
       "image_position": "Image position"
+    },
+    "testimonials": {
+      "name": "Testimonials",
+      "layout": "Layout",
+      "layout_grid": "Grid",
+      "layout_carousel": "Carousel",
+      "heading": "Heading",
+      "rating": "Average rating",
+      "rating_info": "Shown large with stars, for example 4.9",
+      "summary": "Rating note",
+      "badge": "Badge",
+      "review": "Review",
+      "review_rating": "Stars",
+      "quote": "Quote",
+      "author": "Name",
+      "tag": "Tag",
+      "tag_info": "A vehicle or customer type, for example 2019 Honda Civic or Workshop"
     }
   }
 }

@@ -1,0 +1,475 @@
+{%- comment -%}
+  Testimonials. Rating summary on the left, review cards (blocks) on the right.
+  Layout setting: grid (responsive columns) or carousel (snap-scroll row with
+  prev/next and dots on every breakpoint). Cards rise in on scroll using CSS
+  scroll-driven animation where supported. Tokens only.
+{%- endcomment -%}
+
+{%- capture star_path -%}
+  <path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z"/>
+{%- endcapture -%}
+
+<section class="testimonials full-width">
+  <div class="testimonials__inner">
+    <div class="testimonials__summary">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="testimonials__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.rating != blank -%}
+        {%- assign filled = section.settings.rating | plus: 0 | round -%}
+        <p class="testimonials__score">
+          <span class="testimonials__score-value tnum">{{ section.settings.rating | escape }}</span>
+          <span class="testimonials__score-max">{{ 'testimonials.out_of' | t }}</span>
+        </p>
+        <div class="testimonials__stars testimonials__stars--lg" role="img" aria-label="{{ 'testimonials.rated' | t: rating: section.settings.rating }}">
+          {%- for i in (1..5) -%}
+            <svg class="testimonials__star{% if i > filled %} is-empty{% endif %}" viewBox="0 0 20 20" aria-hidden="true" focusable="false">{{ star_path }}</svg>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.summary != blank -%}
+        <p class="testimonials__summary-text">{{ section.settings.summary | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.badge != blank -%}
+        <p class="testimonials__badge">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M8 1l1.8 1.3 2.2-.1.7 2.1 1.8 1.3-.7 2.1.7 2.1-1.8 1.3-.7 2.1-2.2-.1L8 15l-1.8-1.3-2.2.1-.7-2.1-1.8-1.3.7-2.1-.7-2.1 1.8-1.3.7-2.1 2.2.1z" fill="currentColor"/>
+            <path d="M5.5 8.2l1.7 1.7 3.4-3.6" class="testimonials__badge-check" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          {{- section.settings.badge | escape -}}
+        </p>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      {%- capture t_cards -%}
+        {%- for block in section.blocks -%}
+          <article class="testimonials__card" style="--i: {{ forloop.index0 }};" {{ block.shopify_attributes }}>
+            <div class="testimonials__stars" role="img" aria-label="{{ 'testimonials.rated' | t: rating: block.settings.rating }}">
+              {%- for i in (1..5) -%}
+                <svg class="testimonials__star{% if i > block.settings.rating %} is-empty{% endif %}" viewBox="0 0 20 20" aria-hidden="true" focusable="false">{{ star_path }}</svg>
+              {%- endfor -%}
+            </div>
+
+            {%- if block.settings.quote != blank -%}
+              <blockquote class="testimonials__quote">
+                <p>{{ block.settings.quote | escape }}</p>
+              </blockquote>
+            {%- endif -%}
+
+            <footer class="testimonials__author">
+              <span class="testimonials__name">{{ block.settings.author | escape }}</span>
+              {%- if block.settings.tag != blank -%}
+                <span class="testimonials__tag">{{ block.settings.tag | escape }}</span>
+              {%- endif -%}
+            </footer>
+          </article>
+        {%- endfor -%}
+      {%- endcapture -%}
+
+      {%- if section.settings.layout == 'carousel' -%}
+        <div class="testimonials__carousel" data-t-carousel data-t-dot-label="{{ 'testimonials.dot' | t }}">
+          <div class="testimonials__cards testimonials__cards--carousel" data-t-track>{{ t_cards }}</div>
+          <div class="testimonials__controls">
+            <button type="button" class="testimonials__nav testimonials__nav--prev" data-t-prev aria-label="{{ 'testimonials.prev' | t }}">
+              {{- 'icon-chevron-left.svg' | inline_asset_content -}}
+            </button>
+            <div class="testimonials__dots" data-t-dots role="group" aria-label="{{ 'testimonials.dots_label' | t }}"></div>
+            <button type="button" class="testimonials__nav testimonials__nav--next" data-t-next aria-label="{{ 'testimonials.next' | t }}">
+              {{- 'icon-chevron-right.svg' | inline_asset_content -}}
+            </button>
+          </div>
+        </div>
+      {%- else -%}
+        <div class="testimonials__cards">{{ t_cards }}</div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{%- if section.settings.layout == 'carousel' -%}
+  <script src="{{ 'testimonials.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .testimonials {
+    background: var(--color-bg);
+    padding-block: var(--section-spacing);
+  }
+
+  .testimonials__inner {
+    width: min(var(--page-width), 100% - var(--page-margin) * 2);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    align-items: start;
+    gap: var(--space-8);
+  }
+
+  /* Summary */
+  .testimonials__summary {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+  }
+
+  .testimonials__heading {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .testimonials__score {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .testimonials__score-value {
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .testimonials__score-max,
+  .testimonials__summary-text {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .testimonials__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border: var(--border-width) solid color-mix(in srgb, var(--color-text) 30%, transparent);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-tint);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  .testimonials__badge svg {
+    width: var(--star-size);
+    height: var(--star-size);
+  }
+
+  .testimonials__badge-check {
+    stroke: var(--color-surface-tint);
+  }
+
+  /* Stars */
+  .testimonials__stars {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .testimonials__star {
+    width: var(--star-size);
+    height: var(--star-size);
+    fill: var(--color-accent);
+  }
+
+  .testimonials__stars--lg .testimonials__star {
+    width: var(--star-size-lg);
+    height: var(--star-size-lg);
+  }
+
+  .testimonials__star.is-empty {
+    fill: color-mix(in srgb, var(--color-text) 20%, transparent);
+  }
+
+  /* Cards */
+  .testimonials__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .testimonials__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-8);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .testimonials__quote {
+    flex: 1;
+    margin: 0;
+    line-height: var(--leading-normal);
+  }
+
+  .testimonials__author {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+
+  .testimonials__name {
+    font-weight: var(--weight-semibold);
+  }
+
+  .testimonials__tag {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-tint);
+    color: var(--color-accent-text);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* Carousel mode: snap-scroll row on every breakpoint */
+  .testimonials__cards--carousel {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(85%, var(--measure-xs));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding-block-end: var(--space-2);
+    scrollbar-width: thin;
+  }
+
+  .testimonials__cards--carousel .testimonials__card {
+    scroll-snap-align: start;
+  }
+
+  .testimonials__carousel.is-static .testimonials__controls {
+    display: none;
+  }
+
+  .testimonials__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-block-start: var(--space-4);
+  }
+
+  .testimonials__nav {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 0;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .testimonials__nav:hover {
+    border-color: var(--color-text);
+    color: var(--color-accent-text);
+  }
+
+  .testimonials__nav svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .testimonials__dots {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .testimonials__dot {
+    display: grid;
+    place-items: center;
+    padding: calc((var(--control-height) - var(--dot-size)) / 2);
+    margin: calc((var(--dot-size) - var(--control-height)) / 2);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .testimonials__dot::before {
+    content: '';
+    width: var(--dot-size);
+    height: var(--dot-size);
+    border-radius: var(--radius-pill);
+    background: var(--color-border-strong);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .testimonials__dot:hover::before {
+    background: var(--color-text-muted);
+  }
+
+  .testimonials__dot[aria-current='true']::before {
+    background: var(--color-accent);
+    transform: scale(1.3);
+  }
+
+  /* Cards rise in as they scroll into view (supported browsers only) */
+  @keyframes testimonials-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-lift));
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 750px) {
+      .testimonials__card {
+        animation: testimonials-rise linear both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--i) * 8%) entry calc(60% + var(--i) * 8%);
+      }
+    }
+  }
+
+  /* Tablet: summary on top, two cards per row (grid layout only) */
+  @media (max-width: 989px) {
+    .testimonials__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .testimonials__cards:not(.testimonials__cards--carousel) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Mobile: single column (grid layout only) */
+  @media (max-width: 749px) {
+    .testimonials__cards:not(.testimonials__cards--carousel) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .testimonials__cards--carousel .testimonials__card {
+      padding: var(--space-4);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.testimonials.name",
+  "max_blocks": 9,
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.testimonials.layout",
+      "options": [
+        {
+          "value": "grid",
+          "label": "t:sections.testimonials.layout_grid"
+        },
+        {
+          "value": "carousel",
+          "label": "t:sections.testimonials.layout_carousel"
+        }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.testimonials.heading",
+      "default": "Trusted by drivers and workshops"
+    },
+    {
+      "type": "text",
+      "id": "rating",
+      "label": "t:sections.testimonials.rating",
+      "info": "t:sections.testimonials.rating_info",
+      "default": "4.9"
+    },
+    {
+      "type": "text",
+      "id": "summary",
+      "label": "t:sections.testimonials.summary",
+      "default": "Based on 4,280 verified orders"
+    },
+    {
+      "type": "text",
+      "id": "badge",
+      "label": "t:sections.testimonials.badge",
+      "default": "99.2% first-time fitment"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "t:sections.testimonials.review",
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "t:sections.testimonials.review_rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "t:sections.testimonials.quote",
+          "default": "Ordered front ceramic pads and rotors on Tuesday morning, arrived the next afternoon and bolted straight on with zero brake squeal."
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "t:sections.testimonials.author",
+          "default": "Marcus Chen"
+        },
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "t:sections.testimonials.tag",
+          "info": "t:sections.testimonials.tag_info",
+          "default": "2019 Honda Civic"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.testimonials.name",
+      "blocks": [
+        { "type": "review" },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "We run six service bays and order daily. The fitment check and wholesale pricing save our writers an hour every morning.",
+            "author": "Elena Rostova",
+            "tag": "Workshop"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "I tow heavy trailers every weekend and these slotted rotors handle steep grades without a hint of fade. Best upgrade on the truck.",
+            "author": "Derek Vance",
+            "tag": "2021 Ford F-150"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
