@@ -1,0 +1,276 @@
+{%- comment -%}
+  FAQ. Left column: eyebrow, heading and intro text. Right column: accordion
+  of question blocks built on <details>/<summary> (no JS). First item can be
+  open by default via the block's "open" setting. All values come from tokens.
+{%- endcomment -%}
+
+<section class="faq full-width">
+  <div class="faq__inner">
+    <div class="faq__intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="faq__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="faq__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <p class="faq__text">{{- section.settings.text | escape | newline_to_br -}}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="faq__list">
+        {%- for block in section.blocks -%}
+          <details class="faq__item"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
+            <summary class="faq__question">
+              <span class="faq__question-text">{{ block.settings.question | escape }}</span>
+              <span class="faq__icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" focusable="false">
+                  <path d="M8 2v12M2 8h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </summary>
+            {%- if block.settings.answer != blank -%}
+              <div class="faq__answer">
+                <p>{{- block.settings.answer | escape | newline_to_br -}}</p>
+              </div>
+            {%- endif -%}
+          </details>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .faq {
+    background: var(--color-bg);
+    padding-block: var(--section-spacing);
+  }
+
+  .faq__inner {
+    width: min(var(--page-width), 100% - var(--page-margin) * 2);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .faq__intro {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .faq__eyebrow {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .faq__heading {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .faq__text {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .faq__list {
+    min-width: 0;
+    border-inline-start: var(--border-width) solid var(--color-border);
+    padding-inline-start: var(--space-8);
+  }
+
+  .faq__item + .faq__item {
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+
+  .faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--control-height);
+    padding-block: var(--space-4);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-normal);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__question-text {
+    min-width: 0;
+  }
+
+  .faq__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-text);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .faq__icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .faq__item[open] .faq__icon {
+    transform: rotate(45deg);
+    color: var(--color-accent-text);
+  }
+
+  .faq__answer {
+    padding-block-end: var(--space-6);
+    padding-inline-end: var(--space-6);
+  }
+
+  .faq__answer p {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .faq :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (max-width: 64rem) {
+    .faq__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    .faq__list {
+      border-inline-start: 0;
+      padding-inline-start: 0;
+      border-block-start: var(--border-width) solid var(--color-border);
+      padding-block-start: var(--space-2);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.faq.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "Support & fitment"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Frequently asked questions"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:labels.text",
+      "default": "Everything you need to know about fitment checks, shipping and returns."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "t:sections.faq.question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "t:sections.faq.question_text",
+          "default": "How do I know a part fits my vehicle?"
+        },
+        {
+          "type": "textarea",
+          "id": "answer",
+          "label": "t:sections.faq.answer",
+          "default": "Every part page shows a fitment check by year, make and model. If a part does not match your vehicle, it cannot be added to the cart."
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "t:sections.faq.open",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.faq.name",
+      "blocks": [
+        {
+          "type": "question",
+          "settings": {
+            "open": true,
+            "question": "How do I know a part fits my vehicle?",
+            "answer": "Every part page shows a fitment check by year, make and model. If a part does not match your vehicle, it cannot be added to the cart."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How long does shipping take?",
+            "answer": "Orders placed before the daily cut-off dispatch the same day. Standard delivery takes 2 to 4 business days."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "Unused parts can be returned within 30 days for a full refund. Fitment-guaranteed items are always eligible."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer wholesale pricing?",
+            "answer": "Yes. Workshops and trade accounts get tiered pricing and net terms after a quick application."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Are your parts OEM or aftermarket?",
+            "answer": "We stock both. OEM where it matters for fitment, premium aftermarket where it saves you money."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How do I contact support?",
+            "answer": "Our ASE-certified specialists are available by phone, email and chat during business hours."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -6,7 +6,7 @@
 {%- endcomment -%}
 
 <section
-  class="image-with-text full-width{% if section.settings.image_position == 'right' %} image-with-text--reverse{% endif %}"
+  class="image-with-text full-width{% if section.settings.image_position == 'right' %} image-with-text--reverse{% endif %}{% if section.settings.image_gradient %} image-with-text--gradient{% endif %}"
 >
   <div class="image-with-text__card">
     <div class="image-with-text__media">
@@ -79,7 +79,7 @@
   }
 
   /* Soft fade toward the divider so the photo meets the card edge */
-  .image-with-text__media::after {
+  .image-with-text--gradient .image-with-text__media::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -174,7 +174,7 @@
       min-height: 100%;
     }
 
-    .image-with-text__media::after {
+    .image-with-text--gradient .image-with-text__media::after {
       background: linear-gradient(
         to right,
         transparent 55%,
@@ -186,7 +186,7 @@
       order: 2;
     }
 
-    .image-with-text--reverse .image-with-text__media::after {
+    .image-with-text--gradient.image-with-text--reverse .image-with-text__media::after {
       background: linear-gradient(
         to left,
         transparent 55%,
@@ -310,6 +310,13 @@
         }
       ],
       "default": "left"
+    },
+    {
+      "type": "checkbox",
+      "id": "image_gradient",
+      "label": "t:sections.image_with_text.image_gradient",
+      "info": "t:sections.image_with_text.image_gradient_info",
+      "default": false
     }
   ],
   "presets": [

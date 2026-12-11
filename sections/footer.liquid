@@ -1,98 +1,337 @@
+{%- comment -%}
+  Footer. Newsletter signup on top (customer form), link columns built from
+  "column" blocks (one textarea line per item: "Label | URL | tone", where
+  tone is text/muted/accent; a line without "|" renders as plain muted text),
+  and a giant shop-name wordmark. All values come from tokens.
+{%- endcomment -%}
+
 <footer class="site-footer full-width">
   <div class="site-footer__inner">
-    <div class="site-footer__top">
-      <div class="site-footer__brand">
-        {% render 'logo', loading: 'lazy', class: 'site-footer__logo' %}
-        {% render 'social-links', class: 'site-footer__social' %}
-      </div>
-
-      {%- if section.settings.menu != blank and section.settings.menu.links.size > 0 -%}
-        <nav class="site-footer__links" aria-label="{{ 'footer.nav_label' | t }}">
-          {% for link in section.settings.menu.links %}
-            {{ link.title | link_to: link.url }}
-          {% endfor %}
-        </nav>
+    <div class="site-footer__newsletter">
+      {%- if section.settings.newsletter_heading != blank -%}
+        <p class="site-footer__eyebrow">{{ section.settings.newsletter_heading | escape }}</p>
       {%- endif -%}
-    </div>
 
-    <div class="site-footer__bottom">
-      <div class="site-footer__copyright">
-        &copy;
-        {{ 'now' | date: '%Y' }}
-        {{ shop.name | link_to: routes.root_url }}, {{ powered_by_link }}
-      </div>
-
-      {% if section.settings.show_payment_icons %}
-        <div class="site-footer__payment">
-          {% for type in shop.enabled_payment_types %}
-            {{ type | payment_type_svg_tag }}
-          {% endfor %}
+      {% form 'customer', class: 'site-footer__form' %}
+        <div class="site-footer__fields">
+          <label class="site-footer__field">
+            <span class="site-footer__label">{{ 'footer.name_label' | t }}</span>
+            <input
+              type="text"
+              name="customer[first_name]"
+              placeholder="{{ 'footer.name_label' | t }}"
+              autocomplete="given-name"
+              autocapitalize="words"
+            >
+          </label>
+          <label class="site-footer__field">
+            <span class="site-footer__label">{{ 'footer.email_label' | t }}</span>
+            <input
+              type="email"
+              name="customer[email]"
+              placeholder="{{ 'footer.email_label' | t }}"
+              required
+              autocomplete="email"
+            >
+          </label>
+          <button type="submit" class="site-footer__submit">
+            <span>{{ 'footer.subscribe' | t }}</span>
+            {{- 'icon-arrow-right.svg' | inline_asset_content -}}
+          </button>
         </div>
-      {% endif %}
+
+        <label class="site-footer__consent">
+          <input type="checkbox" name="customer[accepts_marketing]" value="true">
+          <span>{{ 'footer.consent_label' | t }}</span>
+        </label>
+
+        {%- if form.posted_successfully? -%}
+          <p class="site-footer__form-message site-footer__form-message--success" role="status">
+            {{ 'footer.success' | t }}
+          </p>
+        {%- elsif form.errors -%}
+          <p class="site-footer__form-message site-footer__form-message--error" role="alert">
+            {{ 'footer.error' | t }}
+          </p>
+        {%- endif -%}
+      {% endform %}
     </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="site-footer__columns">
+        {%- for block in section.blocks -%}
+          <div class="site-footer__column" {{ block.shopify_attributes }}>
+            {%- if block.settings.heading != blank -%}
+              <p class="site-footer__column-heading">{{ block.settings.heading | escape }}</p>
+            {%- endif -%}
+            {%- assign items = block.settings.items | newline_to_br | split: '<br />' -%}
+            <ul class="site-footer__list">
+              {%- for item in items -%}
+                {%- assign parts = item | strip | split: '|' -%}
+                {%- assign label = parts[0] | strip -%}
+                {%- if label == blank -%}
+                  {%- continue -%}
+                {%- endif -%}
+                {%- assign url = parts[1] | default: '' | strip -%}
+                {%- assign tone = parts[2] | default: 'text' | strip -%}
+                <li class="site-footer__item">
+                  {%- if url != blank -%}
+                    <a
+                      href="{{ url }}"
+                      class="site-footer__link{% if tone == 'muted' %} site-footer__link--muted{% elsif tone == 'accent' %} site-footer__link--accent{% endif %}"
+                    >
+                      {{- label | escape -}}
+                      {%- if tone == 'accent' -%}
+                        <span class="site-footer__link-arrow" aria-hidden="true">
+                          {{- 'icon-arrow-right.svg' | inline_asset_content -}}
+                        </span>
+                      {%- endif -%}
+                    </a>
+                  {%- else -%}
+                    <span
+                      class="site-footer__text{% if tone == 'text' %} site-footer__text--strong{% endif %}"
+                    >{{- label | escape -}}</span>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <p class="site-footer__wordmark" aria-hidden="true">{{ shop.name | upcase }}</p>
   </div>
 </footer>
 
 {% stylesheet %}
   .site-footer {
-    padding-block: var(--space-8);
-    background-color: var(--color-surface);
+    background: var(--color-bg);
     color: var(--color-text);
-    border-block-start: var(--border-width) solid var(--color-border);
+    padding-block-end: var(--space-6);
   }
 
   .site-footer__inner {
-    width: 100%;
-    max-width: var(--page-width);
+    width: min(var(--page-width), 100% - var(--page-margin) * 2);
     margin-inline: auto;
     padding-inline: var(--page-margin);
     display: flex;
     flex-direction: column;
+  }
+
+  .site-footer__newsletter {
+    padding-block-start: var(--section-spacing);
+    padding-block-end: var(--space-12);
+    border-block-end: var(--border-width) solid var(--color-border-strong);
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .site-footer__eyebrow,
+  .site-footer__column-heading {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .site-footer__form {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .site-footer__fields {
+    display: flex;
+    align-items: flex-end;
     gap: var(--space-6);
   }
 
-  .site-footer__top,
-  .site-footer__bottom {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
+  .site-footer__field {
+    flex: 1 1 0;
+    min-width: 0;
+    display: block;
   }
 
-  .site-footer__brand {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
+  .site-footer__label {
+    position: absolute;
+    width: var(--space-1);
+    height: var(--space-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .site-footer__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-  }
-
-  .site-footer__links a,
-  .site-footer__copyright a {
-    text-decoration: none;
+  .site-footer__field input {
+    width: 100%;
+    padding-block: var(--space-3);
+    border: 0;
+    border-block-end: var(--border-width) solid var(--color-border);
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-light);
+    line-height: var(--leading-tight);
     color: var(--color-text);
+    border-radius: 0;
   }
 
-  .site-footer__links a:hover,
-  .site-footer__copyright a:hover {
-    text-decoration: underline;
+  .site-footer__field input::placeholder {
+    color: color-mix(in srgb, var(--color-text-muted) 60%, transparent);
+    opacity: 1;
   }
 
-  .site-footer__copyright {
+  .site-footer__field input:focus {
+    outline: none;
+    border-block-end-color: var(--color-accent-text);
+  }
+
+  .site-footer__submit {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .site-footer__submit svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    color: var(--color-accent);
+  }
+
+  .site-footer__consent {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
     color: var(--color-text-muted);
+    cursor: pointer;
+  }
+
+  .site-footer__consent input {
+    width: var(--space-4);
+    height: var(--space-4);
+    margin: 0;
+    accent-color: var(--color-accent);
+    border-radius: var(--radius-sm);
+  }
+
+  .site-footer__form-message {
+    margin: 0;
     font-size: var(--text-sm);
   }
 
-  .site-footer__payment {
-    display: flex;
-    flex-wrap: wrap;
+  .site-footer__form-message--success {
+    color: var(--color-accent-text);
+  }
+
+  .site-footer__form-message--error {
+    color: var(--color-text);
+  }
+
+  .site-footer__columns {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+    padding-block: var(--space-12) var(--space-10);
+  }
+
+  .site-footer__column {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .site-footer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
     gap: var(--space-2);
+  }
+
+  .site-footer__link,
+  .site-footer__text {
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .site-footer__link--muted,
+  .site-footer__text:not(.site-footer__text--strong) {
+    color: var(--color-text-muted);
+  }
+
+  .site-footer__link--accent {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-accent-text);
+  }
+
+  .site-footer__link-arrow svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .site-footer__link:hover {
+    text-decoration: underline;
+  }
+
+  .site-footer :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .site-footer__wordmark {
+    margin: 0;
+    padding-block-start: var(--space-4);
+    font-family: var(--font-heading);
+    font-size: var(--text-wordmark);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-wordmark);
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--color-text);
+    overflow: hidden;
+  }
+
+  @media (max-width: 64rem) {
+    .site-footer__columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .site-footer__fields {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-2);
+    }
+
+    .site-footer__columns {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    .site-footer__wordmark {
+      font-size: var(--text-2xl);
+    }
   }
 {% endstylesheet %}
 
@@ -101,15 +340,66 @@
   "name": "t:general.footer",
   "settings": [
     {
-      "type": "link_list",
-      "id": "menu",
-      "label": "t:labels.menu"
-    },
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "t:sections.footer.newsletter_heading",
+      "default": "Subscribe to our newsletter"
+    }
+  ],
+  "blocks": [
     {
-      "type": "checkbox",
-      "id": "show_payment_icons",
-      "label": "t:labels.show_payment_icons",
-      "default": true
+      "type": "column",
+      "name": "t:sections.footer.column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:labels.heading",
+          "default": "Follow"
+        },
+        {
+          "type": "textarea",
+          "id": "items",
+          "label": "t:sections.footer.items",
+          "info": "t:sections.footer.items_info",
+          "default": "Instagram | https://instagram.com\nYouTube | https://youtube.com"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.footer",
+      "blocks": [
+        {
+          "type": "column",
+          "settings": {
+            "heading": "Follow",
+            "items": "Instagram | https://instagram.com\nYouTube | https://youtube.com\nLinkedIn | https://linkedin.com\nX / Twitter | https://x.com"
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "heading": "Contact",
+            "items": "parts@apexauto.com | mailto:parts@apexauto.com\n+1 (800) 555-0194 | tel:+18005550194\nWholesale Desk | /pages/wholesale\nTrack Order | /pages/track-order"
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "heading": "Address",
+            "items": "Apex Auto Parts & Supply || text\n4820 Industrial Pkwy\nDetroit, MI 48210\nGet directions | https://www.google.com/maps/search/?api=1&query=4820+Industrial+Pkwy+Detroit+MI+48210 | accent"
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "heading": "Opening hours & legal",
+            "items": "Mon–Fri: 07:00 – 19:00 || text\nSat: 08:00 – 16:00 EST\nPrivacy Policy | /policies/privacy-policy | muted\nTerms of Service | /policies/terms-of-service | muted"
+          }
+        }
+      ]
     }
   ]
 }

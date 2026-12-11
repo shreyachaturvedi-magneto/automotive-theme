@@ -427,7 +427,9 @@
       "name": "Image with text",
       "group_content": "Content",
       "group_media": "Media",
-      "image_position": "Image position"
+      "image_position": "Image position",
+      "image_gradient": "Image gradient",
+      "image_gradient_info": "Soft fade on the image edge next to the divider."
     },
     "testimonials": {
       "name": "Testimonials",
@@ -445,6 +447,48 @@
       "author": "Name",
       "tag": "Tag",
       "tag_info": "A vehicle or customer type, for example 2019 Honda Civic or Workshop"
+    },
+    "brands": {
+      "name": "Brands",
+      "label": "Label",
+      "label_info": "Small heading shown above the marquee.",
+      "speed": "Scroll speed",
+      "speed_info": "Seconds for one full loop. Slower is a higher number.",
+      "direction": "Direction",
+      "pause_hover": "Pause on hover",
+      "brand": "Brand",
+      "brand_name": "Name",
+      "brand_name_info": "Shown as a text logo. Leave the image empty to use it.",
+      "brand_link_info": "Optional. Makes the logo a link.",
+      "brand_image_info": "Optional logo image. Replaces the text name."
+    },
+    "cta_banner": {
+      "name": "CTA banner",
+      "badge_label": "Badge label",
+      "group_primary": "Primary button",
+      "group_secondary": "Secondary button (optional)"
+    },
+    "guides": {
+      "name": "Guides and news",
+      "heading": "Heading",
+      "view_all_label": "View all label",
+      "read_label": "Read link label",
+      "article": "Article",
+      "category": "Category",
+      "time": "Read time"
+    },
+    "faq": {
+      "name": "FAQ",
+      "question": "Question",
+      "question_text": "Question text",
+      "answer": "Answer",
+      "open": "Open by default"
+    },
+    "footer": {
+      "newsletter_heading": "Newsletter heading",
+      "column": "Link column",
+      "items": "Items",
+      "items_info": "One item per line. Use \"Label | URL | tone\" for links (tone: text, muted or accent) or \"Label || tone\" for plain text."
     }
   }
 }

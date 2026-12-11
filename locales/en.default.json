@@ -49,7 +49,13 @@
     "title": "Collections"
   },
   "footer": {
-    "nav_label": "Footer navigation"
+    "nav_label": "Footer navigation",
+    "name_label": "Name",
+    "email_label": "Email address",
+    "consent_label": "I agree to receive marketing emails",
+    "subscribe": "Subscribe",
+    "success": "Thanks for subscribing",
+    "error": "Something went wrong. Please try again."
   },
   "gift_card": {
     "add_to_apple_wallet": "Add to Apple Wallet",

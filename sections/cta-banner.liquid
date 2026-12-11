@@ -1,0 +1,230 @@
+{%- comment -%}
+  CTA banner. Sunken strip with a badge pill, heading, text and up to two
+  buttons (primary accent + secondary outline). All values come from tokens.
+{%- endcomment -%}
+
+<section class="cta-banner full-width">
+  <div class="cta-banner__inner">
+    <div class="cta-banner__content">
+      {%- if section.settings.badge_label != blank -%}
+        <p class="cta-banner__badge">
+          <svg class="cta-banner__badge-dot" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <circle cx="8" cy="8" r="8" fill="currentColor"/>
+          </svg>
+          <span>{{ section.settings.badge_label | escape }}</span>
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 class="cta-banner__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.text != blank -%}
+        <p class="cta-banner__text">{{- section.settings.text | escape | newline_to_br -}}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="cta-banner__actions">
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <a class="cta-banner__button cta-banner__button--primary" href="{{ section.settings.button_link }}">
+          <span>{{ section.settings.button_label | escape }}</span>
+          {{- 'icon-arrow-right.svg' | inline_asset_content -}}
+        </a>
+      {%- endif -%}
+      {%- if section.settings.secondary_label != blank and section.settings.secondary_link != blank -%}
+        <a class="cta-banner__button cta-banner__button--secondary" href="{{ section.settings.secondary_link }}">
+          <span>{{ section.settings.secondary_label | escape }}</span>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .cta-banner {
+    background: var(--color-bg);
+    border-bottom: var(--border-width) solid var(--color-border-strong);
+    padding-block: var(--section-spacing);
+  }
+
+  .cta-banner__inner {
+    width: min(var(--page-width), 100% - var(--page-margin) * 2);
+    margin-inline: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .cta-banner__content {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+    max-width: var(--measure-md);
+  }
+
+  .cta-banner__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    justify-self: start;
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .cta-banner__badge-dot {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+    color: var(--color-accent);
+  }
+
+  .cta-banner__heading {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .cta-banner__text {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .cta-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .cta-banner__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: 0 var(--space-6);
+    border-radius: var(--radius-button);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: var(--button-text-transform);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .cta-banner__button--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .cta-banner__button--primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .cta-banner__button--secondary {
+    background: transparent;
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border);
+  }
+
+  .cta-banner__button--secondary:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .cta-banner__button svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  @media (max-width: 48rem) {
+    .cta-banner__inner {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .cta-banner__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .cta-banner__button {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.cta_banner.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "badge_label",
+      "label": "t:sections.cta_banner.badge_label",
+      "default": "Limited offer"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Ready to upgrade your ride?"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:labels.text",
+      "default": "Free shipping on orders over $100, plus fitment guarantee on every part."
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cta_banner.group_primary"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:labels.button_label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:labels.link",
+      "default": "/collections/all"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cta_banner.group_secondary"
+    },
+    {
+      "type": "text",
+      "id": "secondary_label",
+      "label": "t:labels.button_label"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "t:labels.link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.cta_banner.name"
+    }
+  ]
+}
+{% endschema %}
