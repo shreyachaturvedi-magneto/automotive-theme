@@ -276,10 +276,17 @@
     }
 
     .announcement-bar__arrow {
+      position: relative;
       min-width: var(--control-height-sm);
       min-height: var(--control-height-sm);
       width: var(--control-height-sm);
       height: var(--control-height-sm);
+    }
+
+    .announcement-bar__arrow::before {
+      content: '';
+      position: absolute;
+      inset: calc((var(--control-height-sm) - var(--control-height)) / 2);
     }
 
     .announcement-bar__wholesale {

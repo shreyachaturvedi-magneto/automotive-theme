@@ -1,6 +1,6 @@
 {%- comment -%}
   GLOBAL TOKENS. With config/settings_schema.json this is the only place raw colours,
-  font names, sizes, radii, durations or easings may appear. Everything else uses var(--token).
+  font names, sizes, radii, durations or easings may appear. Everything else uses theme CSS variables.
 {%- endcomment -%}
 {%- liquid
   case settings.type_heading_weight
@@ -163,12 +163,6 @@
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
     --ease-in: cubic-bezier(0.3, 0, 1, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-
-    /* Legacy Skeleton names, aliased so existing blocks keep working.
-       Delete once `grep -rn "color-background\|color-foreground\|style-border-radius-inputs" .` finds nothing. */
-    --color-background: var(--color-bg);
-    --color-foreground: var(--color-text);
-    --style-border-radius-inputs: var(--radius-input);
   }
 
   :root,
@@ -235,6 +229,8 @@
     --color-warning-container: {{ settings.dark_warning_container }};
     --color-on-warning-container: {{ settings.dark_on_warning_container }};
     --color-focus: var(--color-accent-text);
+    --color-accent-tint: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    --color-accent-border: color-mix(in srgb, var(--color-accent) 30%, transparent);
     --color-hero-grid: color-mix(in srgb, var(--color-text) 3%, transparent);
     --color-hero-glow: color-mix(in srgb, var(--color-accent) 12%, transparent);
     --color-globe-glow: color-mix(in srgb, var(--color-accent) 14%, transparent);
@@ -257,10 +253,10 @@
   /* Brand statement and shared motion tokens */
   :root {
     --text-display: clamp(2.5rem, 4vw + 1rem, 4rem);
-    --text-wordmark: clamp(3.5rem, 14vw, 11.6rem);
+    --text-wordmark: clamp(1.5rem, 9vw, 11.6rem);
     --weight-light: 300;
     --tracking-display: -0.025em;
-    --tracking-wordmark: -0.05em;
+    --tracking-wordmark: -0.03em;
     --tracking-caps: 0.2em;
     --measure-heading: 11ch;
     --measure-body: 28rem;
@@ -288,4 +284,7 @@
     --star-size: 1rem;
     --star-size-lg: 1.25rem;
   }
+  /* Brand logos: monochrome filter per mode */
+  :root { --logo-mono-filter: grayscale(1) brightness(0); }
+  :root[data-theme='dark'] { --logo-mono-filter: grayscale(1) brightness(0) invert(1); }
 {% endstyle %}

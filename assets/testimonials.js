@@ -5,6 +5,7 @@ class TestimonialsCarousel {
     this.root = root;
     this.track = root.querySelector('[data-t-track]');
     this.dotsBox = root.querySelector('[data-t-dots]');
+    if (!this.track || !this.dotsBox) return;
     this.cards = [...this.track.children];
     if (!this.cards.length) return;
 
@@ -19,6 +20,12 @@ class TestimonialsCarousel {
     this.btnPrev = root.querySelector('[data-t-prev]');
     this.btnNext = root.querySelector('[data-t-next]');
     this.raf = 0;
+    this.onPrev = () => this.step(-1);
+    this.onNext = () => this.step(1);
+    this.onDotClick = (e) => {
+      const dot = e.target.closest('[data-t-dot]');
+      if (dot) this.scrollToCard(+dot.dataset.tDot);
+    };
 
     this.onScroll = () => {
       if (this.raf) return;
@@ -31,12 +38,9 @@ class TestimonialsCarousel {
 
     this.track.addEventListener('scroll', this.onScroll, { passive: true });
     addEventListener('resize', this.onScroll, { passive: true });
-    this.btnPrev.addEventListener('click', () => this.step(-1));
-    this.btnNext.addEventListener('click', () => this.step(1));
-    this.dotsBox.addEventListener('click', (e) => {
-      const dot = e.target.closest('[data-t-dot]');
-      if (dot) this.scrollToCard(+dot.dataset.tDot);
-    });
+    if (this.btnPrev) this.btnPrev.addEventListener('click', this.onPrev);
+    if (this.btnNext) this.btnNext.addEventListener('click', this.onNext);
+    this.dotsBox.addEventListener('click', this.onDotClick);
 
     if (this.track.scrollWidth <= this.track.clientWidth + 1) {
       root.classList.add('is-static');
@@ -78,8 +82,12 @@ class TestimonialsCarousel {
   }
 
   destroy() {
+    if (!this.track || !this.dotsBox) return;
     this.track.removeEventListener('scroll', this.onScroll);
     removeEventListener('resize', this.onScroll);
+    if (this.btnPrev) this.btnPrev.removeEventListener('click', this.onPrev);
+    if (this.btnNext) this.btnNext.removeEventListener('click', this.onNext);
+    this.dotsBox.removeEventListener('click', this.onDotClick);
     this.root.classList.remove('is-static');
   }
 }

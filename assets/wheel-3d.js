@@ -1,14 +1,14 @@
 /**
  * 3D wheel for the brand statement section.
  * - Loads three.js (assets/three.min.js) only when the section is near the
- *   screen, and only on screens 750px+ without reduced motion. Otherwise the
+ *   screen, and only on screens 48rem+ without reduced motion. Otherwise the
  *   rotor drawing stays.
  * - Colours come from CSS tokens (--wheel-*), so nothing is hard-coded here.
  * - Rotation follows the section's scroll progress (--progress), plus a slow
  *   idle turn. Renders only while visible.
  */
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const wide = window.matchMedia('(min-width: 750px)');
+const wide = window.matchMedia('(min-width: 48rem)');
 let threeLoading;
 
 function loadThree(src) {
@@ -27,6 +27,8 @@ class Wheel3D {
   constructor(mount) {
     this.mount = mount;
     this.section = mount.closest('[data-brand-statement]');
+    this.disposers = [];
+    this.rafId = 0;
     if (reduceMotion.matches || !wide.matches) return;
 
     const nearby = new IntersectionObserver(
@@ -39,7 +41,13 @@ class Wheel3D {
       },
       { rootMargin: '100% 0px' }
     );
+    this.disposers.push(() => nearby.disconnect());
     nearby.observe(mount);
+  }
+
+  destroy() {
+    this.disposers.forEach((dispose) => dispose());
+    if (this.rafId) cancelAnimationFrame(this.rafId);
   }
 
   color(name) {
@@ -184,25 +192,32 @@ class Wheel3D {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     };
-    new ResizeObserver(resize).observe(mount);
+    const resizeObserver = new ResizeObserver(resize);
+    this.disposers.push(() => resizeObserver.disconnect());
+    resizeObserver.observe(mount);
     resize();
 
     // Render only while visible
     let running = false;
     let idle = 0;
     const frame = () => {
-      if (!running) return;
+      if (!running) {
+        this.rafId = 0;
+        return;
+      }
       idle += 0.003;
       const progress = parseFloat(this.section?.style.getPropertyValue('--progress')) || 0;
       wheel.rotation.set(0.22, -0.55 + progress * Math.PI * 2 + idle, 0);
       renderer.render(scene, camera);
-      requestAnimationFrame(frame);
+      this.rafId = requestAnimationFrame(frame);
     };
-    new IntersectionObserver(([entry]) => {
+    const visibility = new IntersectionObserver(([entry]) => {
       const wasRunning = running;
       running = entry.isIntersecting;
-      if (running && !wasRunning) requestAnimationFrame(frame);
-    }).observe(mount);
+      if (running && !wasRunning) this.rafId = requestAnimationFrame(frame);
+    });
+    this.disposers.push(() => visibility.disconnect());
+    visibility.observe(mount);
 
     renderer.render(scene, camera);
     mount.classList.add('is-ready');
@@ -217,3 +232,6 @@ function init(scope = document) {
 
 init();
 document.addEventListener('shopify:section:load', (event) => init(event.target));
+document.addEventListener('shopify:section:unload', (event) => {
+  event.target?.querySelectorAll('[data-wheel-3d]').forEach((el) => el.wheel3d?.destroy());
+});

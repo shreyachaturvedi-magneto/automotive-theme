@@ -5,7 +5,7 @@
  * is on screen. No libraries.
  */
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const wide = window.matchMedia('(min-width: 750px)');
+const wide = window.matchMedia('(min-width: 48rem)');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 const clamp = (n) => Math.min(Math.max(n, 0), 1);
 
@@ -18,6 +18,8 @@ class BrandStatement {
     this.video = root.querySelector('video');
     this.lastKey = '';
     this.ticking = false;
+    this.destroyed = false;
+    this.observer = null;
     this.handleScroll = this.handleScroll.bind(this);
 
     if (reduceMotion.matches) {
@@ -31,7 +33,7 @@ class BrandStatement {
   }
 
   watchVisibility() {
-    const observer = new IntersectionObserver(([entry]) => {
+    this.observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         window.addEventListener('scroll', this.handleScroll, { passive: true });
         window.addEventListener('resize', this.handleScroll, { passive: true });
@@ -43,7 +45,15 @@ class BrandStatement {
         this.video?.pause();
       }
     });
-    observer.observe(this.root);
+    this.observer.observe(this.root);
+  }
+
+  destroy() {
+    this.destroyed = true;
+    this.observer?.disconnect();
+    window.removeEventListener('scroll', this.handleScroll);
+    window.removeEventListener('resize', this.handleScroll);
+    this.video?.pause();
   }
 
   handleScroll() {
@@ -51,7 +61,7 @@ class BrandStatement {
     this.ticking = true;
     requestAnimationFrame(() => {
       this.ticking = false;
-      this.update();
+      if (!this.destroyed) this.update();
     });
   }
 
@@ -92,7 +102,7 @@ class BrandStatement {
 
   // Same behaviour as the hero: appears on first pointer move, trails slightly.
   setupGlow() {
-    if (!this.glow || !finePointer.matches) return;
+    if (!this.glow || !this.stage || !finePointer.matches) return;
 
     let x = 0;
     let y = 0;
@@ -133,3 +143,8 @@ function init(scope = document) {
 
 init();
 document.addEventListener('shopify:section:load', (event) => init(event.target));
+document.addEventListener('shopify:section:unload', (event) => {
+  event.target
+    ?.querySelectorAll('[data-brand-statement]')
+    .forEach((el) => el.brandStatement?.destroy());
+});

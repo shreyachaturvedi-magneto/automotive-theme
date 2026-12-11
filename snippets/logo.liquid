@@ -32,7 +32,7 @@
   assign width_mobile = settings.logo_width_mobile | default: 112
   assign widths_list = '80, 112, 148, 224, 300, 440, 600'
 -%}
-{%- capture logo_sizes -%}(max-width: 48rem) {{ width_mobile }}px, {{ width_desktop }}px{%- endcapture -%}
+{%- capture logo_sizes -%}(max-width: 47.99rem) {{ width_mobile }}px, {{ width_desktop }}px{%- endcapture -%}
 
 <a href="{{ routes.root_url }}" class="site-logo{% if class != blank %} {{ class }}{% endif %}">
   {%- if has_logo -%}
@@ -165,7 +165,7 @@
     color: var(--color-text-muted);
   }
 
-  @media (max-width: 48rem) {
+  @media (max-width: 47.99rem) {
     .site-logo {
       gap: var(--space-2);
     }

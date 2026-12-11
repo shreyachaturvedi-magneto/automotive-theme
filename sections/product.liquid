@@ -27,7 +27,8 @@
   {% form 'product', product %}
     {% assign current_variant = product.selected_or_first_available_variant %}
 
-    <select name="id">
+    <label for="ProductVariant-{{ section.id }}">{{ 'products.variant_label' | t }}</label>
+    <select id="ProductVariant-{{ section.id }}" name="id">
       {% for variant in product.variants %}
         <option
           value="{{ variant.id }}"
@@ -40,9 +41,10 @@
       {% endfor %}
     </select>
 
-    <input type="text" name="quantity" min="1" value="1">
+    <label for="ProductQty-{{ section.id }}">{{ 'products.quantity_label' | t }}</label>
+    <input id="ProductQty-{{ section.id }}" type="text" name="quantity" min="1" value="1">
 
-    <input type="submit" value="Add to cart">
+    <input type="submit" value="{{ 'products.add_to_cart' | t }}">
     {{ form | payment_button }}
   {% endform %}
   </div>

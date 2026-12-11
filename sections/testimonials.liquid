@@ -332,7 +332,7 @@
   }
 
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-width: 750px) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
       .testimonials__card {
         animation: testimonials-rise linear both;
         animation-timeline: view();
@@ -342,7 +342,7 @@
   }
 
   /* Tablet: summary on top, two cards per row (grid layout only) */
-  @media (max-width: 989px) {
+  @media (max-width: 63.99rem) {
     .testimonials__inner {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -353,7 +353,7 @@
   }
 
   /* Mobile: single column (grid layout only) */
-  @media (max-width: 749px) {
+  @media (max-width: 47.99rem) {
     .testimonials__cards:not(.testimonials__cards--carousel) {
       grid-template-columns: minmax(0, 1fr);
     }

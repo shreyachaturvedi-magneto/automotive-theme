@@ -1,9 +1,17 @@
 {%- comment -%}
-  Footer. Newsletter signup on top (customer form), link columns built from
-  "column" blocks (one textarea line per item: "Label | URL | tone", where
-  tone is text/muted/accent; a line without "|" renders as plain muted text),
-  and a giant shop-name wordmark. All values come from tokens.
+  Footer. Newsletter signup on top ({% form 'customer' %} posts to
+  /contact#contact_form and uses contact[email]; Shopify sets
+  accepts_marketing automatically), link columns built from "column" blocks.
+  Each column can show automatic social links (theme settings), a Shopify
+  link_list menu, or free-text lines ("Label | URL | tone"; tone is
+  text/muted/accent, "Label || tone" for plain text). A "Wordmark text"
+  setting overrides the shop-name wordmark. All values come from tokens.
 {%- endcomment -%}
+
+{%- liquid
+  assign wordmark_text = section.settings.wordmark | default: shop.name
+  assign payment_types = shop.enabled_payment_types
+-%}
 
 <footer class="site-footer full-width">
   <div class="site-footer__inner">
@@ -12,13 +20,14 @@
         <p class="site-footer__eyebrow">{{ section.settings.newsletter_heading | escape }}</p>
       {%- endif -%}
 
-      {% form 'customer', class: 'site-footer__form' %}
+      {% form 'customer', id: 'FooterNewsletter-{{ section.id }}', class: 'site-footer__form' %}
+        <input type="hidden" name="contact[tags]" value="newsletter">
         <div class="site-footer__fields">
           <label class="site-footer__field">
             <span class="site-footer__label">{{ 'footer.name_label' | t }}</span>
             <input
               type="text"
-              name="customer[first_name]"
+              name="contact[first_name]"
               placeholder="{{ 'footer.name_label' | t }}"
               autocomplete="given-name"
               autocapitalize="words"
@@ -27,33 +36,40 @@
           <label class="site-footer__field">
             <span class="site-footer__label">{{ 'footer.email_label' | t }}</span>
             <input
+              id="FooterNewsletter-email-{{ section.id }}"
               type="email"
-              name="customer[email]"
+              name="contact[email]"
               placeholder="{{ 'footer.email_label' | t }}"
+              value="{{ form.email }}"
               required
               autocomplete="email"
+              autocorrect="off"
+              autocapitalize="off"
+              {% if form.errors %}aria-invalid="true" aria-describedby="FooterNewsletter-error-{{ section.id }}"{% endif %}
             >
           </label>
-          <button type="submit" class="site-footer__submit">
+          <button type="submit" class="site-footer__submit" aria-label="{{ 'footer.subscribe' | t }}">
             <span>{{ 'footer.subscribe' | t }}</span>
             {{- 'icon-arrow-right.svg' | inline_asset_content -}}
           </button>
         </div>
 
         <label class="site-footer__consent">
-          <input type="checkbox" name="customer[accepts_marketing]" value="true">
+          <input type="checkbox" name="contact[accepts_marketing]" value="true" required>
           <span>{{ 'footer.consent_label' | t }}</span>
         </label>
 
-        {%- if form.posted_successfully? -%}
-          <p class="site-footer__form-message site-footer__form-message--success" role="status">
-            {{ 'footer.success' | t }}
-          </p>
-        {%- elsif form.errors -%}
-          <p class="site-footer__form-message site-footer__form-message--error" role="alert">
-            {{ 'footer.error' | t }}
-          </p>
-        {%- endif -%}
+        <div class="site-footer__form-messages" aria-live="polite">
+          {%- if form.posted_successfully? -%}
+            <p class="site-footer__form-message site-footer__form-message--success" id="FooterNewsletter-success-{{ section.id }}" role="status">
+              {{ 'footer.success' | t }}
+            </p>
+          {%- elsif form.errors -%}
+            <p class="site-footer__form-message site-footer__form-message--error" id="FooterNewsletter-error-{{ section.id }}" role="alert">
+              {{ 'footer.error' | t }}
+            </p>
+          {%- endif -%}
+        </div>
       {% endform %}
     </div>
 
@@ -64,43 +80,102 @@
             {%- if block.settings.heading != blank -%}
               <p class="site-footer__column-heading">{{ block.settings.heading | escape }}</p>
             {%- endif -%}
-            {%- assign items = block.settings.items | newline_to_br | split: '<br />' -%}
-            <ul class="site-footer__list">
-              {%- for item in items -%}
-                {%- assign parts = item | strip | split: '|' -%}
-                {%- assign label = parts[0] | strip -%}
-                {%- if label == blank -%}
-                  {%- continue -%}
+
+            {%- if block.settings.social -%}
+              {%- assign social_platforms = 'instagram,facebook,youtube,tiktok,x_twitter,linkedin' | split: ',' -%}
+              {%- assign has_social = false -%}
+              {%- for platform in social_platforms -%}
+                {%- if settings[platform] != blank -%}
+                  {%- assign has_social = true -%}
                 {%- endif -%}
-                {%- assign url = parts[1] | default: '' | strip -%}
-                {%- assign tone = parts[2] | default: 'text' | strip -%}
-                <li class="site-footer__item">
-                  {%- if url != blank -%}
-                    <a
-                      href="{{ url }}"
-                      class="site-footer__link{% if tone == 'muted' %} site-footer__link--muted{% elsif tone == 'accent' %} site-footer__link--accent{% endif %}"
-                    >
-                      {{- label | escape -}}
-                      {%- if tone == 'accent' -%}
-                        <span class="site-footer__link-arrow" aria-hidden="true">
-                          {{- 'icon-arrow-right.svg' | inline_asset_content -}}
-                        </span>
-                      {%- endif -%}
-                    </a>
-                  {%- else -%}
-                    <span
-                      class="site-footer__text{% if tone == 'text' %} site-footer__text--strong{% endif %}"
-                    >{{- label | escape -}}</span>
-                  {%- endif -%}
-                </li>
               {%- endfor -%}
-            </ul>
+              {%- if has_social -%}
+                <ul class="site-footer__list">
+                  {%- for platform in social_platforms -%}
+                    {%- assign social_url = settings[platform] -%}
+                    {%- if social_url != blank -%}
+                      {%- case platform -%}
+                        {%- when 'instagram' -%}{%- assign social_label = 'social.instagram' | t -%}
+                        {%- when 'facebook' -%}{%- assign social_label = 'social.facebook' | t -%}
+                        {%- when 'youtube' -%}{%- assign social_label = 'social.youtube' | t -%}
+                        {%- when 'tiktok' -%}{%- assign social_label = 'social.tiktok' | t -%}
+                        {%- when 'x_twitter' -%}{%- assign social_label = 'social.x_twitter' | t -%}
+                        {%- when 'linkedin' -%}{%- assign social_label = 'social.linkedin' | t -%}
+                      {%- endcase -%}
+                      <li class="site-footer__item">
+                        <a
+                          href="{{ social_url }}"
+                          class="site-footer__link"
+                          target="_blank"
+                          rel="noopener"
+                          aria-label="{{ social_label }}"
+                        >
+                          {{- social_label -}}
+                        </a>
+                      </li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+
+            {%- elsif block.settings.menu != blank and block.settings.menu.links.size > 0 -%}
+              <ul class="site-footer__list">
+                {%- for link in block.settings.menu.links -%}
+                  <li class="site-footer__item">
+                    <a href="{{ link.url }}" class="site-footer__link">{{ link.title | escape }}</a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+
+            {%- else -%}
+              {%- assign items = block.settings.items | newline_to_br | split: '<br />' -%}
+              <ul class="site-footer__list">
+                {%- for item in items -%}
+                  {%- assign parts = item | strip | split: '|' -%}
+                  {%- assign label = parts[0] | strip -%}
+                  {%- if label == blank -%}
+                    {%- continue -%}
+                  {%- endif -%}
+                  {%- assign url = parts[1] | default: '' | strip -%}
+                  {%- assign tone = parts[2] | default: 'text' | strip -%}
+                  <li class="site-footer__item">
+                    {%- if url != blank -%}
+                      <a
+                        href="{{ url }}"
+                        class="site-footer__link{% if tone == 'muted' %} site-footer__link--muted{% elsif tone == 'accent' %} site-footer__link--accent{% endif %}"
+                      >
+                        {{- label | escape -}}
+                        {%- if tone == 'accent' -%}
+                          <span class="site-footer__link-arrow" aria-hidden="true">
+                            {{- 'icon-arrow-right.svg' | inline_asset_content -}}
+                          </span>
+                        {%- endif -%}
+                      </a>
+                    {%- else -%}
+                      <span
+                        class="site-footer__text{% if tone == 'text' %} site-footer__text--strong{% endif %}"
+                      >{{- label | escape -}}</span>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
           </div>
         {%- endfor -%}
       </div>
     {%- endif -%}
 
-    <p class="site-footer__wordmark" aria-hidden="true">{{ shop.name | upcase }}</p>
+    <p class="site-footer__wordmark" style="--wordmark-chars: {{ wordmark_text | size }}" aria-hidden="true">{{ wordmark_text | upcase }}</p>
+
+    {%- if section.settings.show_payment_icons and payment_types.size > 0 -%}
+      <div class="site-footer__bottom">
+        <div class="site-footer__payment">
+          {%- for type in payment_types -%}
+            {{ type | payment_type_svg_tag }}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
   </div>
 </footer>
 
@@ -117,6 +192,7 @@
     padding-inline: var(--page-margin);
     display: flex;
     flex-direction: column;
+    container-type: inline-size;
   }
 
   .site-footer__newsletter {
@@ -228,6 +304,10 @@
     border-radius: var(--radius-sm);
   }
 
+  .site-footer__form-messages:empty {
+    display: none;
+  }
+
   .site-footer__form-message {
     margin: 0;
     font-size: var(--text-sm);
@@ -300,24 +380,44 @@
   .site-footer__wordmark {
     margin: 0;
     padding-block-start: var(--space-4);
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
     font-family: var(--font-heading);
     font-size: var(--text-wordmark);
+    font-size: min(var(--text-wordmark), calc(100cqi / (var(--wordmark-chars) * 0.72)));
     font-weight: var(--weight-heavy);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-wordmark);
     text-transform: uppercase;
     text-align: center;
     color: var(--color-text);
-    overflow: hidden;
   }
 
-  @media (max-width: 64rem) {
+  .site-footer__bottom {
+    display: flex;
+    justify-content: flex-end;
+    padding-block-start: var(--space-6);
+  }
+
+  .site-footer__payment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .site-footer__payment svg {
+    block-size: var(--space-6);
+    inline-size: auto;
+  }
+
+  @media (max-width: 63.99rem) {
     .site-footer__columns {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (max-width: 48rem) {
+  @media (max-width: 47.99rem) {
     .site-footer__fields {
       flex-direction: column;
       align-items: stretch;
@@ -327,10 +427,6 @@
     .site-footer__columns {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-8);
-    }
-
-    .site-footer__wordmark {
-      font-size: var(--text-2xl);
     }
   }
 {% endstylesheet %}
@@ -344,6 +440,18 @@
       "id": "newsletter_heading",
       "label": "t:sections.footer.newsletter_heading",
       "default": "Subscribe to our newsletter"
+    },
+    {
+      "type": "text",
+      "id": "wordmark",
+      "label": "t:sections.footer.wordmark",
+      "info": "t:sections.footer.wordmark_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "t:sections.footer.show_payment_icons",
+      "default": true
     }
   ],
   "blocks": [
@@ -356,6 +464,17 @@
           "id": "heading",
           "label": "t:labels.heading",
           "default": "Follow"
+        },
+        {
+          "type": "checkbox",
+          "id": "social",
+          "label": "t:sections.footer.social",
+          "info": "t:sections.footer.social_info"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "t:labels.menu"
         },
         {
           "type": "textarea",
@@ -375,7 +494,7 @@
           "type": "column",
           "settings": {
             "heading": "Follow",
-            "items": "Instagram | https://instagram.com\nYouTube | https://youtube.com\nLinkedIn | https://linkedin.com\nX / Twitter | https://x.com"
+            "social": true
           }
         },
         {

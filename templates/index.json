@@ -256,6 +256,70 @@
         "review-3"
       ],
       "settings": {}
+    },
+    "brand-logos": {
+      "type": "brand-logos",
+      "blocks": {
+        "logo-1": {
+          "type": "logo",
+          "settings": {
+            "name": "Northline"
+          }
+        },
+        "logo-2": {
+          "type": "logo",
+          "settings": {
+            "name": "Vantor"
+          }
+        },
+        "logo-3": {
+          "type": "logo",
+          "settings": {
+            "name": "Kessler"
+          }
+        },
+        "logo-4": {
+          "type": "logo",
+          "settings": {
+            "name": "Ardent"
+          }
+        },
+        "logo-5": {
+          "type": "logo",
+          "settings": {
+            "name": "Torqwell"
+          }
+        },
+        "logo-6": {
+          "type": "logo",
+          "settings": {
+            "name": "Halden"
+          }
+        },
+        "logo-7": {
+          "type": "logo",
+          "settings": {
+            "name": "Stratus"
+          }
+        },
+        "logo-8": {
+          "type": "logo",
+          "settings": {
+            "name": "Corvane"
+          }
+        }
+      },
+      "block_order": [
+        "logo-1",
+        "logo-2",
+        "logo-3",
+        "logo-4",
+        "logo-5",
+        "logo-6",
+        "logo-7",
+        "logo-8"
+      ],
+      "settings": {}
     }
   },
   "order": [
@@ -266,6 +330,7 @@
     "product_row",
     "spec-explorer",
     "testimonials",
+    "brand-logos",
     "image-with-text",
     "brand-statement"
   ]

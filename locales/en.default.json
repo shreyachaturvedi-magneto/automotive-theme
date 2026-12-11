@@ -19,6 +19,7 @@
     "note_placeholder": "Add special instructions for your order",
     "title": "Cart",
     "update": "Update",
+    "quantity": "Quantity",
     "remove": "Remove"
   },
   "products": {
@@ -26,10 +27,12 @@
     "sold_out": "Sold out",
     "fits_vehicle": "Fits your vehicle",
     "compare": "Compare",
-    "compare_add_aria": "Add {{ title }} to compare"
+    "compare_add_aria": "Add {{ title }} to compare",
+    "variant_label": "Options",
+    "quantity_label": "Quantity",
+    "add_to_cart": "Add to cart"
   },
   "social": {
-    "label": "Social media",
     "instagram": "Instagram",
     "facebook": "Facebook",
     "youtube": "YouTube",
@@ -37,19 +40,10 @@
     "x_twitter": "X (Twitter)",
     "linkedin": "LinkedIn"
   },
-  "customers": {
-    "login": {
-      "email": "Email",
-      "password": "Password",
-      "submit": "Sign in",
-      "title": "Login"
-    }
-  },
   "collections": {
     "title": "Collections"
   },
   "footer": {
-    "nav_label": "Footer navigation",
     "name_label": "Name",
     "email_label": "Email address",
     "consent_label": "I agree to receive marketing emails",
@@ -102,9 +96,7 @@
     "search_placeholder": "Search by part name, number or OEM"
   },
   "hero_finder": {
-    "default_eyebrow": "Exact OEM & aftermarket fitment",
     "default_heading": "Find parts that fit your vehicle",
-    "default_subtext": "Select your year, make, and model to verify guaranteed compatibility across 250,000+ in-stock parts—priced for both weekend repairs and commercial shops.",
     "default_button": "Find parts",
     "default_link": "Search by part number instead",
     "form_label": "Find parts by vehicle",
@@ -125,13 +117,6 @@
   },
   "trust_bar": {
     "label": "Store guarantees"
-  },
-  "where_does_it_hurt": {
-    "label": "Shop by vehicle system",
-    "car_label": "Side view line drawing of a car",
-    "products_count": "{{ count }} products",
-    "hotspot_aria": "{{ label }}, {{ count }} products",
-    "shop_parts": "Shop parts"
   },
   "spec_explorer": {
     "sku": "SKU",

@@ -1,0 +1,398 @@
+{%- comment -%}
+  Brand logos. Endless marquee (CSS only, no JS) or a static centred row.
+  The list renders twice when animated; the copy is aria-hidden and its links
+  are taken out of the tab order. Reduced motion shows one wrapped row.
+{%- endcomment -%}
+
+{%- liquid
+  assign logo_count = section.blocks.size
+  assign duration = logo_count | times: section.settings.speed
+  assign logo_height = section.settings.logo_height | divided_by: 16.0
+  assign logo_gap = section.settings.gap | divided_by: 16.0
+  assign copies = 1
+  if section.settings.animate and logo_count > 0
+    assign copies = 2
+  endif
+-%}
+
+<section
+  class="brand-logos full-width brand-logos--{{ section.settings.background }}{% if section.settings.dividers %} brand-logos--dividers{% endif %}{% if copies == 2 %} brand-logos--marquee{% endif %}{% if section.settings.direction == 'right' %} brand-logos--reverse{% endif %}{% if section.settings.pause_on_hover %} brand-logos--pause{% endif %}{% if section.settings.edge_fade %} brand-logos--fade{% endif %}{% if section.settings.logo_style == 'mono' %} brand-logos--mono{% endif %}{% if section.settings.hover_color %} brand-logos--hover-color{% endif %}"
+  style="--marquee-duration: {{ duration | at_least: 10 }}s; --logo-height: {{ logo_height }}rem; --logo-gap: {{ logo_gap }}rem;"
+>
+  {%- if section.settings.heading != blank -%}
+    <h2 class="brand-logos__heading">{{ section.settings.heading | escape }}</h2>
+  {%- endif -%}
+
+  {%- if logo_count > 0 -%}
+    <div class="brand-logos__viewport">
+      {%- for copy in (1..copies) -%}
+        <ul class="brand-logos__group" role="list" {% if copy == 2 %}aria-hidden="true"{% endif %}>
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign name = block.settings.name | default: block.settings.image.alt
+              assign tag = 'span'
+              if block.settings.link != blank
+                assign tag = 'a'
+              endif
+            -%}
+            <li class="brand-logos__item" {% if copy == 1 %}{{ block.shopify_attributes }}{% endif %}>
+              <{{ tag }}
+                class="brand-logos__logo"
+                {% if tag == 'a' %}
+                  href="{{ block.settings.link }}" aria-label="{{ name | escape }}"
+                  {% if copy == 2 %}tabindex="-1"{% endif %}
+                {% endif %}
+              >
+                {%- if block.settings.image != blank -%}
+                  {{
+                    block.settings.image
+                    | image_url: height: 200
+                    | image_tag:
+                      loading: 'lazy',
+                      alt: name,
+                      sizes: '12rem',
+                      widths: '200, 400',
+                      class: 'brand-logos__image'
+                  }}
+                {%- else -%}
+                  <span class="brand-logos__name">{{ name | escape }}</span>
+                {%- endif -%}
+              </{{ tag }}>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .brand-logos {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+    background: var(--color-bg);
+    overflow: hidden;
+  }
+
+  .brand-logos--surface {
+    background: var(--color-surface);
+  }
+
+  .brand-logos--dividers {
+    border-block: var(--border-width) solid var(--color-border);
+  }
+
+  .brand-logos__heading {
+    margin: 0;
+    padding-inline: var(--page-margin);
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  /* Static row (marquee off) */
+  .brand-logos__viewport {
+    display: flex;
+    gap: var(--logo-gap);
+    width: min(var(--page-width), 100% - var(--page-margin) * 2);
+    margin-inline: auto;
+  }
+
+  .brand-logos__group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-8) var(--logo-gap);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Marquee: two identical groups slide left forever */
+  .brand-logos--marquee .brand-logos__viewport {
+    width: 100%;
+  }
+
+  .brand-logos--marquee .brand-logos__group {
+    flex: none;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    min-width: 100%;
+    width: auto;
+    animation: brand-logos-scroll var(--marquee-duration) linear infinite;
+  }
+
+  .brand-logos--reverse .brand-logos__group {
+    animation-direction: reverse;
+  }
+
+  .brand-logos--pause .brand-logos__viewport:hover .brand-logos__group,
+  .brand-logos--pause .brand-logos__viewport:focus-within .brand-logos__group {
+    animation-play-state: paused;
+  }
+
+  @keyframes brand-logos-scroll {
+    to {
+      transform: translateX(calc(-100% - var(--logo-gap)));
+    }
+  }
+
+  /* Soft fade at both edges */
+  .brand-logos--fade.brand-logos--marquee .brand-logos__viewport {
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+
+  /* Logos */
+  .brand-logos__item {
+    flex: none;
+  }
+
+  .brand-logos__logo {
+    display: grid;
+    place-items: center;
+    height: var(--logo-height);
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .brand-logos__image {
+    width: auto;
+    height: 100%;
+    max-width: calc(var(--logo-height) * 4);
+    object-fit: contain;
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      filter var(--dur-fast) var(--ease-out);
+  }
+
+  .brand-logos__name {
+    font-size: calc(var(--logo-height) * 0.55);
+    font-weight: var(--weight-heavy);
+    letter-spacing: var(--tracking-tight);
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  /* Monochrome: logos become one flat colour that suits light or dark mode */
+  .brand-logos--mono .brand-logos__image {
+    filter: var(--logo-mono-filter);
+    opacity: 0.6;
+  }
+
+  .brand-logos--mono .brand-logos__logo:hover .brand-logos__image,
+  .brand-logos--mono .brand-logos__logo:focus-visible .brand-logos__image {
+    opacity: 1;
+  }
+
+  .brand-logos--hover-color .brand-logos__logo:hover .brand-logos__image,
+  .brand-logos--hover-color .brand-logos__logo:focus-visible .brand-logos__image {
+    filter: none;
+  }
+
+  .brand-logos__logo:hover .brand-logos__name,
+  .brand-logos__logo:focus-visible .brand-logos__name {
+    color: var(--color-text);
+  }
+
+  /* Mobile: smaller logos */
+  @media (max-width: 47.99rem) {
+    .brand-logos {
+      --logo-height-scale: 0.75;
+    }
+
+    .brand-logos__logo {
+      height: calc(var(--logo-height) * var(--logo-height-scale));
+    }
+
+    .brand-logos__name {
+      font-size: calc(var(--logo-height) * var(--logo-height-scale) * 0.55);
+    }
+  }
+
+  /* Reduced motion: one still, wrapped row */
+  @media (prefers-reduced-motion: reduce) {
+    .brand-logos--marquee .brand-logos__viewport {
+      width: min(var(--page-width), 100% - var(--page-margin) * 2);
+      mask-image: none;
+    }
+
+    .brand-logos--marquee .brand-logos__group {
+      flex-wrap: wrap;
+      justify-content: center;
+      min-width: 0;
+      width: 100%;
+      animation: none;
+    }
+
+    .brand-logos--marquee .brand-logos__group[aria-hidden] {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.brand_logos.name",
+  "max_blocks": 24,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.brand_logos.heading",
+      "default": "Brands we stock"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.brand_logos.motion"
+    },
+    {
+      "type": "checkbox",
+      "id": "animate",
+      "label": "t:sections.brand_logos.animate",
+      "info": "t:sections.brand_logos.animate_info",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "t:sections.brand_logos.speed",
+      "info": "t:sections.brand_logos.speed_info",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "t:sections.brand_logos.direction",
+      "options": [
+        { "value": "left", "label": "t:sections.brand_logos.direction_left" },
+        { "value": "right", "label": "t:sections.brand_logos.direction_right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "t:sections.brand_logos.pause_on_hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "edge_fade",
+      "label": "t:sections.brand_logos.edge_fade",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.brand_logos.logos"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "t:sections.brand_logos.logo_height",
+      "min": 24,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:sections.brand_logos.gap",
+      "min": 16,
+      "max": 128,
+      "step": 8,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "select",
+      "id": "logo_style",
+      "label": "t:sections.brand_logos.logo_style",
+      "options": [
+        { "value": "mono", "label": "t:sections.brand_logos.style_mono" },
+        { "value": "original", "label": "t:sections.brand_logos.style_original" }
+      ],
+      "default": "mono"
+    },
+    {
+      "type": "checkbox",
+      "id": "hover_color",
+      "label": "t:sections.brand_logos.hover_color",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.brand_logos.appearance"
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "t:sections.brand_logos.background",
+      "options": [
+        { "value": "default", "label": "t:sections.brand_logos.background_default" },
+        { "value": "surface", "label": "t:sections.brand_logos.background_surface" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "checkbox",
+      "id": "dividers",
+      "label": "t:sections.brand_logos.dividers",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "t:sections.brand_logos.logo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.brand_logos.image",
+          "info": "t:sections.brand_logos.image_info"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "t:sections.brand_logos.brand_name",
+          "info": "t:sections.brand_logos.brand_name_info",
+          "default": "Brand"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.brand_logos.link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.brand_logos.name",
+      "blocks": [
+        { "type": "logo", "settings": { "name": "Northline" } },
+        { "type": "logo", "settings": { "name": "Vantor" } },
+        { "type": "logo", "settings": { "name": "Kessler" } },
+        { "type": "logo", "settings": { "name": "Ardent" } },
+        { "type": "logo", "settings": { "name": "Torqwell" } },
+        { "type": "logo", "settings": { "name": "Halden" } },
+        { "type": "logo", "settings": { "name": "Stratus" } },
+        { "type": "logo", "settings": { "name": "Corvane" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
