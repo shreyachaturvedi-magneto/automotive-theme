@@ -526,6 +526,31 @@
       "brand_name": "Brand name",
       "brand_name_info": "Used as alt text, and shown when there is no image.",
       "link": "Link"
+    },
+    "main_collection": {
+      "products_per_page": "Products per page",
+      "columns_desktop": "Columns on desktop",
+      "show_pills": "Show sub-collection pills",
+      "show_filters": "Show filters and sort",
+      "parent_collection": "Parent collection",
+      "parent_collection_info": "Shown in the breadcrumb between Home and this collection.",
+      "subcollection": "Sub-collection pill",
+      "pill_label": "Pill label",
+      "pill_label_info": "Leave blank to use the collection title."
+    },
+    "main_list_collections": {
+      "heading": "Heading",
+      "heading_info": "Leave blank to use \"Collections\".",
+      "intro": "Intro text",
+      "badge": "Badge",
+      "badge_info": "Small label above the heading. Hidden when blank.",
+      "collection_card": "Collection card",
+      "specialized": "Specialized collection",
+      "tag_label": "Tag label",
+      "tag_label_info": "Small label on the card, e.g. \"Front & Rear\".",
+      "price_text": "Price text",
+      "price_text_info": "Free text shown on the card, e.g. \"From $49\". Collections have no price range in Liquid.",
+      "subtitle": "Subtitle"
     }
   }
 }

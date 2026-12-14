@@ -24,6 +24,13 @@
   endif
   assign image = product.featured_image
   assign image_alt = image.alt | default: product.title
+  assign has_info = false
+  capture specs_text
+    echo specs
+  endcapture
+  if variant_label != blank or specs_text != blank or show_colors and color_option != nil and color_option.values.size > 0
+    assign has_info = true
+  endif
 -%}
 
 <article class="product-card" data-product-id="{{ product.id }}">
@@ -60,14 +67,15 @@
     {%- endif -%}
   </a>
 
+  {%- if has_info -%}
   <div class="product-card__info">
     {%- if variant_label != blank -%}
       <p class="product-card__variant">{{ variant_label }}</p>
     {%- endif -%}
-    {%- if specs != blank -%}
-      <p class="product-card__specs">{{ specs }}</p>
+    {%- if specs_text != blank -%}
+      <p class="product-card__specs">{{ specs_text }}</p>
     {%- endif -%}
-    {%- if show_colors and color_option -%}
+    {%- if show_colors and color_option and color_option.values.size > 0 -%}
       <ul class="product-card__swatches" role="list" aria-label="{{ color_option.name | escape }}">
         {%- for value in color_option.values limit: 6 -%}
           <li
@@ -81,6 +89,7 @@
       </ul>
     {%- endif -%}
   </div>
+  {%- endif -%}
 
   <div class="product-card__foot">
     {%- if product.available -%}
@@ -200,8 +209,8 @@
   .product-card__media {
     display: block;
     aspect-ratio: var(--card-image-aspect);
-    background-color: var(--color-bg);
-    border-block: var(--border-width) solid var(--color-border);
+    padding: var(--space-4);
+    background-color: var(--color-media-bg);
     overflow: hidden;
   }
 

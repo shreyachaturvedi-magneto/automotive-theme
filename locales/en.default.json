@@ -41,7 +41,10 @@
     "linkedin": "LinkedIn"
   },
   "collections": {
-    "title": "Collections"
+    "title": "Collections",
+    "parts_count": "{{ count }} parts",
+    "browse_collection": "Browse collection",
+    "specialized_heading": "Specialized collections"
   },
   "footer": {
     "name_label": "Name",
@@ -139,5 +142,26 @@
     "next": "Next review",
     "dots_label": "Reviews",
     "dot": "Go to review {i}"
+  },
+  "collection": {
+    "breadcrumb_aria": "Breadcrumb",
+    "breadcrumb_home": "Home",
+    "all_products": "All",
+    "showing": "Showing {{ start }}–{{ end }} of {{ total }}",
+    "filter_sort": "Filter & sort",
+    "filters_heading": "Filters",
+    "drawer_close": "Close filters",
+    "sort_label": "Sort by",
+    "apply": "Apply",
+    "clear_all": "Clear all",
+    "remove_filter": "Remove {{ label }} filter",
+    "price_min": "Min",
+    "price_max": "Max",
+    "previous": "Previous",
+    "next": "Next",
+    "page_of": "Page {{ current }} of {{ total }}",
+    "pagination_aria": "Pagination",
+    "empty": "No products here yet.",
+    "empty_filtered": "No products match the current filters."
   }
 }

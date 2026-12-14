@@ -18,7 +18,7 @@ class SpecExplorer {
         `<button type="button" class="spec-explorer__dot" data-se-dot="${s}" aria-label="${dotLabel.replace("{i}", s + 1)}"></button>`
     ).join("");
     root
-      .querySelectorAll("[data-se-rail],[data-se-pagination]")
+      .querySelectorAll("[data-se-rail]")
       .forEach((el) => (el.innerHTML = dots));
 
     this.onKey = this.onKey.bind(this);

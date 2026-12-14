@@ -117,7 +117,7 @@
     --card-min-sm: 12.5rem;
     --card-min-md: 17.5rem;
     --card-min-lg: 31.25rem;
-    --card-image-aspect: 5 / 3;
+    --card-image-aspect: 1 / 1;
     --split-card-min-height: 27rem;
     --swatch-size: 1.25rem;
     --card-basis-mobile: 80%;
@@ -169,6 +169,7 @@
   :root[data-theme='light'] {
     color-scheme: light;
     --color-bg: {{ settings.light_bg }};
+    --color-media-bg: #ffffff;
     --color-surface: {{ settings.light_surface }};
     --color-surface-sunken: {{ settings.light_surface_sunken }};
     --color-surface-tint: {{ settings.light_surface_tint }};
@@ -208,6 +209,7 @@
   :root[data-theme='dark'] {
     color-scheme: dark;
     --color-bg: {{ settings.dark_bg }};
+    --color-media-bg: #f1f3f5;
     --color-surface: {{ settings.dark_surface }};
     --color-surface-sunken: {{ settings.dark_surface_sunken }};
     --color-surface-tint: {{ settings.dark_surface_tint }};

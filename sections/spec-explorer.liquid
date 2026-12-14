@@ -312,8 +312,6 @@
             <div class="spec-explorer__full-slide"></div>
           {%- endif -%}
         </div>
-
-        <div class="spec-explorer__pagination" data-se-pagination role="group" aria-label="{{ 'spec_explorer.dots_label' | t }}"></div>
       </div>
     </div>
   </section>
@@ -471,7 +469,7 @@
     position: relative;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    background: var(--color-surface);
+    background: var(--color-media-bg);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-card);
     touch-action: pan-y;
@@ -521,7 +519,7 @@
     height: var(--icon-sm);
   }
 
-  /* Dot rail: horizontal under the image on small screens, vertical on desktop */
+  /* Dot rail: horizontal below the image */
   .spec-explorer__rail {
     display: flex;
     flex-direction: row;
@@ -730,12 +728,6 @@
     text-align: right;
   }
 
-  .spec-explorer__pagination {
-    display: flex;
-    justify-content: center;
-    margin-block-start: var(--space-8);
-  }
-
   .spec-explorer :focus-visible {
     outline: var(--focus-width) solid var(--color-focus);
     outline-offset: var(--focus-width);
@@ -751,15 +743,6 @@
     .spec-explorer__grid {
       grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr) minmax(0, 1fr);
       gap: var(--space-12);
-    }
-
-    .spec-explorer__rail {
-      position: absolute;
-      right: var(--space-3);
-      bottom: var(--space-3);
-      flex-direction: column;
-      gap: 0;
-      padding: 0;
     }
   }
 {% endstylesheet %}
