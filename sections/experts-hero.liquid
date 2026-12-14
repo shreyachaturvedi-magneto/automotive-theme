@@ -1,0 +1,380 @@
+{% comment %}
+  Talk to Experts hero: breadcrumb + live tech desk banner split.
+{% endcomment %}
+
+<div class="experts-hero">
+  <nav class="experts-hero__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
+    <ol class="experts-hero__breadcrumb-list">
+      <li>
+        <a href="{{ routes.root_url }}">{{ 'collection.breadcrumb_home' | t }}</a>
+      </li>
+      <li aria-current="page">{{ section.settings.title | default: page.title | escape }}</li>
+    </ol>
+  </nav>
+
+  <div class="experts-hero__banner">
+    <div class="experts-hero__copy">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="experts-hero__eyebrow-badge">
+          <span class="experts-hero__eyebrow-dot" aria-hidden="true"></span>
+          {{ section.settings.eyebrow | escape }}
+        </p>
+      {%- endif -%}
+      <h1 class="experts-hero__title">{{ section.settings.title | default: page.title | escape }}</h1>
+      {%- if section.settings.text != blank -%}
+        <p class="experts-hero__lead">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+      <div class="experts-hero__ctas">
+        {%- if section.settings.cta_primary_text != blank -%}
+          <a class="experts-hero__btn experts-hero__btn--primary" href="{{ section.settings.cta_primary_url | default: '#' }}">
+            <span aria-hidden="true">{{ 'icon-phone.svg' | inline_asset_content }}</span>
+            {{ section.settings.cta_primary_text | escape }}
+          </a>
+        {%- endif -%}
+        {%- if section.settings.cta_secondary_text != blank -%}
+          <a class="experts-hero__btn experts-hero__btn--secondary" href="{{ section.settings.cta_secondary_url | default: '#' }}">
+            <span aria-hidden="true">{{ 'icon-headset.svg' | inline_asset_content }}</span>
+            {{ section.settings.cta_secondary_text | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="experts-hero__panel">
+      <div class="experts-hero__panel-head">
+        <p class="experts-hero__panel-title">{{ section.settings.panel_title | escape }}</p>
+        {%- if section.settings.panel_badge != blank -%}
+          <span class="experts-hero__panel-badge">{{ section.settings.panel_badge | escape }}</span>
+        {%- endif -%}
+      </div>
+      <div class="experts-hero__stats">
+        <div class="experts-hero__stat">
+          <p class="experts-hero__stat-value">{{ section.settings.stat1_value | escape }}</p>
+          <p class="experts-hero__stat-label">{{ section.settings.stat1_label | escape }}</p>
+        </div>
+        <div class="experts-hero__stat">
+          <p class="experts-hero__stat-value">{{ section.settings.stat2_value | escape }}</p>
+          <p class="experts-hero__stat-label">{{ section.settings.stat2_label | escape }}</p>
+        </div>
+      </div>
+      {%- if section.settings.panel_link_text != blank -%}
+        <a class="experts-hero__panel-link" href="{{ section.settings.panel_link_url | default: '#' }}">
+          <span class="experts-hero__panel-link-text">
+            <span class="experts-hero__panel-link-kicker">{{ section.settings.panel_link_kicker | escape }}</span>
+            <span class="experts-hero__panel-link-title">{{ section.settings.panel_link_text | escape }}</span>
+          </span>
+          <span class="experts-hero__panel-link-arrow" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .experts-hero {
+    padding-block: var(--section-spacing);
+  }
+
+  .experts-hero__breadcrumb-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  .experts-hero__breadcrumb-list li + li::before {
+    content: '/';
+    color: var(--color-text-muted);
+  }
+
+  .experts-hero__breadcrumb-list a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .experts-hero__breadcrumb-list a:hover {
+    text-decoration: underline;
+  }
+
+  .experts-hero__breadcrumb-list [aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .experts-hero__banner {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .experts-hero__copy {
+    flex: 1.2 1 0;
+    min-width: 0;
+    padding: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .experts-hero__eyebrow-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .experts-hero__eyebrow-dot {
+    width: var(--space-2);
+    height: var(--space-2);
+    background: var(--color-accent);
+    border-radius: var(--radius-pill);
+  }
+
+  .experts-hero__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .experts-hero__lead {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .experts-hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+
+  .experts-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-6);
+    border-radius: var(--radius-button);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .experts-hero__btn svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .experts-hero__btn--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .experts-hero__btn--primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .experts-hero__btn--secondary {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+  }
+
+  .experts-hero__btn--secondary:hover {
+    background: var(--color-surface-tint);
+  }
+
+  .experts-hero__panel {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-8);
+    background: var(--color-bg);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .experts-hero__panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .experts-hero__panel-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .experts-hero__panel-badge {
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-accent-text);
+  }
+
+  .experts-hero__stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .experts-hero__stat {
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .experts-hero__stat-value {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .experts-hero__stat-label {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .experts-hero__panel-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: auto;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .experts-hero__panel-link:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .experts-hero__panel-link-kicker {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .experts-hero__panel-link-title {
+    display: block;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .experts-hero__panel-link-arrow {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-accent-text);
+  }
+
+  .experts-hero__panel-link-arrow svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .experts-hero a:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (min-width: 64rem) {
+    .experts-hero__banner {
+      flex-direction: row;
+    }
+
+    .experts-hero__panel {
+      border-top: 0;
+      border-left: var(--border-width) solid var(--color-border);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .experts-hero__copy {
+      padding: var(--space-6);
+    }
+
+    .experts-hero__panel {
+      padding: var(--space-6);
+    }
+
+    .experts-hero__title {
+      font-size: var(--text-xl);
+    }
+
+    .experts-hero__btn {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.experts_hero",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "t:sections.experts.eyebrow", "default": "LIVE TECH DESK" },
+    { "type": "text", "id": "title", "label": "t:sections.experts.title", "default": "Talk to a Real Parts Expert" },
+    { "type": "textarea", "id": "text", "label": "t:sections.experts.text", "default": "Get VIN-verified fitment answers, torque specs, and cross-reference checks from ASE-certified specialists—no automated phone trees." },
+    { "type": "text", "id": "cta_primary_text", "label": "t:sections.experts.cta_primary_text", "default": "Request a callback" },
+    { "type": "url", "id": "cta_primary_url", "label": "t:sections.experts.cta_primary_url" },
+    { "type": "text", "id": "cta_secondary_text", "label": "t:sections.experts.cta_secondary_text", "default": "Chat with the desk" },
+    { "type": "url", "id": "cta_secondary_url", "label": "t:sections.experts.cta_secondary_url" },
+    { "type": "text", "id": "panel_title", "label": "t:sections.experts.panel_title", "default": "Live Tech Desk" },
+    { "type": "text", "id": "panel_badge", "label": "t:sections.experts.panel_badge", "default": "ONLINE NOW" },
+    { "type": "text", "id": "stat1_value", "label": "t:sections.experts.stat1_value", "default": "3 Online" },
+    { "type": "text", "id": "stat1_label", "label": "t:sections.experts.stat1_label", "default": "ASE Specialists" },
+    { "type": "text", "id": "stat2_value", "label": "t:sections.experts.stat2_value", "default": "99.4%" },
+    { "type": "text", "id": "stat2_label", "label": "t:sections.experts.stat2_label", "default": "First-Call Fitment" },
+    { "type": "text", "id": "panel_link_kicker", "label": "t:sections.experts.panel_link_kicker", "default": "FASTEST ROUTE" },
+    { "type": "text", "id": "panel_link_text", "label": "t:sections.experts.panel_link_text", "default": "Callback slots open now" },
+    { "type": "url", "id": "panel_link_url", "label": "t:sections.experts.panel_link_url" }
+  ],
+  "presets": [
+    { "name": "t:general.experts_hero" }
+  ]
+}
+{% endschema %}

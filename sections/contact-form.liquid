@@ -1,0 +1,504 @@
+{% comment %}
+  Contact page main split: contact form card + HQ/hours and self-service cards.
+{% endcomment %}
+
+{%- liquid
+  assign hour_blocks = section.blocks | where: 'type', 'hour'
+  assign link_blocks = section.blocks | where: 'type', 'slink'
+  assign topics = section.settings.topics | newline_to_br | split: '<br />'
+-%}
+
+<div class="contact-form">
+  <div class="contact-form__card contact-form__card--form">
+    <div class="contact-form__head">
+      <h2 class="contact-form__title">{{ section.settings.form_title | escape }}</h2>
+      {%- if section.settings.form_hint != blank -%}
+        <p class="contact-form__hint">{{ section.settings.form_hint | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- form 'contact', class: 'contact-form__form' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="contact-form__success" role="status">{{ 'contact.form_success' | t }}</p>
+      {%- endif -%}
+      {{ form.errors | default_errors }}
+
+      <div class="contact-form__field">
+        <label class="contact-form__label" for="ContactTopic-{{ section.id }}">{{ section.settings.topic_label | escape }}</label>
+        <select class="contact-form__select" id="ContactTopic-{{ section.id }}" name="contact[Inquiry Topic]">
+          {%- for topic in topics -%}
+            {%- assign topic_text = topic | strip -%}
+            {%- if topic_text != blank -%}
+              <option value="{{ topic_text | escape }}">{{ topic_text | escape }}</option>
+            {%- endif -%}
+          {%- endfor -%}
+        </select>
+      </div>
+
+      <div class="contact-form__row">
+        <div class="contact-form__field">
+          <label class="contact-form__label" for="ContactName-{{ section.id }}">{{ section.settings.name_label | escape }}</label>
+          <input class="contact-form__input" type="text" id="ContactName-{{ section.id }}" name="contact[Name]" autocomplete="name" required>
+        </div>
+        <div class="contact-form__field">
+          <label class="contact-form__label" for="ContactEmail-{{ section.id }}">{{ section.settings.email_label | escape }}</label>
+          <input class="contact-form__input" type="email" id="ContactEmail-{{ section.id }}" name="contact[email]" autocomplete="email" required>
+        </div>
+      </div>
+
+      <div class="contact-form__row">
+        <div class="contact-form__field">
+          <label class="contact-form__label" for="ContactRef-{{ section.id }}">{{ section.settings.ref_label | escape }}</label>
+          <input class="contact-form__input" type="text" id="ContactRef-{{ section.id }}" name="contact[Order or VIN]" autocomplete="off">
+        </div>
+        <div class="contact-form__field">
+          <label class="contact-form__label" for="ContactPhone-{{ section.id }}">{{ section.settings.phone_label | escape }}</label>
+          <input class="contact-form__input" type="tel" id="ContactPhone-{{ section.id }}" name="contact[Phone]" autocomplete="tel">
+        </div>
+      </div>
+
+      <div class="contact-form__field">
+        <label class="contact-form__label" for="ContactBody-{{ section.id }}">{{ section.settings.message_label | escape }}</label>
+        <textarea class="contact-form__textarea" id="ContactBody-{{ section.id }}" name="contact[body]" rows="5" required></textarea>
+      </div>
+
+      <div class="contact-form__footer">
+        {%- if section.settings.form_note != blank -%}
+          <p class="contact-form__note">{{ section.settings.form_note | escape }}</p>
+        {%- endif -%}
+        <button class="contact-form__submit" type="submit">
+          {{ section.settings.submit_text | escape }}
+          <span aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+        </button>
+      </div>
+    {%- endform -%}
+  </div>
+
+  <div class="contact-form__side">
+    <div class="contact-form__card contact-form__card--hq">
+      <div class="contact-form__hq-head">
+        <span class="contact-form__hq-icon" aria-hidden="true">{{ 'icon-store.svg' | inline_asset_content }}</span>
+        <h2 class="contact-form__hq-title">{{ section.settings.hq_title | escape }}</h2>
+      </div>
+      <div class="contact-form__hq-body">
+        <p class="contact-form__hq-company">{{ section.settings.hq_company | escape }}</p>
+        {%- if section.settings.hq_address != blank -%}
+          {%- assign address_lines = section.settings.hq_address | newline_to_br | split: '<br />' -%}
+          {%- for line in address_lines -%}
+            {%- assign line_text = line | strip -%}
+            {%- if line_text != blank -%}
+              <p class="contact-form__hq-line">{{ line_text | escape }}</p>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+      {%- if hour_blocks.size > 0 -%}
+        <div class="contact-form__hours">
+          <p class="contact-form__hours-label">{{ section.settings.hours_label | escape }}</p>
+          <ul class="contact-form__hours-list">
+            {%- for block in hour_blocks -%}
+              <li class="contact-form__hours-row" {{ block.shopify_attributes }}>
+                <span class="contact-form__hours-day">{{ block.settings.day | escape }}</span>
+                <span class="contact-form__hours-time">{{ block.settings.time | escape }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if link_blocks.size > 0 -%}
+      <div class="contact-form__card contact-form__card--links">
+        <h2 class="contact-form__links-title">{{ section.settings.links_title | escape }}</h2>
+        {%- if section.settings.links_text != blank -%}
+          <p class="contact-form__links-desc">{{ section.settings.links_text | escape }}</p>
+        {%- endif -%}
+        <ul class="contact-form__links-list">
+          {%- for block in link_blocks -%}
+            <li {{ block.shopify_attributes }}>
+              <a class="contact-form__link-row" href="{{ block.settings.url | default: '#' }}">
+                <span class="contact-form__link-label">{{ block.settings.title | escape }}</span>
+                <span class="contact-form__link-arrow" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .contact-form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    padding-block-end: var(--space-8);
+  }
+
+  .contact-form__card {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .contact-form__card--form {
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .contact-form__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .contact-form__title,
+  .contact-form__links-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .contact-form__hint {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .contact-form__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .contact-form__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .contact-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .contact-form__label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+
+  .contact-form__input,
+  .contact-form__select,
+  .contact-form__textarea {
+    width: 100%;
+    min-height: var(--control-height);
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-input);
+    font-size: var(--text-md);
+    color: var(--color-text);
+  }
+
+  .contact-form__textarea {
+    min-height: 7rem;
+    resize: vertical;
+  }
+
+  .contact-form__input:focus,
+  .contact-form__select:focus,
+  .contact-form__textarea:focus {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+    border-color: var(--color-focus);
+  }
+
+  .contact-form__success {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+
+  .contact-form__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .contact-form__note {
+    margin: 0;
+    max-width: 24rem;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .contact-form__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-6);
+    background: var(--color-accent);
+    border: 0;
+    border-radius: var(--radius-button);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--color-on-accent);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .contact-form__submit:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .contact-form__submit svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .contact-form__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .contact-form__card--hq {
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .contact-form__hq-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .contact-form__hq-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-accent-text);
+  }
+
+  .contact-form__hq-icon svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .contact-form__hq-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .contact-form__hq-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .contact-form__hq-company {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: var(--weight-medium);
+    color: var(--color-text);
+  }
+
+  .contact-form__hq-line {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .contact-form__hours {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-block-start: var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .contact-form__hours-label {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+
+  .contact-form__hours-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-form__hours-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  .contact-form__hours-day {
+    color: var(--color-text-muted);
+  }
+
+  .contact-form__hours-time {
+    color: var(--color-text);
+  }
+
+  .contact-form__card--links {
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .contact-form__links-desc {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .contact-form__links-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-form__link-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-3);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .contact-form__link-row:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .contact-form__link-arrow {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-accent-text);
+  }
+
+  .contact-form__link-arrow svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .contact-form__card a:focus-visible,
+  .contact-form__submit:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (min-width: 48rem) {
+    .contact-form__row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .contact-form {
+      grid-template-columns: 3fr 2fr;
+      align-items: start;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.contact_form",
+  "settings": [
+    { "type": "text", "id": "form_title", "label": "t:sections.contact.form_title", "default": "Send a Message" },
+    { "type": "text", "id": "form_hint", "label": "t:sections.contact.form_hint", "default": "Include your 17-digit VIN or order number for the fastest counter lookup." },
+    { "type": "text", "id": "topic_label", "label": "t:sections.contact.topic_label", "default": "Inquiry Topic" },
+    { "type": "textarea", "id": "topics", "label": "t:sections.contact.topics", "default": "Vehicle Fitment & Part Verification\nOrder Status & Tracking\nCore Return & Warranty\nWholesale & Fleet Account" },
+    { "type": "text", "id": "name_label", "label": "t:sections.contact.name_label", "default": "Full Name" },
+    { "type": "text", "id": "email_label", "label": "t:sections.contact.email_label", "default": "Email Address" },
+    { "type": "text", "id": "ref_label", "label": "t:sections.contact.ref_label", "default": "Order # or Vehicle VIN (Optional)" },
+    { "type": "text", "id": "phone_label", "label": "t:sections.contact.phone_label", "default": "Phone Number (Optional)" },
+    { "type": "text", "id": "message_label", "label": "t:sections.contact.message_label", "default": "How can we help?" },
+    { "type": "text", "id": "submit_text", "label": "t:sections.contact.submit_text", "default": "Send message" },
+    { "type": "text", "id": "form_note", "label": "t:sections.contact.form_note", "default": "We reply within one business day. Your details are never shared with third parties." },
+    { "type": "text", "id": "hq_title", "label": "t:sections.contact.hq_title", "default": "Headquarters" },
+    { "type": "text", "id": "hq_company", "label": "t:sections.contact.hq_company", "default": "Apex Auto Parts & Supply" },
+    { "type": "textarea", "id": "hq_address", "label": "t:sections.contact.hq_address", "default": "4820 Michigan Ave, Suite 200\nDetroit, MI 48210" },
+    { "type": "text", "id": "hours_label", "label": "t:sections.contact.hours_label", "default": "Counter & Phone Hours" },
+    { "type": "text", "id": "links_title", "label": "t:sections.contact.links_title", "default": "Quick Self-Service" },
+    { "type": "text", "id": "links_text", "label": "t:sections.contact.links_text", "default": "Skip the wait for common order and return requests." }
+  ],
+  "blocks": [
+    {
+      "type": "hour",
+      "name": "t:sections.contact.hour",
+      "settings": [
+        { "type": "text", "id": "day", "label": "t:sections.contact.hour_day" },
+        { "type": "text", "id": "time", "label": "t:sections.contact.hour_time" }
+      ]
+    },
+    {
+      "type": "slink",
+      "name": "t:sections.contact.slink",
+      "settings": [
+        { "type": "text", "id": "title", "label": "t:sections.contact.slink_title" },
+        { "type": "url", "id": "url", "label": "t:sections.contact.slink_url" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.contact_form",
+      "blocks": [
+        { "type": "hour", "settings": { "day": "Mon – Fri", "time": "7:00 AM – 6:00 PM" } },
+        { "type": "hour", "settings": { "day": "Saturday", "time": "8:00 AM – 2:00 PM" } },
+        { "type": "hour", "settings": { "day": "Sunday", "time": "Closed" } },
+        { "type": "slink", "settings": { "title": "Track Your Order", "url": "/pages/track-order" } },
+        { "type": "slink", "settings": { "title": "Fitment Guarantee", "url": "/pages/fitment-guarantee" } },
+        { "type": "slink", "settings": { "title": "Returns & Core Charges", "url": "/pages/returns" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

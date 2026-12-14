@@ -1,0 +1,326 @@
+{% comment %}
+  About page distribution hubs + quality & warranty split.
+{% endcomment %}
+
+{%- liquid
+  assign hub_blocks = section.blocks | where: 'type', 'hub'
+  assign check_blocks = section.blocks | where: 'type', 'check'
+  assign quality_image = section.settings.quality_image
+-%}
+
+<div class="about-hubs">
+  {%- if hub_blocks.size > 0 -%}
+    <div class="about-hubs__list">
+      <div class="about-hubs__head">
+        {%- if section.settings.hubs_eyebrow != blank -%}
+          <p class="about-hubs__eyebrow">{{ section.settings.hubs_eyebrow | escape }}</p>
+        {%- endif -%}
+        <h2 class="about-hubs__title">{{ section.settings.hubs_title | escape }}</h2>
+        {%- if section.settings.hubs_text != blank -%}
+          <p class="about-hubs__desc">{{ section.settings.hubs_text | escape }}</p>
+        {%- endif -%}
+      </div>
+      <ul class="about-hubs__grid" role="list">
+        {%- for block in hub_blocks -%}
+          <li class="about-hubs__item" {{ block.shopify_attributes }}>
+            <div class="about-hubs__item-text">
+              <p class="about-hubs__item-title">{{ block.settings.title | escape }}</p>
+              {%- if block.settings.description != blank -%}
+                <p class="about-hubs__item-desc">{{ block.settings.description | escape }}</p>
+              {%- endif -%}
+            </div>
+            <span class="about-hubs__item-icon" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+
+  <div class="about-hubs__quality">
+    <div class="about-hubs__quality-top">
+      {%- if quality_image != blank -%}
+        <div class="about-hubs__quality-media">
+          {{ quality_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '64px', alt: quality_image.alt | default: section.settings.quality_title }}
+        </div>
+      {%- endif -%}
+      <div class="about-hubs__quality-heading">
+        {%- if section.settings.quality_eyebrow != blank -%}
+          <p class="about-hubs__eyebrow">{{ section.settings.quality_eyebrow | escape }}</p>
+        {%- endif -%}
+        <h2 class="about-hubs__title">{{ section.settings.quality_title | escape }}</h2>
+      </div>
+    </div>
+    {%- if check_blocks.size > 0 -%}
+      <ul class="about-hubs__checks" role="list">
+        {%- for block in check_blocks -%}
+          <li {{ block.shopify_attributes }}>
+            <span class="about-hubs__check-icon" aria-hidden="true">{{ 'icon-check-circle.svg' | inline_asset_content }}</span>
+            <span>{{ block.settings.text | escape }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    {%- if section.settings.quality_link_text != blank -%}
+      <a class="about-hubs__link" href="{{ section.settings.quality_link_url | default: routes.all_products_collection_url }}">
+        <span>{{ section.settings.quality_link_text | escape }}</span>
+        <span aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+      </a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .about-hubs {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: var(--space-4);
+    align-items: stretch;
+    padding-block: var(--section-spacing);
+  }
+
+  .about-hubs__list,
+  .about-hubs__quality {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .about-hubs__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .about-hubs__eyebrow {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .about-hubs__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .about-hubs__desc {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .about-hubs__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .about-hubs__item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .about-hubs__item-title {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .about-hubs__item-desc {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .about-hubs__item-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    color: var(--color-accent-text);
+  }
+
+  .about-hubs__item-icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .about-hubs__quality-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .about-hubs__quality-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .about-hubs__quality-media {
+    flex-shrink: 0;
+    width: var(--space-16);
+    height: var(--space-16);
+    padding: var(--space-2);
+    background: var(--color-media-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .about-hubs__quality-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .about-hubs__checks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-2) 0 0;
+    list-style: none;
+  }
+
+  .about-hubs__checks li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-normal);
+    color: var(--color-text);
+  }
+
+  .about-hubs__check-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    margin-block-start: var(--space-1);
+    color: var(--color-accent-text);
+  }
+
+  .about-hubs__check-icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .about-hubs__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-block-start: auto;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .about-hubs__link:hover {
+    background: var(--color-surface-tint);
+  }
+
+  .about-hubs__link svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    color: var(--color-accent-text);
+  }
+
+  .about-hubs a:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (max-width: 63.99rem) {
+    .about-hubs {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .about-hubs__list,
+    .about-hubs__quality {
+      padding: var(--space-4);
+    }
+
+    .about-hubs__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.about_hubs",
+  "settings": [
+    { "type": "text", "id": "hubs_eyebrow", "label": "t:sections.about.hubs_eyebrow", "default": "LOGISTICS NETWORK" },
+    { "type": "text", "id": "hubs_title", "label": "t:sections.about.hubs_title", "default": "6 Regional Distribution Hubs" },
+    { "type": "textarea", "id": "hubs_text", "label": "t:sections.about.hubs_text", "default": "Inventory is balanced daily across six climate-controlled facilities for rapid ground transit." },
+    { "type": "image_picker", "id": "quality_image", "label": "t:sections.about.quality_image" },
+    { "type": "text", "id": "quality_eyebrow", "label": "t:sections.about.quality_eyebrow", "default": "QUALITY & WARRANTY" },
+    { "type": "text", "id": "quality_title", "label": "t:sections.about.quality_title", "default": "Precision-machined ventilated brake rotor" },
+    { "type": "text", "id": "quality_link_text", "label": "t:sections.about.quality_link_text", "default": "View warranty policy" },
+    { "type": "url", "id": "quality_link_url", "label": "t:sections.about.quality_link_url" }
+  ],
+  "blocks": [
+    {
+      "type": "hub",
+      "name": "t:sections.about.hub",
+      "settings": [
+        { "type": "text", "id": "title", "label": "t:sections.about.hub_title", "default": "Dallas, TX" },
+        { "type": "text", "id": "description", "label": "t:sections.about.hub_description", "default": "Next-day ground to the South" }
+      ]
+    },
+    {
+      "type": "check",
+      "name": "t:sections.about.check",
+      "settings": [
+        { "type": "text", "id": "text", "label": "t:sections.about.check_text", "default": "3-Year / 36,000-Mile Warranty" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.about_hubs",
+      "blocks": [
+        { "type": "hub", "settings": { "title": "Dallas, TX", "description": "Next-day ground to the South" } },
+        { "type": "hub", "settings": { "title": "Atlanta, GA", "description": "Southeast coverage hub" } },
+        { "type": "hub", "settings": { "title": "Chicago, IL", "description": "Midwest ground & freight" } },
+        { "type": "hub", "settings": { "title": "Denver, CO", "description": "Mountain & plains region" } },
+        { "type": "hub", "settings": { "title": "Phoenix, AZ", "description": "Southwest desert coverage" } },
+        { "type": "hub", "settings": { "title": "Reno, NV", "description": "West coast distribution" } },
+        { "type": "check", "settings": { "text": "3-Year / 36,000-Mile Warranty" } },
+        { "type": "check", "settings": { "text": "Zero-Friction Core Returns" } },
+        { "type": "check", "settings": { "text": "ASE Counter Support" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,65 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "wholesale-hero",
+      "blocks": {
+        "stat_1": { "type": "stat", "settings": { "label": "Volume discounts", "value": "Up to 35% off list", "highlight": true } },
+        "stat_2": { "type": "stat", "settings": { "label": "Payment terms", "value": "Net-30 available" } },
+        "stat_3": { "type": "stat", "settings": { "label": "SKUs stocked", "value": "5,000+ parts" } }
+      },
+      "block_order": ["stat_1", "stat_2", "stat_3"],
+      "settings": {
+        "heading": "Wholesale Parts for Shops & Fleets",
+        "badge": "WHOLESALE PROGRAM",
+        "text": "Volume pricing, net terms, and dedicated counter support for repair shops, dealers, and fleet operators.",
+        "primary_text": "Apply for Wholesale",
+        "primary_url": "/pages/wholesale#apply",
+        "secondary_text": "Commercial Login"
+      }
+    },
+    "benefits": {
+      "type": "wholesale-benefits",
+      "blocks": {
+        "benefit_1": { "type": "benefit", "settings": { "icon": "package", "title": "Volume Pricing Tiers", "text": "Automatic discounts that scale with your order size, applied at checkout." } },
+        "benefit_2": { "type": "benefit", "settings": { "icon": "shield", "title": "Net-30 Credit Terms", "text": "Approved accounts invoice monthly so your cash flow stays intact." } },
+        "benefit_3": { "type": "benefit", "settings": { "icon": "truck", "title": "Priority Fulfillment", "text": "Wholesale orders pick, pack, and ship ahead of retail." } },
+        "benefit_4": { "type": "benefit", "settings": { "icon": "headset", "title": "Dedicated Counter Desk", "text": "A real parts specialist answers fitment and cross-reference questions." } }
+      },
+      "block_order": ["benefit_1", "benefit_2", "benefit_3", "benefit_4"],
+      "settings": { "title": "Why Shops & Fleets Choose Apex Wholesale" }
+    },
+    "pricing": {
+      "type": "wholesale-pricing",
+      "blocks": {
+        "tier_1": { "type": "tier", "settings": { "name": "Brembo Ceramic Front Brake Pad Set", "part_number": "Part # BRM-P24189N", "price_1": "$38.00", "price_2": "$34.20", "price_3": "$29.50" } },
+        "tier_2": { "type": "tier", "settings": { "name": "Motorcraft Spin-On Heavy-Duty Oil Filter", "part_number": "Part # FLT-8802", "price_1": "$6.50", "price_2": "$5.85", "price_3": "$4.90" } },
+        "tier_3": { "type": "tier", "settings": { "name": "StopTech Slotted Sport Brake Rotor (Pair)", "part_number": "Part # STP-126651", "price_1": "$148.00", "price_2": "$133.20", "price_3": "$115.00" } }
+      },
+      "block_order": ["tier_1", "tier_2", "tier_3"],
+      "settings": {
+        "title": "Sample Volume Pricing",
+        "text": "Representative tiers for fast-moving SKUs. Final pricing is confirmed on your account."
+      }
+    },
+    "apply": {
+      "type": "wholesale-apply",
+      "settings": {
+        "title": "Ready to open a wholesale account?",
+        "text": "Tell us your shop type and monthly volume. Most accounts are approved within one business day.",
+        "secondary_text": "View Pricing Sheet",
+        "primary_text": "Start Application",
+        "primary_url": "/pages/contact"
+      }
+    }
+  },
+  "order": ["hero", "benefits", "pricing", "apply"]
+}

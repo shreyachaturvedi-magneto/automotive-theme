@@ -1,0 +1,138 @@
+{% comment %}
+  About page wholesale & catalog CTA banner.
+{% endcomment %}
+
+<div class="about-cta">
+  <div class="about-cta__text">
+    <h2 class="about-cta__title">{{ section.settings.cta_title | escape }}</h2>
+    {%- if section.settings.cta_text != blank -%}
+      <p class="about-cta__body">{{ section.settings.cta_text | escape }}</p>
+    {%- endif -%}
+  </div>
+  <div class="about-cta__actions">
+    {%- if section.settings.cta_primary_text != blank -%}
+      <a class="about-cta__btn about-cta__btn--primary" href="{{ section.settings.cta_primary_url | default: routes.all_products_collection_url }}">
+        {{ section.settings.cta_primary_text | escape }}
+      </a>
+    {%- endif -%}
+    {%- if section.settings.cta_secondary_text != blank -%}
+      <a class="about-cta__btn about-cta__btn--secondary" href="{{ section.settings.cta_secondary_url | default: routes.all_products_collection_url }}">
+        {{ section.settings.cta_secondary_text | escape }}
+      </a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .about-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    margin-block: var(--section-spacing);
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .about-cta__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: var(--measure-md);
+  }
+
+  .about-cta__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .about-cta__body {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .about-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .about-cta__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-6);
+    border-radius: var(--radius-button);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .about-cta__btn--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .about-cta__btn--primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .about-cta__btn--secondary {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+  }
+
+  .about-cta__btn--secondary:hover {
+    background: var(--color-surface-tint);
+  }
+
+  .about-cta a:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (max-width: 47.99rem) {
+    .about-cta {
+      flex-direction: column;
+      align-items: stretch;
+      padding: var(--space-4);
+    }
+
+    .about-cta__actions {
+      flex-direction: column;
+    }
+
+    .about-cta__btn {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.about_cta",
+  "settings": [
+    { "type": "text", "id": "cta_title", "label": "t:sections.about.cta_title", "default": "Stock your bay with Apex" },
+    { "type": "textarea", "id": "cta_text", "label": "t:sections.about.cta_text", "default": "Apply for wholesale pricing, net-30 terms and counter support." },
+    { "type": "text", "id": "cta_primary_text", "label": "t:sections.about.cta_banner_primary_text", "default": "Apply for wholesale" },
+    { "type": "url", "id": "cta_primary_url", "label": "t:sections.about.cta_banner_primary_url" },
+    { "type": "text", "id": "cta_secondary_text", "label": "t:sections.about.cta_banner_secondary_text", "default": "Download catalog" },
+    { "type": "url", "id": "cta_secondary_url", "label": "t:sections.about.cta_banner_secondary_url" }
+  ],
+  "presets": [
+    { "name": "t:general.about_cta" }
+  ]
+}
+{% endschema %}

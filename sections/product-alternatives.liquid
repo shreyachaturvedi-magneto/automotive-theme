@@ -1,0 +1,271 @@
+{% comment %}
+  Cross-reference / alternative parts from custom.alternatives (product refs).
+  Hidden when empty.
+{% endcomment %}
+
+{%- liquid
+  assign alternatives = product.metafields.custom.alternatives.value
+-%}
+
+{%- if alternatives != blank -%}
+  <section
+    class="product-alts"
+    data-product-alts
+    data-currency="{{ shop.currency }}"
+    data-i18n-fits="{{ 'products.fits_badge' | t | escape }}"
+    data-i18n-no-fit="{{ 'products.no_fit_badge' | t | escape }}"
+    data-i18n-adding="{{ 'products.adding_to_cart' | t | escape }}"
+    data-i18n-added="{{ 'products.added_to_cart' | t | escape }}"
+    data-i18n-error="{{ 'products.add_error' | t | escape }}"
+  >
+    <h2 class="product-alts__title">{{ section.settings.heading | default: 'Cross-reference / alternative parts' | escape }}</h2>
+    <ul class="product-alts__grid" role="list">
+      {%- for alt in alternatives limit: 4 -%}
+        {%- assign alt_variant = alt.selected_or_first_available_variant -%}
+        {%- assign alt_image = alt.featured_image -%}
+        {%- assign alt_sku = alt_variant.sku -%}
+        {%- assign alt_wholesale = alt.metafields.custom.wholesale_price.value -%}
+        <li class="product-alt">
+          <a class="product-alt__media" href="{{ alt.url }}" tabindex="-1" aria-hidden="true">
+            {%- if alt_image -%}
+              {{ alt_image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '240, 360, 480', sizes: '(min-width: 64rem) 25vw, 50vw', alt: alt_image.alt | default: alt.title }}
+            {%- endif -%}
+          </a>
+          <div class="product-alt__body">
+            {%- if alt.vendor != blank -%}
+              <p class="product-alt__brand">{{ alt.vendor | escape }}</p>
+            {%- endif -%}
+            {%- if alt_sku != blank -%}
+              <p class="product-alt__sku">{{ 'products.part_number' | t: sku: alt_sku }}</p>
+            {%- endif -%}
+            <h3 class="product-alt__name">
+              <a href="{{ alt.url }}">{{ alt.title | escape }}</a>
+            </h3>
+            <p class="product-alt__fit" data-alt-fit hidden></p>
+            <div class="product-alt__foot">
+              <p class="product-alt__price">
+                <span>{{ alt_variant.price | money }}</span>
+                {%- if alt_wholesale != blank -%}
+                  <span class="product-alt__wholesale">{{ alt_wholesale | escape }}</span>
+                {%- endif -%}
+              </p>
+              <button
+                type="button"
+                class="product-alt__add"
+                data-alt-add
+                data-variant-id="{{ alt_variant.id }}"
+                {% unless alt_variant.available %}disabled{% endunless %}
+              >{{ 'products.add_to_cart' | t }}</button>
+            </div>
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <script type="application/json" data-alt-fitment>
+      {%- assign af_first = true -%}
+      {
+      {%- for alt in alternatives limit: 4 -%}
+        {%- assign alt_variant = alt.selected_or_first_available_variant -%}
+        {%- assign af_raw = alt.metafields.custom.fitment.value -%}
+        {%- unless af_first %},{% endunless -%}
+        {%- assign af_first = false -%}
+        "{{ alt_variant.id }}":{{ af_raw | default: '' | json }}
+      {%- endfor -%}
+      }
+    </script>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-alts {
+    margin-block-start: var(--section-spacing);
+  }
+
+  .product-alts__title {
+    margin: 0 0 var(--space-6);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .product-alts__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--grid-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .product-alt {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .product-alt__media {
+    display: block;
+    aspect-ratio: 4 / 3;
+    padding: var(--space-4);
+    background: var(--color-media-bg);
+    border-bottom: var(--border-width) solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .product-alt__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .product-alt__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex-grow: 1;
+    padding: var(--space-4);
+  }
+
+  .product-alt__brand {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .product-alt__sku {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .product-alt__name {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    color: var(--color-text);
+  }
+
+  .product-alt__name a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .product-alt__name a:hover {
+    text-decoration: underline;
+  }
+
+  .product-alt__fit {
+    align-self: flex-start;
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .product-alt__fit[data-fit='yes'] {
+    background-color: var(--color-fits-container);
+    color: var(--color-on-fits-container);
+  }
+
+  .product-alt__fit[data-fit='no'] {
+    background-color: var(--color-doesnt-fit-container);
+    color: var(--color-on-doesnt-fit-container);
+  }
+
+  .product-alt__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: auto;
+    padding-block-start: var(--space-2);
+  }
+
+  .product-alt__price {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+  }
+
+  .product-alt__wholesale {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-muted);
+  }
+
+  .product-alt__add {
+    min-height: var(--control-height-sm);
+    padding: 0 var(--space-3);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .product-alt__add:hover:not(:disabled) {
+    background-color: var(--color-surface-tint);
+  }
+
+  .product-alt__add:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .product-alt a:focus-visible,
+  .product-alt__add:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (max-width: 63.99rem) {
+    .product-alts__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .product-alts__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.product_alternatives",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.product_alternatives.heading"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

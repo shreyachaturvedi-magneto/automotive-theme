@@ -1,0 +1,279 @@
+{% comment %}
+  Wholesale page: breadcrumb + hero intro card with stats.
+{% endcomment %}
+
+{%- liquid
+  assign stat_blocks = section.blocks | where: 'type', 'stat'
+-%}
+
+<div class="wholesale-hero">
+  <nav class="wholesale-hero__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
+    <ol class="wholesale-hero__breadcrumb-list">
+      <li>
+        <a href="{{ routes.root_url }}">{{ 'collection.breadcrumb_home' | t }}</a>
+      </li>
+      <li aria-current="page">{{ section.settings.title | default: page.title | escape }}</li>
+    </ol>
+  </nav>
+
+  <div class="wholesale-hero__card">
+    <div class="wholesale-hero__info">
+      <div class="wholesale-hero__head">
+        {%- if section.settings.badge != blank -%}
+          <span class="wholesale-hero__badge">{{ section.settings.badge | escape }}</span>
+        {%- endif -%}
+        <h1 class="wholesale-hero__title">{{ section.settings.heading | escape }}</h1>
+        {%- if section.settings.text != blank -%}
+          <p class="wholesale-hero__lead">{{ section.settings.text | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="wholesale-hero__actions">
+        {%- if section.settings.primary_text != blank -%}
+          <a class="wholesale-hero__btn wholesale-hero__btn--primary" href="{{ section.settings.primary_url | default: '/pages/contact' }}">{{ section.settings.primary_text | escape }}</a>
+        {%- endif -%}
+        {%- if section.settings.secondary_text != blank -%}
+          <a class="wholesale-hero__btn wholesale-hero__btn--secondary" href="{{ section.settings.secondary_url | default: routes.account_login_url }}">{{ section.settings.secondary_text | escape }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- if stat_blocks.size > 0 -%}
+      <div class="wholesale-hero__stats">
+        {%- for block in stat_blocks -%}
+          <div class="wholesale-hero__stat" {{ block.shopify_attributes }}>
+            <span class="wholesale-hero__stat-label">{{ block.settings.label | escape }}</span>
+            <span class="wholesale-hero__stat-value{% if block.settings.highlight %} wholesale-hero__stat-value--accent{% endif %}">{{ block.settings.value | escape }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .wholesale-hero {
+    padding-block-end: var(--space-8);
+  }
+
+  .wholesale-hero__breadcrumb-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  .wholesale-hero__breadcrumb-list li + li::before {
+    content: '/';
+    color: var(--color-text-muted);
+  }
+
+  .wholesale-hero__breadcrumb-list a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .wholesale-hero__breadcrumb-list a:hover {
+    text-decoration: underline;
+  }
+
+  .wholesale-hero__breadcrumb-list [aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .wholesale-hero__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .wholesale-hero__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .wholesale-hero__badge {
+    align-self: flex-start;
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-accent-text);
+  }
+
+  .wholesale-hero__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .wholesale-hero__lead {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .wholesale-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .wholesale-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-button);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .wholesale-hero__btn--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .wholesale-hero__btn--primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .wholesale-hero__btn--secondary {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .wholesale-hero__btn--secondary:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .wholesale-hero__stats {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .wholesale-hero__stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .wholesale-hero__stat-label {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .wholesale-hero__stat-value {
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .wholesale-hero__stat-value--accent {
+    color: var(--color-accent-text);
+  }
+
+  .wholesale-hero a:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (min-width: 48rem) {
+    .wholesale-hero__card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wholesale-hero__info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wholesale-hero__stats {
+      flex-shrink: 0;
+      width: 18rem;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .wholesale-hero__card {
+      padding: var(--space-4);
+    }
+
+    .wholesale-hero__title {
+      font-size: var(--text-xl);
+    }
+
+    .wholesale-hero__btn {
+      flex: 1;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.wholesale_hero",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "t:sections.wholesale_hero.heading", "default": "Wholesale Parts for Shops & Fleets" },
+    { "type": "text", "id": "badge", "label": "t:sections.wholesale_hero.badge", "default": "WHOLESALE PROGRAM" },
+    { "type": "textarea", "id": "text", "label": "t:sections.wholesale_hero.text", "default": "Volume pricing, net terms, and dedicated counter support for repair shops, dealers, and fleet operators." },
+    { "type": "text", "id": "primary_text", "label": "t:sections.wholesale_hero.primary_text", "default": "Apply for Wholesale" },
+    { "type": "url", "id": "primary_url", "label": "t:sections.wholesale_hero.primary_url" },
+    { "type": "text", "id": "secondary_text", "label": "t:sections.wholesale_hero.secondary_text", "default": "Commercial Login" },
+    { "type": "url", "id": "secondary_url", "label": "t:sections.wholesale_hero.secondary_url" }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "t:sections.wholesale_hero.stat",
+      "settings": [
+        { "type": "text", "id": "label", "label": "t:sections.wholesale_hero.stat_label" },
+        { "type": "text", "id": "value", "label": "t:sections.wholesale_hero.stat_value" },
+        { "type": "checkbox", "id": "highlight", "label": "t:sections.wholesale_hero.stat_highlight", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.wholesale_hero",
+      "blocks": [
+        { "type": "stat", "settings": { "label": "Volume discounts", "value": "Up to 35% off list", "highlight": true } },
+        { "type": "stat", "settings": { "label": "Payment terms", "value": "Net-30 available" } },
+        { "type": "stat", "settings": { "label": "SKUs stocked", "value": "5,000+ parts" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

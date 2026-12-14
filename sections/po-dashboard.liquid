@@ -1,0 +1,931 @@
+{% comment %}
+  Purchase orders dashboard: PO table + quick PO builder (left),
+  workflow rules + ERP integration cards (right).
+{% endcomment %}
+
+{%- liquid
+  assign filter_blocks = section.blocks | where: 'type', 'filter'
+  assign po_blocks = section.blocks | where: 'type', 'po'
+  assign line_blocks = section.blocks | where: 'type', 'line'
+  assign info_blocks = section.blocks | where: 'type', 'info'
+-%}
+
+<script src="{{ 'account-dashboard.js' | asset_url }}" defer></script>
+
+<div class="po-dash">
+  <div class="po-dash__main">
+    <div class="po-dash__card po-orders" data-account-orders>
+      <div class="po-orders__head">
+        <div class="po-orders__head-text">
+          <h2 class="po-orders__title">{{ section.settings.orders_title | escape }}</h2>
+          {%- if section.settings.orders_text != blank -%}
+            <p class="po-orders__lead">{{ section.settings.orders_text | escape }}</p>
+          {%- endif -%}
+        </div>
+        {%- if filter_blocks.size > 0 -%}
+          <div class="po-orders__filters" role="group" aria-label="{{ section.settings.filters_label | escape }}">
+            {%- for block in filter_blocks -%}
+              <button
+                class="po-orders__filter"
+                type="button"
+                data-filter="{{ block.settings.key | default: 'all' | escape }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                {{ block.shopify_attributes }}
+              >{{ block.settings.label | escape }}</button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if po_blocks.size > 0 -%}
+        <div class="po-orders__scroll">
+          <table class="po-orders__grid">
+            <thead>
+              <tr>
+                <th scope="col">{{ section.settings.col_po | escape }}</th>
+                <th scope="col">{{ section.settings.col_date | escape }}</th>
+                <th scope="col">{{ section.settings.col_status | escape }}</th>
+                <th scope="col" class="po-orders__num">{{ section.settings.col_total | escape }}</th>
+                <th scope="col"><span class="visually-hidden">{{ section.settings.col_action | escape }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for block in po_blocks -%}
+                <tr data-status="{{ block.settings.status_key | default: 'all' | escape }}" {{ block.shopify_attributes }}>
+                  <td class="po-orders__po">
+                    <span class="po-orders__po-num">{{ block.settings.po_number | escape }}</span>
+                    {%- if block.settings.location != blank -%}
+                      <span class="po-orders__po-loc">{{ block.settings.location | escape }}</span>
+                    {%- endif -%}
+                  </td>
+                  <td>{{ block.settings.date | escape }}</td>
+                  <td>
+                    {%- if block.settings.status_text != blank -%}
+                      <span class="po-orders__status po-orders__status--{{ block.settings.status_tone | default: 'muted' }}">
+                        {%- if block.settings.status_tone == 'accent' -%}
+                          <span class="po-orders__status-icon" aria-hidden="true">{{ 'icon-check-circle.svg' | inline_asset_content }}</span>
+                        {%- endif -%}
+                        {{ block.settings.status_text | escape }}
+                      </span>
+                    {%- endif -%}
+                  </td>
+                  <td class="po-orders__num">{{ block.settings.total | escape }}</td>
+                  <td class="po-orders__action">
+                    {%- if block.settings.link != blank and block.settings.action_text != blank -%}
+                      <a class="po-orders__btn po-orders__btn--{{ block.settings.action_tone | default: 'outline' }}" href="{{ block.settings.link }}">
+                        {{ block.settings.action_text | escape }}
+                      </a>
+                    {%- endif -%}
+                  </td>
+                </tr>
+              {%- endfor -%}
+            </tbody>
+          </table>
+        </div>
+        <p class="po-orders__empty" data-orders-empty hidden>{{ section.settings.empty_text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="po-dash__card po-builder">
+      <div class="po-builder__head">
+        <h2 class="po-builder__title">{{ section.settings.builder_title | escape }}</h2>
+        {%- if section.settings.builder_text != blank -%}
+          <p class="po-builder__lead">{{ section.settings.builder_text | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="po-builder__fields">
+        <div class="po-builder__field">
+          <label class="po-builder__label" for="po-builder-number-{{ section.id }}">{{ section.settings.po_number_label | escape }} *</label>
+          <input
+            class="po-builder__input"
+            id="po-builder-number-{{ section.id }}"
+            type="text"
+            name="po_number"
+            placeholder="{{ section.settings.po_number_placeholder | escape }}"
+            autocomplete="off"
+          >
+        </div>
+        <div class="po-builder__field">
+          <label class="po-builder__label" for="po-builder-cost-{{ section.id }}">{{ section.settings.cost_center_label | escape }}</label>
+          <div class="po-builder__select-wrap">
+            <select class="po-builder__input po-builder__select" id="po-builder-cost-{{ section.id }}" name="cost_center">
+              {%- assign cost_options = section.settings.cost_center_options | split: ',' -%}
+              {%- for option in cost_options -%}
+                <option value="{{ option | strip | escape }}">{{ option | strip | escape }}</option>
+              {%- endfor -%}
+            </select>
+            <span class="po-builder__chevron" aria-hidden="true">{{ 'icon-chevron-down.svg' | inline_asset_content }}</span>
+          </div>
+        </div>
+        <div class="po-builder__field">
+          <label class="po-builder__label" for="po-builder-ship-{{ section.id }}">{{ section.settings.ship_to_label | escape }}</label>
+          <div class="po-builder__select-wrap">
+            <select class="po-builder__input po-builder__select" id="po-builder-ship-{{ section.id }}" name="ship_to">
+              {%- assign ship_options = section.settings.ship_to_options | split: ',' -%}
+              {%- for option in ship_options -%}
+                <option value="{{ option | strip | escape }}">{{ option | strip | escape }}</option>
+              {%- endfor -%}
+            </select>
+            <span class="po-builder__chevron" aria-hidden="true">{{ 'icon-chevron-down.svg' | inline_asset_content }}</span>
+          </div>
+        </div>
+      </div>
+
+      {%- if line_blocks.size > 0 -%}
+        <div class="po-builder__lines">
+          <div class="po-builder__lines-head">
+            <span class="po-builder__lines-label">{{ section.settings.lines_label | escape }}</span>
+            <span class="po-builder__lines-total">{{ section.settings.lines_total_label | escape }}</span>
+          </div>
+          <div class="po-builder__lines-row po-builder__lines-row--head">
+            <span>{{ section.settings.col_item | escape }}</span>
+            <span>{{ section.settings.col_qty | escape }}</span>
+            <span class="po-builder__lines-num">{{ section.settings.col_price | escape }}</span>
+          </div>
+          {%- for block in line_blocks -%}
+            <div class="po-builder__lines-row" {{ block.shopify_attributes }}>
+              <span class="po-builder__line-item">
+                {%- if block.settings.sku != blank -%}
+                  <span class="po-builder__line-sku">{{ block.settings.sku | escape }}</span>
+                {%- endif -%}
+                <span class="po-builder__line-name">{{ block.settings.name | escape }}</span>
+              </span>
+              <span>{{ block.settings.qty | escape }}</span>
+              <span class="po-builder__lines-num">{{ block.settings.price | escape }}</span>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <div class="po-builder__foot">
+        {%- if section.settings.draft_text != blank -%}
+          <a class="po-builder__btn po-builder__btn--outline" href="{{ section.settings.draft_url | default: routes.cart_url }}">{{ section.settings.draft_text | escape }}</a>
+        {%- endif -%}
+        {%- if section.settings.submit_text != blank -%}
+          <a class="po-builder__btn po-builder__btn--primary" href="{{ section.settings.submit_url | default: routes.cart_url }}">{{ section.settings.submit_text | escape }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <div class="po-dash__side">
+    {%- if info_blocks.size > 0 -%}
+      <div class="po-dash__card po-info">
+        <div class="po-info__head">
+          <div class="po-info__head-text">
+            <span class="po-info__icon" aria-hidden="true">{{ 'icon-shield-check.svg' | inline_asset_content }}</span>
+            <h2 class="po-info__title">{{ section.settings.rules_title | escape }}</h2>
+          </div>
+        </div>
+        <dl class="po-info__list">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'info' -%}
+              <div class="po-info__item{% if block.settings.divider %} po-info__item--divider{% endif %}" {{ block.shopify_attributes }}>
+                <dt class="po-info__term">{{ block.settings.label | escape }}</dt>
+                <dd class="po-info__details{% if block.settings.strong %} po-info__details--strong{% endif %}">{{ block.settings.value | escape }}</dd>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </dl>
+      </div>
+    {%- endif -%}
+
+    <div class="po-dash__card po-erp">
+      <div class="po-erp__head">
+        <span class="po-erp__icon" aria-hidden="true">{{ 'icon-tools.svg' | inline_asset_content }}</span>
+        <div class="po-erp__head-text">
+          <h2 class="po-erp__title">{{ section.settings.erp_title | escape }}</h2>
+          {%- if section.settings.erp_text != blank -%}
+            <p class="po-erp__lead">{{ section.settings.erp_text | escape }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+      {%- if section.settings.erp_link_text != blank -%}
+        <a class="po-erp__link" href="{{ section.settings.erp_link_url | default: '/pages/contact' }}">
+          <span class="po-erp__link-icon" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+          {{ section.settings.erp_link_text | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .po-dash {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .po-dash__card {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  /* Orders table */
+  .po-orders__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .po-orders__head-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .po-orders__title,
+  .po-builder__title,
+  .po-info__title,
+  .po-erp__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-normal);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .po-orders__lead,
+  .po-builder__lead,
+  .po-erp__lead {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .po-orders__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .po-orders__filter {
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-button);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .po-orders__filter[aria-pressed='true'] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .po-orders__filter:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .po-orders__scroll {
+    overflow-x: auto;
+  }
+
+  .po-orders__grid {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    font-size: var(--text-xs);
+  }
+
+  .po-orders__grid thead th {
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg);
+    border-bottom: var(--border-width) solid var(--color-border);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .po-orders__grid tbody td {
+    padding: var(--space-3) var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+    vertical-align: middle;
+    color: var(--color-text);
+  }
+
+  .po-orders__grid tbody tr:first-child td {
+    border-top: 0;
+  }
+
+  .po-orders__num {
+    text-align: right;
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+
+  .po-orders__grid thead th.po-orders__num {
+    font-weight: var(--weight-semibold);
+  }
+
+  .po-orders__po-num {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text);
+  }
+
+  .po-orders__po-loc {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .po-orders__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    white-space: nowrap;
+  }
+
+  .po-orders__status-icon svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .po-orders__status--accent {
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    color: var(--color-accent-text);
+  }
+
+  .po-orders__status--muted {
+    background: var(--color-surface-sunken);
+    color: var(--color-text-muted);
+  }
+
+  .po-orders__status--outline {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    color: var(--color-text-muted);
+  }
+
+  .po-orders__action {
+    text-align: right;
+  }
+
+  .po-orders__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-button);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .po-orders__btn--accent {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .po-orders__btn--accent:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .po-orders__btn--outline {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .po-orders__btn--outline:hover {
+    border-color: var(--color-accent);
+  }
+
+  .po-orders__empty {
+    margin: 0;
+    padding: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  /* Quick PO builder */
+  .po-builder {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .po-builder__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-bottom: var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .po-builder__fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .po-builder__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .po-builder__label {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-text);
+  }
+
+  .po-builder__input {
+    width: 100%;
+    min-height: var(--control-height-sm);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-input);
+    font-size: var(--text-md);
+    color: var(--color-text);
+  }
+
+  .po-builder__input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .po-builder__input:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .po-builder__select-wrap {
+    position: relative;
+  }
+
+  .po-builder__select {
+    appearance: none;
+    padding-right: var(--space-8);
+  }
+
+  .po-builder__chevron {
+    position: absolute;
+    top: 50%;
+    right: var(--space-3);
+    display: inline-flex;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--color-text-muted);
+  }
+
+  .po-builder__chevron svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .po-builder__lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .po-builder__lines-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .po-builder__lines-label {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-text);
+  }
+
+  .po-builder__lines-total {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .po-builder__lines-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: var(--space-3);
+    align-items: center;
+    padding-top: var(--space-3);
+    border-top: var(--border-width) solid var(--color-border);
+    font-size: var(--text-xs);
+    color: var(--color-text);
+  }
+
+  .po-builder__lines-row--head {
+    padding-top: 0;
+    border-top: 0;
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+  }
+
+  .po-builder__lines-num {
+    text-align: right;
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+
+  .po-builder__line-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .po-builder__line-sku {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text);
+  }
+
+  .po-builder__line-name {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .po-builder__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-3);
+  }
+
+  .po-builder__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-button);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .po-builder__btn--outline {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .po-builder__btn--outline:hover {
+    border-color: var(--color-accent);
+  }
+
+  .po-builder__btn--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .po-builder__btn--primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  /* Side cards */
+  .po-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .po-info__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-bottom: var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .po-info__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-accent-text);
+  }
+
+  .po-info__icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .po-info__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .po-info__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .po-info__item--divider {
+    padding-top: var(--space-3);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .po-info__term {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .po-info__details {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+    color: var(--color-text);
+  }
+
+  .po-info__details--strong {
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .po-erp {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .po-erp__head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .po-erp__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-height-sm);
+    height: var(--control-height-sm);
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-md);
+    color: var(--color-accent-text);
+  }
+
+  .po-erp__icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .po-erp__head-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .po-erp__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-accent-text);
+    text-decoration: none;
+  }
+
+  .po-erp__link:hover {
+    text-decoration: underline;
+  }
+
+  .po-erp__link-icon svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .po-dash a:focus-visible,
+  .po-builder__input:focus-visible,
+  .po-orders__filter:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .po-dash .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: calc(var(--border-width) * -1);
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .po-dash {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      align-items: start;
+      gap: var(--space-6);
+    }
+
+    .po-dash__main,
+    .po-dash__side {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+      min-width: 0;
+    }
+
+    .po-builder__fields {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .po-builder__btn {
+      flex: 1;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.po_dashboard",
+  "settings": [
+    { "type": "header", "content": "t:sections.po_dashboard.orders_header" },
+    { "type": "text", "id": "orders_title", "label": "t:sections.po_dashboard.orders_title", "default": "Purchase Orders" },
+    { "type": "textarea", "id": "orders_text", "label": "t:sections.po_dashboard.orders_text", "default": "Open and recent purchase orders for your account." },
+    { "type": "text", "id": "filters_label", "label": "t:sections.po_dashboard.filters_label", "default": "Filter purchase orders" },
+    { "type": "text", "id": "empty_text", "label": "t:sections.po_dashboard.empty_text", "default": "No purchase orders match this filter." },
+    { "type": "text", "id": "col_po", "label": "t:sections.po_dashboard.col_po", "default": "PO" },
+    { "type": "text", "id": "col_date", "label": "t:sections.po_dashboard.col_date", "default": "Date" },
+    { "type": "text", "id": "col_status", "label": "t:sections.po_dashboard.col_status", "default": "Status" },
+    { "type": "text", "id": "col_total", "label": "t:sections.po_dashboard.col_total", "default": "Total" },
+    { "type": "text", "id": "col_action", "label": "t:sections.po_dashboard.col_action", "default": "Action" },
+
+    { "type": "header", "content": "t:sections.po_dashboard.builder_header" },
+    { "type": "text", "id": "builder_title", "label": "t:sections.po_dashboard.builder_title", "default": "Quick PO Builder" },
+    { "type": "textarea", "id": "builder_text", "label": "t:sections.po_dashboard.builder_text", "default": "Start a new purchase order against your Net-30 terms." },
+    { "type": "text", "id": "po_number_label", "label": "t:sections.po_dashboard.po_number_label", "default": "PO Number" },
+    { "type": "text", "id": "po_number_placeholder", "label": "t:sections.po_dashboard.po_number_placeholder", "default": "PO-2026-446" },
+    { "type": "text", "id": "cost_center_label", "label": "t:sections.po_dashboard.cost_center_label", "default": "Cost Center" },
+    { "type": "text", "id": "cost_center_options", "label": "t:sections.po_dashboard.cost_center_options", "default": "Fleet Maintenance,Brake & Chassis Bay,Heavy-Duty Diesel" },
+    { "type": "text", "id": "ship_to_label", "label": "t:sections.po_dashboard.ship_to_label", "default": "Ship-To Location" },
+    { "type": "text", "id": "ship_to_options", "label": "t:sections.po_dashboard.ship_to_options", "default": "Austin Central Bay,Houston North Bay,Dallas Fleet Depot" },
+    { "type": "text", "id": "lines_label", "label": "t:sections.po_dashboard.lines_label", "default": "Line Items Preview" },
+    { "type": "text", "id": "lines_total_label", "label": "t:sections.po_dashboard.lines_total_label", "default": "3 ITEMS" },
+    { "type": "text", "id": "col_item", "label": "t:sections.po_dashboard.col_item", "default": "Item" },
+    { "type": "text", "id": "col_qty", "label": "t:sections.po_dashboard.col_qty", "default": "Qty" },
+    { "type": "text", "id": "col_price", "label": "t:sections.po_dashboard.col_price", "default": "Price" },
+    { "type": "text", "id": "draft_text", "label": "t:sections.po_dashboard.draft_text", "default": "Save Draft" },
+    { "type": "url", "id": "draft_url", "label": "t:sections.po_dashboard.draft_url" },
+    { "type": "text", "id": "submit_text", "label": "t:sections.po_dashboard.submit_text", "default": "Submit for Approval" },
+    { "type": "url", "id": "submit_url", "label": "t:sections.po_dashboard.submit_url" },
+
+    { "type": "header", "content": "t:sections.po_dashboard.rules_header" },
+    { "type": "text", "id": "rules_title", "label": "t:sections.po_dashboard.rules_title", "default": "Purchasing Workflow Rules" },
+
+    { "type": "header", "content": "t:sections.po_dashboard.erp_header" },
+    { "type": "text", "id": "erp_title", "label": "t:sections.po_dashboard.erp_title", "default": "PO & ERP Integration" },
+    { "type": "textarea", "id": "erp_text", "label": "t:sections.po_dashboard.erp_text", "default": "Upload multi-line PO spreadsheets or connect your shop management system directly to Apex Auto." },
+    { "type": "text", "id": "erp_link_text", "label": "t:sections.po_dashboard.erp_link_text", "default": "Connect your ERP" },
+    { "type": "url", "id": "erp_link_url", "label": "t:sections.po_dashboard.erp_link_url" }
+  ],
+  "blocks": [
+    {
+      "type": "filter",
+      "name": "t:sections.po_dashboard.filter",
+      "settings": [
+        { "type": "text", "id": "label", "label": "t:sections.po_dashboard.filter_label", "default": "All" },
+        { "type": "text", "id": "key", "label": "t:sections.po_dashboard.filter_key", "default": "all" }
+      ]
+    },
+    {
+      "type": "po",
+      "name": "t:sections.po_dashboard.po_row",
+      "settings": [
+        { "type": "text", "id": "po_number", "label": "t:sections.po_dashboard.po_number", "default": "PO-2026-445" },
+        { "type": "text", "id": "location", "label": "t:sections.po_dashboard.po_location", "default": "Brake & Chassis Bay" },
+        { "type": "text", "id": "date", "label": "t:sections.po_dashboard.po_date", "default": "Oct 12, 2026" },
+        { "type": "text", "id": "status_key", "label": "t:sections.po_dashboard.status_key", "default": "pending" },
+        { "type": "text", "id": "status_text", "label": "t:sections.po_dashboard.status_text", "default": "Needs Review" },
+        {
+          "type": "select", "id": "status_tone", "label": "t:sections.po_dashboard.status_tone",
+          "options": [
+            { "value": "accent", "label": "t:sections.po_dashboard.tone_accent" },
+            { "value": "muted", "label": "t:sections.po_dashboard.tone_muted" },
+            { "value": "outline", "label": "t:sections.po_dashboard.tone_outline" }
+          ],
+          "default": "accent"
+        },
+        { "type": "text", "id": "total", "label": "t:sections.po_dashboard.po_total", "default": "$4,280.00" },
+        { "type": "text", "id": "action_text", "label": "t:sections.po_dashboard.action_text", "default": "Review" },
+        {
+          "type": "select", "id": "action_tone", "label": "t:sections.po_dashboard.action_tone",
+          "options": [
+            { "value": "accent", "label": "t:sections.po_dashboard.tone_accent" },
+            { "value": "outline", "label": "t:sections.po_dashboard.tone_outline" }
+          ],
+          "default": "accent"
+        },
+        { "type": "url", "id": "link", "label": "t:sections.po_dashboard.po_link" }
+      ]
+    },
+    {
+      "type": "line",
+      "name": "t:sections.po_dashboard.line_row",
+      "settings": [
+        { "type": "text", "id": "sku", "label": "t:sections.po_dashboard.line_sku", "default": "BRK-4471-R" },
+        { "type": "text", "id": "name", "label": "t:sections.po_dashboard.line_name", "default": "Ceramic Brake Pad Set — Front" },
+        { "type": "text", "id": "qty", "label": "t:sections.po_dashboard.line_qty", "default": "24" },
+        { "type": "text", "id": "price", "label": "t:sections.po_dashboard.line_price", "default": "$86.40" }
+      ]
+    },
+    {
+      "type": "info",
+      "name": "t:sections.po_dashboard.info_row",
+      "settings": [
+        { "type": "text", "id": "label", "label": "t:sections.po_dashboard.info_label", "default": "Rule" },
+        { "type": "text", "id": "value", "label": "t:sections.po_dashboard.info_value", "default": "Value" },
+        { "type": "checkbox", "id": "strong", "label": "t:sections.po_dashboard.info_strong", "default": false },
+        { "type": "checkbox", "id": "divider", "label": "t:sections.po_dashboard.info_divider", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.po_dashboard",
+      "blocks": [
+        { "type": "filter", "settings": { "label": "All", "key": "all" } },
+        { "type": "filter", "settings": { "label": "Pending", "key": "pending" } },
+        { "type": "filter", "settings": { "label": "Approved", "key": "approved" } },
+        { "type": "filter", "settings": { "label": "Draft", "key": "draft" } },
+        { "type": "po", "settings": { "po_number": "PO-2026-445", "location": "Brake & Chassis Bay", "date": "Oct 12, 2026", "status_key": "pending", "status_text": "Needs Review", "status_tone": "accent", "total": "$4,280.00", "action_text": "Review", "action_tone": "accent" } },
+        { "type": "po", "settings": { "po_number": "PO-2026-444", "location": "Fleet Maintenance", "date": "Oct 11, 2026", "status_key": "pending", "status_text": "Needs Review", "status_tone": "accent", "total": "$1,940.00", "action_text": "Review", "action_tone": "accent" } },
+        { "type": "po", "settings": { "po_number": "PO-2026-441", "location": "Brake & Chassis Bay", "date": "Oct 09, 2026", "status_key": "pending", "status_text": "Needs Review", "status_tone": "accent", "total": "$3,120.00", "action_text": "Review", "action_tone": "accent" } },
+        { "type": "po", "settings": { "po_number": "PO-2026-438", "location": "Fleet Maintenance", "date": "Oct 07, 2026", "status_key": "approved", "status_text": "Approved", "status_tone": "outline", "total": "$2,760.00", "action_text": "View", "action_tone": "outline" } },
+        { "type": "po", "settings": { "po_number": "PO-2026-432", "location": "Heavy-Duty Diesel", "date": "Oct 05, 2026", "status_key": "draft", "status_text": "Draft", "status_tone": "muted", "total": "$5,430.00", "action_text": "Edit", "action_tone": "outline" } },
+        { "type": "line", "settings": { "sku": "BRK-4471-R", "name": "Ceramic Brake Pad Set — Front", "qty": "24", "price": "$2,073.60" } },
+        { "type": "line", "settings": { "sku": "ROT-2210", "name": "Drilled & Slotted Rotor — 330mm", "qty": "12", "price": "$1,188.00" } },
+        { "type": "line", "settings": { "sku": "SHK-8804", "name": "Gas Shock Absorber — Rear Pair", "qty": "8", "price": "$1,024.00" } },
+        { "type": "info", "settings": { "label": "PO Checkout Requirement", "value": "Enabled · Required on all Net-30 orders" } },
+        { "type": "info", "settings": { "label": "Auto-Approve Limit", "value": "Orders under $2,500.00" } },
+        { "type": "info", "settings": { "label": "Primary Approver", "value": "Marcus Vance (Parts Director)", "strong": true, "divider": true } },
+        { "type": "info", "settings": { "label": "Billing Consolidation", "value": "Monthly Net-30 Statement", "divider": true } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,496 @@
+{% comment %}
+  Product page tabs: Description, Specifications, Compatibility, Reviews.
+{% endcomment %}
+
+{%- liquid
+  assign specs = product.metafields.custom.specs.value
+  assign fit_raw = product.metafields.custom.fitment.value
+  assign fit_lines = blank
+  if fit_raw != blank
+    assign fit_lines = fit_raw | newline_to_br | split: '<br />'
+  endif
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value
+-%}
+
+<div class="product-details" data-product-details>
+  <div class="product-details__tabs" role="tablist" aria-label="{{ 'product_details.tabs_label' | t }}">
+    <button
+      type="button"
+      class="product-details__tab"
+      role="tab"
+      id="ProductTab-desc-{{ section.id }}"
+      aria-controls="ProductPanel-desc-{{ section.id }}"
+      aria-selected="true"
+      data-tab="desc"
+    >{{ 'product_details.tab_description' | t }}</button>
+    {%- if specs != blank -%}
+      <button
+        type="button"
+        class="product-details__tab"
+        role="tab"
+        id="ProductTab-specs-{{ section.id }}"
+        aria-controls="ProductPanel-specs-{{ section.id }}"
+        aria-selected="false"
+        data-tab="specs"
+      >{{ 'product_details.tab_specifications' | t }}</button>
+    {%- endif -%}
+    {%- if fit_lines != blank -%}
+      <button
+        type="button"
+        class="product-details__tab"
+        role="tab"
+        id="ProductTab-compat-{{ section.id }}"
+        aria-controls="ProductPanel-compat-{{ section.id }}"
+        aria-selected="false"
+        data-tab="compat"
+      >{{ 'product_details.tab_compatibility' | t }}</button>
+    {%- endif -%}
+    <button
+      type="button"
+      class="product-details__tab"
+      role="tab"
+      id="ProductTab-reviews-{{ section.id }}"
+      aria-controls="ProductPanel-reviews-{{ section.id }}"
+      aria-selected="false"
+      data-tab="reviews"
+    >{{ 'product_details.tab_reviews' | t }}</button>
+  </div>
+
+  <div
+    class="product-details__panel"
+    role="tabpanel"
+    id="ProductPanel-desc-{{ section.id }}"
+    aria-labelledby="ProductTab-desc-{{ section.id }}"
+    data-panel="desc"
+  >
+    <div class="product-details__prose">{{ product.description }}</div>
+  </div>
+
+  {%- if specs != blank -%}
+    <div
+      class="product-details__panel"
+      role="tabpanel"
+      id="ProductPanel-specs-{{ section.id }}"
+      aria-labelledby="ProductTab-specs-{{ section.id }}"
+      data-panel="specs"
+      hidden
+    >
+      <div class="product-specs">
+        {%- for spec in specs limit: 1 -%}
+          {%- if spec.label != blank -%}
+            {%- assign spec_pct = spec.percent | default: 0 | plus: 0 | at_least: 0 | at_most: 100 -%}
+            <div class="product-specs__card is-open">
+              <div class="product-specs__card-top">
+                <span class="product-specs__card-label">{{ spec.label | escape }}</span>
+                <span class="product-specs__card-value">{{ spec.value | escape }}</span>
+              </div>
+              {%- if spec_pct > 0 -%}
+                <span class="product-specs__bar"><span class="product-specs__bar-fill" style="--spec-pct: {{ spec_pct }}"></span></span>
+              {%- endif -%}
+              {%- if spec.explain != blank -%}
+                <p class="product-specs__explain">{{ spec.explain | escape }}</p>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if specs.size > 1 -%}
+        <details class="product-specs__full">
+          <summary class="product-specs__full-summary">{{ 'spec_explorer.full_specs' | t }}</summary>
+          <dl class="product-specs__list">
+            {%- for spec in specs offset: 1 -%}
+              {%- if spec.label != blank -%}
+                <div class="product-specs__row">
+                  <dt>{{ spec.label | escape }}</dt>
+                  <dd>{{ spec.value | escape }}</dd>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </dl>
+        </details>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  {%- if fit_lines != blank -%}
+    <div
+      class="product-details__panel"
+      role="tabpanel"
+      id="ProductPanel-compat-{{ section.id }}"
+      aria-labelledby="ProductTab-compat-{{ section.id }}"
+      data-panel="compat"
+      data-compat-table
+      hidden
+    >
+      <div class="product-compat__scroll">
+        <table class="product-compat__table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'product_details.years' | t }}</th>
+              <th scope="col">{{ 'product_details.make' | t }}</th>
+              <th scope="col">{{ 'product_details.model' | t }}</th>
+              <th scope="col">{{ 'product_details.notes' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for line in fit_lines -%}
+              {%- assign fparts = line | strip | split: '|' -%}
+              {%- if fparts.size >= 3 -%}
+                <tr
+                  class="product-compat__row"
+                  data-years="{{ fparts[0] | strip | escape }}"
+                  data-make="{{ fparts[1] | strip | escape }}"
+                  data-model="{{ fparts[2] | strip | escape }}"
+                >
+                  <td>{{ fparts[0] | strip | escape }}</td>
+                  <td>{{ fparts[1] | strip | escape }}</td>
+                  <td>{{ fparts[2] | strip | escape }}</td>
+                  <td>{{ fparts[3] | default: '' | strip | escape }}</td>
+                </tr>
+              {%- endif -%}
+            {%- endfor -%}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div
+    class="product-details__panel"
+    role="tabpanel"
+    id="ProductPanel-reviews-{{ section.id }}"
+    aria-labelledby="ProductTab-reviews-{{ section.id }}"
+    data-panel="reviews"
+    hidden
+  >
+    {%- if rating != blank or rating_count != blank -%}
+      <div class="product-reviews__summary">
+        <p class="product-reviews__rating">
+          <span class="product-reviews__stars" aria-hidden="true">{{ 'icon-star.svg' | inline_asset_content }}</span>
+          <span class="product-reviews__value">{{ rating }}</span>
+          <span class="product-reviews__count">({{ rating_count }})</span>
+        </p>
+        <p class="product-reviews__text">{{ 'product_details.reviews_summary' | t: rating: rating, count: rating_count }}</p>
+      </div>
+    {%- endif -%}
+    <div class="product-reviews__apps">
+      {%- for block in section.blocks -%}
+        {{ block }}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .product-details {
+    margin-block-start: var(--section-spacing);
+  }
+
+  .product-details__tabs {
+    display: flex;
+    gap: var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .product-details__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .product-details__tab {
+    flex-shrink: 0;
+    padding: var(--space-3) var(--space-4);
+    background: none;
+    border: 0;
+    border-block-end: var(--border-width) solid transparent;
+    margin-block-end: calc(-1 * var(--border-width));
+    font: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+
+  .product-details__tab[aria-selected='true'] {
+    color: var(--color-text);
+    border-block-end-color: var(--color-accent);
+  }
+
+  .product-details__tab:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .product-details__panel {
+    padding-block-start: var(--space-8);
+  }
+
+  .product-details__prose {
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text);
+  }
+
+  /* Specification cards (spec-explorer pattern) */
+  .product-specs {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .product-specs__card {
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .product-specs__card.is-open {
+    border-color: var(--color-accent);
+  }
+
+  .product-specs__card-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .product-specs__card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .product-specs__card-label {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .product-specs__card-value {
+    font-size: var(--text-md);
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+    text-align: right;
+  }
+
+  .product-specs__bar {
+    display: block;
+    height: var(--space-1);
+    margin-block-start: var(--space-3);
+    overflow: hidden;
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-pill);
+  }
+
+  .product-specs__bar-fill {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+    border-radius: var(--radius-pill);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .product-details__panel[data-panel='specs']:not([hidden]) .product-specs__card.is-open .product-specs__bar-fill {
+    transform: scaleX(calc(var(--spec-pct, 0) * 0.01));
+  }
+
+  .product-specs__explain {
+    display: -webkit-box;
+    margin: var(--space-3) 0 0;
+    overflow: hidden;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+    opacity: 0;
+    visibility: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      visibility var(--dur-base);
+  }
+
+  .product-specs__card.is-open .product-specs__explain {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .product-specs__full {
+    margin-block-start: var(--space-6);
+    border-block: var(--border-width) solid var(--color-border);
+  }
+
+  .product-specs__full-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--control-height);
+    padding: var(--space-2) 0;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .product-specs__full-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .product-specs__full-summary::after {
+    content: '+';
+    font-size: var(--text-lg);
+    color: var(--color-accent-text);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .product-specs__full[open] .product-specs__full-summary::after {
+    transform: rotate(45deg);
+  }
+
+  .product-specs__list {
+    margin: 0;
+    padding-block-end: var(--space-4);
+  }
+
+  .product-specs__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding-block: var(--space-2);
+    border-top: var(--border-width) solid var(--color-border);
+    font-size: var(--text-sm);
+  }
+
+  .product-specs__row dt {
+    color: var(--color-text-muted);
+  }
+
+  .product-specs__row dd {
+    margin: 0;
+    font-weight: var(--weight-medium);
+    color: var(--color-text);
+    text-align: right;
+  }
+
+  /* Compatibility table */
+  .product-compat__scroll {
+    overflow-x: auto;
+  }
+
+  .product-compat__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .product-compat__table th,
+  .product-compat__table td {
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+
+  .product-compat__table th {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .product-compat__row.is-match {
+    background-color: var(--color-fits-container);
+  }
+
+  .product-compat__row.is-match td {
+    color: var(--color-on-fits-container);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* Reviews */
+  .product-reviews__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .product-reviews__rating {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .product-reviews__stars {
+    display: inline-flex;
+    color: var(--color-accent-text);
+  }
+
+  .product-reviews__stars svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .product-reviews__value {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+  }
+
+  .product-reviews__count,
+  .product-reviews__text {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .product-reviews__apps {
+    margin-block-start: var(--space-6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-specs__bar-fill,
+    .product-specs__explain,
+    .product-specs__full-summary::after {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.product_details",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.product_details"
+    }
+  ]
+}
+{% endschema %}

@@ -30,7 +30,49 @@
     "compare_add_aria": "Add {{ title }} to compare",
     "variant_label": "Options",
     "quantity_label": "Quantity",
-    "add_to_cart": "Add to cart"
+    "add_to_cart": "Add to cart",
+    "gallery_label": "Product images",
+    "image_position": "View image {{ position }}",
+    "rating_aria": "{{ rating }} out of 5 stars based on {{ count }} reviews",
+    "part_number": "Part # {{ sku }}",
+    "oem_number": "OEM # {{ number }}",
+    "fits_vehicle_named": "Fits your {vehicle}",
+    "doesnt_fit_named": "This part doesn't list fitment for {vehicle}",
+    "select_vehicle_prompt": "Select your vehicle to check fitment",
+    "change": "Change",
+    "select_vehicle": "Select vehicle",
+    "check_fit": "Check fit",
+    "in_stock": "In stock",
+    "qty_decrease": "Decrease quantity",
+    "qty_increase": "Increase quantity",
+    "wholesale_tiers_title": "Wholesale pricing",
+    "tier_each": "each",
+    "adding_to_cart": "Adding…",
+    "added_to_cart": "Added to cart",
+    "add_error": "Couldn't add to cart. Try again.",
+    "fit_blocked": "This part isn't confirmed for your vehicle",
+    "js_required": "JavaScript is required to add items to your cart.",
+    "fits_badge": "Fits",
+    "no_fit_badge": "No fit"
+  },
+  "product_details": {
+    "tabs_label": "Product information",
+    "tab_description": "Description",
+    "tab_specifications": "Specifications",
+    "tab_compatibility": "Compatibility",
+    "tab_reviews": "Reviews",
+    "years": "Years",
+    "make": "Make",
+    "model": "Model",
+    "notes": "Notes",
+    "reviews_summary": "{{ rating }} out of 5 based on {{ count }} reviews"
+  },
+  "product_kit": {
+    "title": "Complete the kit",
+    "item_count": "{{ count }} items",
+    "total": "Kit total",
+    "you_save": "You save {{ percent }}% on this kit",
+    "add_kit": "Add kit to cart"
   },
   "social": {
     "instagram": "Instagram",
@@ -163,5 +205,13 @@
     "pagination_aria": "Pagination",
     "empty": "No products here yet.",
     "empty_filtered": "No products match the current filters."
+  },
+  "contact": {
+    "form_success": "Thanks — your message has been sent. We will reply within one business day."
+  },
+  "brand_directory": {
+    "chips_aria": "Filter brands by category",
+    "index_aria": "Jump to brand by letter",
+    "empty": "No brands match your filters."
   }
 }

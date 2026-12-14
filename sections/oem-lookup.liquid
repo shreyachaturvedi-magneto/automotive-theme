@@ -1,0 +1,326 @@
+{% comment %}
+  OEM lookup page: breadcrumb + focused OEM lookup card with search and examples.
+{% endcomment %}
+
+{%- liquid
+  assign example_blocks = section.blocks | where: 'type', 'example'
+-%}
+
+<div class="oem-lookup">
+  <nav class="oem-lookup__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
+    <ol class="oem-lookup__breadcrumb-list">
+      <li>
+        <a href="{{ routes.root_url }}">{{ 'collection.breadcrumb_home' | t }}</a>
+      </li>
+      <li aria-current="page">{{ section.settings.title | default: page.title | escape }}</li>
+    </ol>
+  </nav>
+
+  <div class="oem-lookup__card">
+    <div class="oem-lookup__head">
+      <div class="oem-lookup__title-row">
+        <h1 class="oem-lookup__title">{{ section.settings.heading | escape }}</h1>
+        {%- if section.settings.badge != blank -%}
+          <span class="oem-lookup__badge">{{ section.settings.badge | escape }}</span>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.text != blank -%}
+        <p class="oem-lookup__lead">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <form class="oem-lookup__form" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="oem-lookup__search">
+        <span class="oem-lookup__search-icon" aria-hidden="true">{{ 'icon-search.svg' | inline_asset_content }}</span>
+        <span class="visually-hidden">{{ section.settings.search_label | escape }}</span>
+        <input
+          class="oem-lookup__search-input"
+          type="search"
+          name="q"
+          placeholder="{{ section.settings.search_placeholder | escape }}"
+          autocomplete="off"
+        >
+      </label>
+      <button class="oem-lookup__submit" type="submit">{{ section.settings.submit_text | escape }}</button>
+    </form>
+
+    {%- if example_blocks.size > 0 -%}
+      <div class="oem-lookup__examples">
+        {%- if section.settings.examples_label != blank -%}
+          <span class="oem-lookup__examples-label">{{ section.settings.examples_label | escape }}</span>
+        {%- endif -%}
+        {%- for block in example_blocks -%}
+          <a
+            class="oem-lookup__example"
+            href="{{ routes.search_url }}?q={{ block.settings.query | url_encode }}"
+            {{ block.shopify_attributes }}
+          >
+            {{ block.settings.label | escape }}
+          </a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .oem-lookup {
+    padding-block-end: var(--space-8);
+  }
+
+  .oem-lookup__breadcrumb-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  .oem-lookup__breadcrumb-list li + li::before {
+    content: '/';
+    color: var(--color-text-muted);
+  }
+
+  .oem-lookup__breadcrumb-list a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .oem-lookup__breadcrumb-list a:hover {
+    text-decoration: underline;
+  }
+
+  .oem-lookup__breadcrumb-list [aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .oem-lookup__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .oem-lookup__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .oem-lookup__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .oem-lookup__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .oem-lookup__badge {
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-accent-text);
+  }
+
+  .oem-lookup__lead {
+    margin: 0;
+    max-width: 48rem;
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .oem-lookup__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .oem-lookup__search {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding-inline: var(--space-4);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+  }
+
+  .oem-lookup__search:focus-within {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+    border-color: var(--color-focus);
+  }
+
+  .oem-lookup__search-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+  }
+
+  .oem-lookup__search-icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .oem-lookup__search-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--text-md);
+    color: var(--color-text);
+  }
+
+  .oem-lookup__search-input:focus {
+    outline: none;
+  }
+
+  .oem-lookup__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-6);
+    background: var(--color-accent);
+    border: 0;
+    border-radius: var(--radius-button);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--color-on-accent);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .oem-lookup__submit:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .oem-lookup__examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .oem-lookup__examples-label {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .oem-lookup__example {
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text);
+    text-decoration: none;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .oem-lookup__example:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .oem-lookup a:focus-visible,
+  .oem-lookup__submit:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: calc(var(--border-width) * -1);
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .oem-lookup__form {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .oem-lookup__card {
+      padding: var(--space-4);
+    }
+
+    .oem-lookup__title {
+      font-size: var(--text-xl);
+    }
+
+    .oem-lookup__submit {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.oem_lookup",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "t:sections.oem_lookup.heading", "default": "OEM Part Cross-Reference Lookup" },
+    { "type": "text", "id": "badge", "label": "t:sections.oem_lookup.badge", "default": "FREE OEM LOOKUP" },
+    { "type": "textarea", "id": "text", "label": "t:sections.oem_lookup.text", "default": "Enter any OEM, dealer, or factory part number. We return the exact stocked equivalent, verified fitment, and live counter pricing—no guessing." },
+    { "type": "text", "id": "search_label", "label": "t:sections.oem_lookup.search_label", "default": "OEM or part number" },
+    { "type": "text", "id": "search_placeholder", "label": "t:sections.oem_lookup.search_placeholder", "default": "e.g. ML3Z-2001-A" },
+    { "type": "text", "id": "submit_text", "label": "t:sections.oem_lookup.submit_text", "default": "Look Up" },
+    { "type": "text", "id": "examples_label", "label": "t:sections.oem_lookup.examples_label", "default": "Try:" }
+  ],
+  "blocks": [
+    {
+      "type": "example",
+      "name": "t:sections.oem_lookup.example",
+      "settings": [
+        { "type": "text", "id": "label", "label": "t:sections.oem_lookup.example_label" },
+        { "type": "text", "id": "query", "label": "t:sections.oem_lookup.example_query", "info": "t:sections.oem_lookup.example_query_info" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.oem_lookup",
+      "blocks": [
+        { "type": "example", "settings": { "label": "ML3Z-2001-A", "query": "ML3Z-2001-A" } },
+        { "type": "example", "settings": { "label": "D1425", "query": "D1425" } },
+        { "type": "example", "settings": { "label": "EBC Yellowstuff", "query": "EBC Yellowstuff" } },
+        { "type": "example", "settings": { "label": "Rotora premium", "query": "Rotora" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,120 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "experts-hero",
+      "settings": {}
+    },
+    "team": {
+      "type": "experts-team",
+      "blocks": {
+        "expert_marcus": {
+          "type": "expert",
+          "settings": {
+            "icon": "shield",
+            "badge": "ASE MASTER",
+            "name": "Marcus Vance",
+            "role": "ASE Master Brake & Chassis · 14 yrs exp",
+            "bio": "Former dealership service manager. Specializes in rotor metallurgy, caliper rebuilds, and stopping-distance audits.",
+            "button_text": "Ask Marcus",
+            "button_url": "#"
+          }
+        },
+        "expert_elena": {
+          "type": "expert",
+          "settings": {
+            "icon": "engine",
+            "badge": "OEM FITMENT",
+            "name": "Elena Rostova",
+            "role": "Powertrain & OEM Fitment · 11 yrs exp",
+            "bio": "Cross-reference specialist. Verifies supersessions, VIN splits, and factory service bulletins before we quote.",
+            "button_text": "Ask Elena",
+            "button_url": "#"
+          }
+        },
+        "expert_devon": {
+          "type": "expert",
+          "settings": {
+            "icon": "wrench",
+            "badge": "FLEET",
+            "name": "Devon Brooks",
+            "role": "Heavy-Duty & Fleet Tech · 16 yrs exp",
+            "bio": "Builds bulk service kits for municipal and commercial fleets. Knows Net-30 terms and core recovery inside out.",
+            "button_text": "Ask Devon",
+            "button_url": "#"
+          }
+        }
+      },
+      "block_order": [
+        "expert_marcus",
+        "expert_elena",
+        "expert_devon"
+      ]
+    },
+    "callback": {
+      "type": "experts-callback",
+      "blocks": {
+        "help_1": {
+          "type": "help",
+          "settings": {
+            "text": "Strong → Mid-Year Production Splits"
+          }
+        },
+        "help_2": {
+          "type": "help",
+          "settings": {
+            "text": "Strong → Compound & Load Matching"
+          }
+        },
+        "help_3": {
+          "type": "help",
+          "settings": {
+            "text": "Strong → Torque Specs & Hardware"
+          }
+        },
+        "save_1": {
+          "type": "save",
+          "settings": {
+            "title": "2021 F-150 3.5L EcoBoost",
+            "description": "Matched 350mm HD rotor split via VIN before dispatch."
+          }
+        },
+        "save_2": {
+          "type": "save",
+          "settings": {
+            "title": "2019 BMW 330i M-Sport",
+            "description": "Paired blue-caliper 348mm pads + front wear sensor."
+          }
+        },
+        "save_3": {
+          "type": "save",
+          "settings": {
+            "title": "Municipal Transit Fleet (14 Vans)",
+            "description": "Built bulk severe-duty brake & filter kit on Net-30."
+          }
+        }
+      },
+      "block_order": [
+        "help_1",
+        "help_2",
+        "help_3",
+        "save_1",
+        "save_2",
+        "save_3"
+      ]
+    }
+  },
+  "order": [
+    "hero",
+    "team",
+    "callback"
+  ]
+}

@@ -10,11 +10,26 @@
 {
   "sections": {
     "main": {
-      "type": "product",
+      "type": "main-product",
+      "settings": {}
+    },
+    "kit": {
+      "type": "product-kit",
+      "settings": {}
+    },
+    "details": {
+      "type": "product-details",
+      "settings": {}
+    },
+    "alternatives": {
+      "type": "product-alternatives",
       "settings": {}
     }
   },
   "order": [
-    "main"
+    "main",
+    "kit",
+    "details",
+    "alternatives"
   ]
 }

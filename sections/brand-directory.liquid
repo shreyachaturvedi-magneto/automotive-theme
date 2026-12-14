@@ -1,0 +1,226 @@
+{% comment %}
+  Shop by Brand full directory grid. Cards carry data attributes consumed by
+  assets/brand-directory.js for search, chip filtering and A-Z jumps.
+{% endcomment %}
+
+{%- liquid
+  assign brand_blocks = section.blocks | where: 'type', 'brand'
+-%}
+
+{%- if brand_blocks.size > 0 -%}
+  <div class="brand-directory" data-brand-directory>
+    <div class="brand-directory__head">
+      <h2 class="brand-directory__title">{{ section.settings.title | escape }}</h2>
+      {%- if section.settings.text != blank -%}
+        <p class="brand-directory__desc">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <ul class="brand-directory__grid">
+      {%- for block in brand_blocks -%}
+        <li class="brand-directory__item" {{ block.shopify_attributes }}>
+          <a
+            class="brand-directory__card"
+            href="{{ block.settings.link | default: routes.all_products_collection_url }}"
+            data-brand-card
+            data-name="{{ block.settings.name | escape }}"
+            data-category="{{ block.settings.category | escape }}"
+          >
+            <span class="brand-directory__card-top">
+              <span class="brand-directory__name">{{ block.settings.name | escape }}</span>
+              <span class="brand-directory__arrow" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+            </span>
+            {%- if block.settings.subtitle != blank -%}
+              <span class="brand-directory__subtitle">{{ block.settings.subtitle | escape }}</span>
+            {%- endif -%}
+            {%- if block.settings.product_count != blank -%}
+              <span class="brand-directory__count">{{ block.settings.product_count | escape }}</span>
+            {%- endif -%}
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+
+    <p class="brand-directory__empty" data-brand-empty hidden>{{ 'brand_directory.empty' | t }}</p>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .brand-directory {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block-end: var(--space-8);
+  }
+
+  .brand-directory__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .brand-directory__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .brand-directory__desc {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .brand-directory__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .brand-directory__item[hidden],
+  .brand-directory__card[hidden] {
+    display: none;
+  }
+
+  .brand-directory__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    height: 100%;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .brand-directory__card:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .brand-directory__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .brand-directory__name {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .brand-directory__arrow {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .brand-directory__arrow svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .brand-directory__card:hover .brand-directory__arrow {
+    color: var(--color-accent-text);
+    transform: translateX(var(--space-1));
+  }
+
+  .brand-directory__subtitle {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .brand-directory__count {
+    margin-top: auto;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-accent-text);
+  }
+
+  .brand-directory__empty {
+    margin: 0;
+    padding: var(--space-6);
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .brand-directory__card:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (min-width: 48rem) {
+    .brand-directory__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .brand-directory__grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.brand_directory",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.brand_directory.title", "default": "All Stocked Brands" },
+    { "type": "text", "id": "text", "label": "t:sections.brand_directory.text", "default": "Authorized dealer lines across every system." }
+  ],
+  "blocks": [
+    {
+      "type": "brand",
+      "name": "t:sections.brand_directory.brand",
+      "settings": [
+        { "type": "text", "id": "name", "label": "t:sections.brand_directory.brand_name" },
+        { "type": "text", "id": "category", "label": "t:sections.brand_directory.brand_category", "info": "t:sections.brand_directory.brand_category_info" },
+        { "type": "text", "id": "subtitle", "label": "t:sections.brand_directory.brand_subtitle" },
+        { "type": "text", "id": "product_count", "label": "t:sections.brand_directory.brand_count" },
+        { "type": "url", "id": "link", "label": "t:sections.brand_directory.brand_link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.brand_directory",
+      "blocks": [
+        { "type": "brand", "settings": { "name": "ProACT", "category": "Brakes", "subtitle": "Ceramic brake pads & rotors", "product_count": "128 products", "link": "/collections/brakes" } },
+        { "type": "brand", "settings": { "name": "Bilstein", "category": "Suspension", "subtitle": "Shocks, struts & suspension", "product_count": "96 products", "link": "/collections/suspension" } },
+        { "type": "brand", "settings": { "name": "Denso", "category": "Electrical", "subtitle": "Brakes, ignition & sensors", "product_count": "312 products", "link": "/collections/electrical" } },
+        { "type": "brand", "settings": { "name": "Mann", "category": "Performance", "subtitle": "Performance pads & rotors", "product_count": "184 products", "link": "/collections/brakes" } },
+        { "type": "brand", "settings": { "name": "NGK", "category": "Electrical", "subtitle": "Spark plugs, alternators & A/C", "product_count": "214 products", "link": "/collections/electrical" } },
+        { "type": "brand", "settings": { "name": "Garrett", "category": "Performance", "subtitle": "Turbochargers & intercoolers", "product_count": "64 products", "link": "/collections/engine" } },
+        { "type": "brand", "settings": { "name": "K&N", "category": "Filtration", "subtitle": "Cold air intakes & oil filters", "product_count": "142 products", "link": "/collections/filters" } },
+        { "type": "brand", "settings": { "name": "MagnaFlow", "category": "Exhaust", "subtitle": "Stainless exhaust & converters", "product_count": "88 products", "link": "/collections/exhaust" } },
+        { "type": "brand", "settings": { "name": "Moog", "category": "Suspension", "subtitle": "Control arms, ball joints & hubs", "product_count": "245 products", "link": "/collections/suspension" } },
+        { "type": "brand", "settings": { "name": "Motorcraft", "category": "Filtration", "subtitle": "OE filters & fluids", "product_count": "276 products", "link": "/collections/filters" } },
+        { "type": "brand", "settings": { "name": "Philips", "category": "Electrical", "subtitle": "Ultinon LED & HID headlights", "product_count": "72 products", "link": "/collections/electrical" } },
+        { "type": "brand", "settings": { "name": "StopTech", "category": "Brakes", "subtitle": "Slotted rotors & braided lines", "product_count": "118 products", "link": "/collections/brakes" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

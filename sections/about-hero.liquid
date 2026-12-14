@@ -1,0 +1,312 @@
+{% comment %}
+  About page hero: editorial story split with image and overlay card.
+{% endcomment %}
+
+{%- liquid
+  assign hero_image = section.settings.hero_image
+-%}
+
+<div class="about-hero">
+  <nav class="about-hero__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
+    <ol class="about-hero__breadcrumb-list">
+      <li>
+        <a href="{{ routes.root_url }}">{{ 'collection.breadcrumb_home' | t }}</a>
+      </li>
+      <li aria-current="page">{{ page.title | default: section.settings.hero_title | escape }}</li>
+    </ol>
+  </nav>
+
+  <div class="about-hero__card">
+    <div class="about-hero__text">
+      {%- if section.settings.hero_eyebrow != blank -%}
+        <p class="about-hero__eyebrow-badge">
+          <span class="about-hero__eyebrow-dot" aria-hidden="true"></span>
+          {{ section.settings.hero_eyebrow | escape }}
+        </p>
+      {%- endif -%}
+      <h1 class="about-hero__title">{{ section.settings.hero_title | escape }}</h1>
+      {%- if section.settings.hero_text != blank -%}
+        <p class="about-hero__lead">{{ section.settings.hero_text | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.hero_text_2 != blank -%}
+        <p class="about-hero__body">{{ section.settings.hero_text_2 | escape }}</p>
+      {%- endif -%}
+      <div class="about-hero__ctas">
+        {%- if section.settings.cta_primary_text != blank -%}
+          <a class="about-hero__btn about-hero__btn--primary" href="{{ section.settings.cta_primary_url | default: routes.all_products_collection_url }}">
+            {{ section.settings.cta_primary_text | escape }}
+            <span aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.cta_secondary_text != blank -%}
+          <a class="about-hero__btn about-hero__btn--secondary" href="{{ section.settings.cta_secondary_url | default: routes.all_products_collection_url }}">
+            {{ section.settings.cta_secondary_text | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- if hero_image != blank -%}
+      <div class="about-hero__media">
+        {{ hero_image | image_url: width: 1200 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '400, 600, 800, 1200', sizes: '(min-width: 64rem) 45vw, 100vw', alt: hero_image.alt | default: section.settings.hero_title }}
+        <div class="about-hero__media-card">
+          <div class="about-hero__media-card-text">
+            <p class="about-hero__media-card-title">{{ section.settings.hero_card_title | escape }}</p>
+            {%- if section.settings.hero_card_subtitle != blank -%}
+              <p class="about-hero__media-card-sub">{{ section.settings.hero_card_subtitle | escape }}</p>
+            {%- endif -%}
+          </div>
+          <span class="about-hero__media-card-icon" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .about-hero {
+    padding-block: var(--section-spacing);
+  }
+
+  .about-hero__breadcrumb-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  .about-hero__breadcrumb-list li + li::before {
+    content: '/';
+    color: var(--color-text-muted);
+  }
+
+  .about-hero__breadcrumb-list a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .about-hero__breadcrumb-list a:hover {
+    text-decoration: underline;
+  }
+
+  .about-hero__breadcrumb-list [aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .about-hero__card {
+    display: flex;
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .about-hero__text {
+    flex: 1.2 1 0;
+    min-width: 0;
+    padding: var(--space-10);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .about-hero__eyebrow-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .about-hero__eyebrow-dot {
+    width: var(--space-2);
+    height: var(--space-2);
+    background: var(--color-accent);
+    border-radius: var(--radius-pill);
+  }
+
+  .about-hero__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .about-hero__lead,
+  .about-hero__body {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .about-hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+
+  .about-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-6);
+    border-radius: var(--radius-button);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .about-hero__btn svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .about-hero__btn--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .about-hero__btn--primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .about-hero__btn--secondary {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+  }
+
+  .about-hero__btn--secondary:hover {
+    background: var(--color-surface-tint);
+  }
+
+  .about-hero__media {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 24rem;
+    background: var(--color-surface-sunken);
+    border-left: var(--border-width) solid var(--color-border);
+  }
+
+  .about-hero__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .about-hero__media-card {
+    position: absolute;
+    inset-inline: var(--space-4);
+    inset-block-end: var(--space-4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: color-mix(in srgb, var(--color-surface) 95%, transparent);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .about-hero__media-card-title {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .about-hero__media-card-sub {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .about-hero__media-card-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    color: var(--color-accent-text);
+  }
+
+  .about-hero__media-card-icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .about-hero a:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (max-width: 63.99rem) {
+    .about-hero__card {
+      flex-direction: column;
+    }
+
+    .about-hero__media {
+      border-left: 0;
+      border-top: var(--border-width) solid var(--color-border);
+      min-height: 16rem;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .about-hero__text {
+      padding: var(--space-6);
+    }
+
+    .about-hero__title {
+      font-size: var(--text-xl);
+    }
+
+    .about-hero__btn {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.about_hero",
+  "settings": [
+    { "type": "text", "id": "hero_eyebrow", "label": "t:sections.about.hero_eyebrow", "default": "OUR STORY" },
+    { "type": "text", "id": "hero_title", "label": "t:sections.about.hero_title", "default": "Built for Technicians, Fleets & Dedicated Builders" },
+    { "type": "textarea", "id": "hero_text", "label": "t:sections.about.hero_text", "default": "Apex Auto Parts started with a simple frustration: independent repair bays and weekend builders shouldn't have to gamble on counterfeit brake hardware or vague catalog fitment." },
+    { "type": "textarea", "id": "hero_text_2", "label": "t:sections.about.hero_text_2" },
+    { "type": "image_picker", "id": "hero_image", "label": "t:sections.about.hero_image" },
+    { "type": "text", "id": "hero_card_title", "label": "t:sections.about.hero_card_title", "default": "Technician installing a performance brake caliper and slotted rotor assembly" },
+    { "type": "text", "id": "hero_card_subtitle", "label": "t:sections.about.hero_card_subtitle" },
+    { "type": "text", "id": "cta_primary_text", "label": "t:sections.about.cta_primary_text", "default": "Shop parts" },
+    { "type": "url", "id": "cta_primary_url", "label": "t:sections.about.cta_primary_url" },
+    { "type": "text", "id": "cta_secondary_text", "label": "t:sections.about.cta_secondary_text", "default": "Talk to a parts specialist" },
+    { "type": "url", "id": "cta_secondary_url", "label": "t:sections.about.cta_secondary_url" }
+  ],
+  "presets": [
+    { "name": "t:general.about_hero" }
+  ]
+}
+{% endschema %}

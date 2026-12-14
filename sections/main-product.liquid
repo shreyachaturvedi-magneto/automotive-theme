@@ -1,0 +1,993 @@
+{% comment %}
+  Product template top section: breadcrumb, gallery, info, fitment banner,
+  price/tiers, check-fit, add to cart, info panel.
+{% endcomment %}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign sku = current_variant.sku
+  assign oem_number = product.metafields.custom.oem_number.value
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value
+  assign per_set_note = section.settings.per_set_note
+  assign show_tiers = false
+  if section.settings.tiers_mode == 'everyone'
+    assign show_tiers = true
+  elsif customer != blank and customer.tags contains 'b2b'
+    assign show_tiers = true
+  endif
+  assign wholesale_raw = product.metafields.custom.wholesale_tiers.value
+  assign parent_collection = product.collections.first
+-%}
+
+<div
+  class="product-page"
+  id="MainProduct-{{ section.id }}"
+  data-main-product
+  data-currency="{{ shop.currency.iso_code }}"
+  data-block-no-fit="{{ section.settings.block_add_no_fit }}"
+  data-i18n-add="{{ 'products.add_to_cart' | t }}"
+  data-i18n-adding="{{ 'products.adding_to_cart' | t }}"
+  data-i18n-added="{{ 'products.added_to_cart' | t }}"
+  data-i18n-error="{{ 'products.add_error' | t }}"
+  data-i18n-blocked="{{ 'products.fit_blocked' | t }}"
+  data-cart-count-text="{{ 'header.cart_items_count' | t: count: '%COUNT%' }}"
+>
+  <div class="product-page__inner">
+    <nav class="product-breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
+      <ol class="product-breadcrumb__list">
+        <li class="product-breadcrumb__item">
+          <a class="product-breadcrumb__link" href="{{ routes.root_url }}">{{ 'collection.breadcrumb_home' | t }}</a>
+        </li>
+        {%- if parent_collection != blank -%}
+          <li class="product-breadcrumb__item">
+            <a class="product-breadcrumb__link" href="{{ parent_collection.url }}">{{ parent_collection.title | escape }}</a>
+          </li>
+        {%- endif -%}
+        <li class="product-breadcrumb__item" aria-current="page">{{ product.title | escape }}</li>
+      </ol>
+    </nav>
+
+    <div class="product-layout">
+      <div class="product-gallery">
+        <div class="product-gallery__main">
+          {%- for media in product.media -%}
+            {%- assign media_image = media.preview_image -%}
+            {%- if media_image -%}
+              <img
+                class="product-gallery__image{% if forloop.first %} is-active{% endif %}"
+                data-gallery-image="{{ forloop.index0 }}"
+                src="{{ media_image | image_url: width: 1200 }}"
+                srcset="{{ media_image | image_url: width: 480 }} 480w, {{ media_image | image_url: width: 960 }} 960w, {{ media_image | image_url: width: 1440 }} 1440w"
+                sizes="(min-width: 64rem) 55vw, 100vw"
+                alt="{{ media.alt | escape }}"
+                width="{{ media_image.width }}"
+                height="{{ media_image.height }}"
+                {% if forloop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+              >
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        {%- if product.media.size > 1 -%}
+          <div class="product-gallery__thumbs" role="group" aria-label="{{ 'products.gallery_label' | t }}">
+            {%- for media in product.media -%}
+              {%- assign thumb_image = media.preview_image -%}
+              {%- if thumb_image -%}
+                <button
+                  type="button"
+                  class="product-gallery__thumb{% if forloop.first %} is-active{% endif %}"
+                  data-gallery-thumb="{{ forloop.index0 }}"
+                  aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                  aria-label="{{ 'products.image_position' | t: position: forloop.index }}"
+                >
+                  <img
+                    src="{{ thumb_image | image_url: width: 160 }}"
+                    srcset="{{ thumb_image | image_url: width: 160 }} 160w, {{ thumb_image | image_url: width: 320 }} 320w"
+                    sizes="80px"
+                    alt=""
+                    width="{{ thumb_image.width }}"
+                    height="{{ thumb_image.height }}"
+                    loading="lazy"
+                  >
+                </button>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="product-info-col">
+        {%- if product.vendor != blank -%}
+          <p class="product-vendor">{{ product.vendor | escape }}</p>
+        {%- endif -%}
+
+        {%- if rating != blank and rating_count != blank -%}
+          <p class="product-rating">
+            <span class="product-rating__stars" aria-hidden="true">
+              {{- 'icon-star.svg' | inline_asset_content -}}
+              <span class="product-rating__value">{{ rating }}</span>
+            </span>
+            <span class="product-rating__count">({{ rating_count }})</span>
+            <span class="visually-hidden">
+              {{- 'products.rating_aria' | t: rating: rating, count: rating_count -}}
+            </span>
+          </p>
+        {%- endif -%}
+
+        <h1 class="product-title">{{ product.title | escape }}</h1>
+
+        <div class="product-numbers">
+          {%- if sku != blank -%}
+            <p class="product-number">{{ 'products.part_number' | t: sku: sku }}</p>
+          {%- endif -%}
+          {%- if oem_number != blank -%}
+            <p class="product-number">{{ 'products.oem_number' | t: number: oem_number }}</p>
+          {%- endif -%}
+        </div>
+
+        <div class="product-fitment" data-fitment-banner
+          data-fits="{{ 'products.fits_vehicle_named' | t }}"
+          data-no-fit="{{ 'products.doesnt_fit_named' | t }}"
+          data-prompt="{{ 'products.select_vehicle_prompt' | t }}"
+          data-change="{{ 'products.change' | t }}"
+          data-select="{{ 'products.select_vehicle' | t }}"
+        >
+          <template data-icon-fits>{{ 'icon-check-circle.svg' | inline_asset_content }}</template>
+          <template data-icon-no-fit>{{ 'icon-close.svg' | inline_asset_content }}</template>
+        </div>
+
+        <div class="product-price-block">
+          <p class="product-price">
+            <span class="product-price__now" data-price-now>{{ current_variant.price | money }}</span>
+            {%- if current_variant.compare_at_price > current_variant.price -%}
+              <s class="product-price__compare" data-price-compare>{{ current_variant.compare_at_price | money }}</s>
+            {%- endif -%}
+          </p>
+          {%- if per_set_note != blank -%}
+            <p class="product-price__note">{{ per_set_note | escape }}</p>
+          {%- endif -%}
+          {%- if show_tiers -%}
+            <div
+              class="product-tiers"
+              data-tiers
+              data-title="{{ 'products.wholesale_tiers_title' | t }}"
+              data-each="{{ 'products.tier_each' | t }}"
+            ></div>
+          {%- endif -%}
+        </div>
+
+        {%- unless product.has_only_default_variant -%}
+          <div class="product-variant">
+            <label class="product-variant__label" for="ProductVariant-{{ section.id }}">{{ 'products.variant_label' | t }}</label>
+            <select
+              class="product-variant__select"
+              id="ProductVariant-{{ section.id }}"
+              name="id"
+              data-variant-select
+            >
+              {%- for variant in product.variants -%}
+                <option
+                  value="{{ variant.id }}"
+                  {% if variant == current_variant %}selected{% endif %}
+                  {% unless variant.available %}disabled{% endunless %}
+                >
+                  {{- variant.title | escape }} – {{ variant.price | money -}}
+                  {%- unless variant.available %} ({{ 'products.sold_out' | t }}){%- endunless -%}
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        {%- endunless -%}
+
+        <div class="product-buy">
+          <div class="product-qty" role="group" aria-label="{{ 'products.quantity_label' | t }}">
+            <button type="button" class="product-qty__btn" data-qty-minus aria-label="{{ 'products.qty_decrease' | t }}">&minus;</button>
+            <input
+              class="product-qty__input"
+              type="number"
+              name="quantity"
+              value="1"
+              min="1"
+              inputmode="numeric"
+              data-qty-input
+              aria-label="{{ 'products.quantity_label' | t }}"
+            >
+            <button type="button" class="product-qty__btn" data-qty-plus aria-label="{{ 'products.qty_increase' | t }}">+</button>
+          </div>
+          <button
+            type="button"
+            class="product-add"
+            data-add-to-cart
+            data-variant-id="{{ current_variant.id }}"
+            {% unless current_variant.available %}disabled{% endunless %}
+          >
+            <span data-add-label>{{ 'products.add_to_cart' | t }}</span>
+          </button>
+          <p class="product-add__status" data-add-status role="status" aria-live="polite"></p>
+        </div>
+
+        <details class="product-fit-check">
+          <summary class="product-fit-check__summary">{{ 'products.check_fit' | t }}</summary>
+          <div class="product-fit-check__body">
+            {%- render 'vehicle-data' -%}
+            <div class="product-fit-check__fields">
+              <div class="product-fit-check__field">
+                <label class="product-fit-check__label" for="FitYear-{{ section.id }}">{{ 'hero_finder.year_label' | t }}</label>
+                <select class="product-fit-check__select" id="FitYear-{{ section.id }}" data-fit-year>
+                  <option value="">{{ 'hero_finder.select_year' | t }}</option>
+                </select>
+              </div>
+              <div class="product-fit-check__field">
+                <label class="product-fit-check__label" for="FitMake-{{ section.id }}">{{ 'hero_finder.make_label' | t }}</label>
+                <select class="product-fit-check__select" id="FitMake-{{ section.id }}" data-fit-make disabled>
+                  <option value="">{{ 'hero_finder.select_make' | t }}</option>
+                </select>
+              </div>
+              <div class="product-fit-check__field">
+                <label class="product-fit-check__label" for="FitModel-{{ section.id }}">{{ 'hero_finder.model_label' | t }}</label>
+                <select class="product-fit-check__select" id="FitModel-{{ section.id }}" data-fit-model disabled>
+                  <option value="">{{ 'hero_finder.select_model' | t }}</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="product-fit-check__submit" data-fit-submit>{{ 'products.check_fit' | t }}</button>
+          </div>
+        </details>
+
+        <ul class="product-info-panel">
+          <li class="product-info-panel__row">
+            <span class="product-info-panel__icon" aria-hidden="true">
+              {%- if current_variant.available -%}
+                {{- 'icon-check-circle.svg' | inline_asset_content -}}
+              {%- else -%}
+                {{- 'icon-close.svg' | inline_asset_content -}}
+              {%- endif -%}
+            </span>
+            <span>
+              {%- if current_variant.available -%}
+                {{ 'products.in_stock' | t }}
+              {%- else -%}
+                {{ 'products.sold_out' | t }}
+              {%- endif -%}
+            </span>
+          </li>
+          {%- if section.settings.dispatch_line != blank -%}
+            <li class="product-info-panel__row">
+              <span class="product-info-panel__icon" aria-hidden="true">{{ 'icon-truck.svg' | inline_asset_content }}</span>
+              <span>{{ section.settings.dispatch_line | escape }}</span>
+            </li>
+          {%- endif -%}
+          {%- if section.settings.shipping_line != blank -%}
+            <li class="product-info-panel__row">
+              <span class="product-info-panel__icon" aria-hidden="true">{{ 'icon-package.svg' | inline_asset_content }}</span>
+              <span>{{ section.settings.shipping_line | escape }}</span>
+            </li>
+          {%- endif -%}
+          {%- if section.settings.warranty_line != blank -%}
+            <li class="product-info-panel__row">
+              <span class="product-info-panel__icon" aria-hidden="true">{{ 'icon-shield-check.svg' | inline_asset_content }}</span>
+              <span>{{ section.settings.warranty_line | escape }}</span>
+            </li>
+          {%- endif -%}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-sticky-bar">
+    <span class="product-sticky-bar__price" data-sticky-price>{{ current_variant.price | money }}</span>
+    <button
+      type="button"
+      class="product-sticky-bar__btn"
+      data-add-to-cart
+      data-variant-id="{{ current_variant.id }}"
+      {% unless current_variant.available %}disabled{% endunless %}
+    >
+      <span data-add-label>{{ 'products.add_to_cart' | t }}</span>
+    </button>
+  </div>
+
+  <script type="application/json" data-product-variants>
+    [
+    {%- for variant in product.variants -%}
+      {%- unless forloop.first %},{% endunless -%}
+      {"id":{{ variant.id }},"title":{{ variant.title | json }},"price":{{ variant.price }},"compare_at_price":{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price }}{% else %}null{% endif %},"available":{{ variant.available }},"sku":{{ variant.sku | json }},"image":{% if variant.featured_media.preview_image != blank %}{{ variant.featured_media.preview_image | image_url: width: 1200 | json }}{% else %}null{% endif %}}
+    {%- endfor -%}
+    ]
+  </script>
+  <script type="application/json" data-fitment-lines>
+    [
+    {%- assign fit_raw = product.metafields.custom.fitment.value -%}
+    {%- assign fit_first = true -%}
+    {%- if fit_raw != blank -%}
+      {%- assign fit_lines = fit_raw | newline_to_br | split: '<br />' -%}
+      {%- for line in fit_lines -%}
+        {%- assign fparts = line | strip | split: '|' -%}
+        {%- if fparts.size >= 3 -%}
+          {%- unless fit_first %},{%- endunless -%}
+          {%- assign fit_first = false -%}
+          {"years":{{ fparts[0] | strip | json }},"make":{{ fparts[1] | strip | json }},"model":{{ fparts[2] | strip | json }},"notes":{{ fparts[3] | default: '' | strip | json }}}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    ]
+  </script>
+  {%- if show_tiers -%}
+    {%- capture tiers_json -%}
+      {%- assign t_first = true -%}
+      {%- for variant in product.variants -%}
+        {%- if variant.quantity_price_breaks.size > 0 -%}
+          {%- assign has_breaks = true -%}
+          {%- unless t_first %},{% endunless -%}
+          {%- assign t_first = false -%}
+          "{{ variant.id }}":{{ variant.quantity_price_breaks | json }}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    <script type="application/json" data-tiers-map>{{ tiers_json }}</script>
+    {%- if has_breaks != true and wholesale_raw != blank -%}
+      <script type="application/json" data-tiers-raw>{{ wholesale_raw | json }}</script>
+    {%- endif -%}
+  {%- endif -%}
+</div>
+
+<script src="{{ 'main-product.js' | asset_url }}" type="module" defer></script>
+
+<noscript>
+  <p class="product-noscript">{{ 'products.js_required' | t }}</p>
+</noscript>
+
+{% stylesheet %}
+  .product-page__inner {
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+    padding-block: var(--section-spacing);
+  }
+
+  .product-breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  .product-breadcrumb__item + .product-breadcrumb__item::before {
+    content: '/';
+    margin-inline-end: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  .product-breadcrumb__link {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .product-breadcrumb__link:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
+
+  .product-breadcrumb__item[aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .product-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-12);
+    margin-block-start: var(--space-8);
+    align-items: start;
+  }
+
+  .product-gallery__main {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background-color: var(--color-media-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  .product-gallery__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  .product-gallery__image.is-active {
+    opacity: 1;
+  }
+
+  .product-gallery__thumbs {
+    display: flex;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .product-gallery__thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .product-gallery__thumb {
+    flex-shrink: 0;
+    width: var(--space-16);
+    height: var(--space-16);
+    padding: var(--space-1);
+    background-color: var(--color-media-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .product-gallery__thumb.is-active {
+    border-color: var(--color-accent);
+  }
+
+  .product-gallery__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .product-gallery__thumb:focus-visible,
+  .product-gallery__image:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .product-vendor {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .product-rating {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .product-rating__stars {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-accent-text);
+  }
+
+  .product-rating__stars svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .product-rating__value {
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+  }
+
+  .product-title {
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .product-numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-block-start: var(--space-3);
+  }
+
+  .product-number {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .product-fitment {
+    margin-block-start: var(--space-6);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--text-md);
+  }
+
+  .product-fitment[data-state='fits'] {
+    background-color: var(--color-fits-container);
+    color: var(--color-on-fits-container);
+  }
+
+  .product-fitment[data-state='no-fit'] {
+    background-color: var(--color-doesnt-fit-container);
+    color: var(--color-on-doesnt-fit-container);
+  }
+
+  .product-fitment[data-state='none'],
+  .product-fitment:not([data-state]) {
+    display: none;
+  }
+
+  .product-fitment__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .product-fitment__text {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: var(--weight-semibold);
+  }
+
+  .product-fitment__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .product-fitment__icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .product-fitment__action {
+    flex-shrink: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-weight: var(--weight-bold);
+    text-decoration: underline;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .product-fitment__notes {
+    margin: var(--space-1) 0 0 calc(var(--icon-sm) + var(--space-3));
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+  }
+
+  .product-price-block {
+    margin-block-start: var(--space-6);
+  }
+
+  .product-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .product-price__now {
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+  }
+
+  .product-price__compare {
+    font-size: var(--text-md);
+    color: var(--color-text-muted);
+  }
+
+  .product-price__note {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .product-tiers {
+    margin-block-start: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--color-surface-tint);
+    border-radius: var(--radius-md);
+  }
+
+  .product-tiers__title {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .product-tiers__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+  }
+
+  .product-variant {
+    margin-block-start: var(--space-6);
+  }
+
+  .product-variant__label {
+    display: block;
+    margin-block-end: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .product-variant__select {
+    width: 100%;
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-input);
+    font: inherit;
+    font-size: var(--text-md);
+  }
+
+  .product-buy {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-3);
+    margin-block-start: var(--space-6);
+    flex-wrap: wrap;
+  }
+
+  .product-qty {
+    display: inline-flex;
+    align-items: center;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    overflow: hidden;
+  }
+
+  .product-qty__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-height);
+    min-height: var(--control-height);
+    padding: 0;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 0;
+    font: inherit;
+    font-size: var(--text-lg);
+    cursor: pointer;
+  }
+
+  .product-qty__btn:hover {
+    background-color: var(--color-surface-tint);
+  }
+
+  .product-qty__input {
+    width: var(--space-12);
+    min-height: var(--control-height);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-inline: var(--border-width) solid var(--color-border);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    text-align: center;
+  }
+
+  .product-qty__input:focus {
+    outline: none;
+  }
+
+  .product-qty:focus-within {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .product-add {
+    flex: 1;
+    min-height: var(--control-height);
+    padding: 0 var(--space-6);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    border: 0;
+    border-radius: var(--radius-button);
+    font: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-label);
+    text-transform: var(--button-text-transform);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .product-add:hover:not(:disabled) {
+    background-color: var(--color-accent-hover);
+  }
+
+  .product-add:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .product-add__status {
+    flex-basis: 100%;
+    margin: 0;
+    min-height: var(--text-sm);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .product-add__status[data-kind='error'] {
+    color: var(--color-doesnt-fit);
+  }
+
+  .product-fit-check {
+    margin-block-start: var(--space-6);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .product-fit-check__summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-height);
+    padding: 0 var(--space-4);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .product-fit-check__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .product-fit-check__summary::after {
+    content: '+';
+    margin-inline-start: auto;
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  .product-fit-check[open] .product-fit-check__summary::after {
+    content: '\2212';
+  }
+
+  .product-fit-check__body {
+    padding: 0 var(--space-4) var(--space-4);
+  }
+
+  .product-fit-check__fields {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+  }
+
+  .product-fit-check__label {
+    display: block;
+    margin-block-end: var(--space-1);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .product-fit-check__select {
+    width: 100%;
+    min-height: var(--control-height-sm);
+    padding: 0 var(--space-2);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-input);
+    font: inherit;
+    font-size: var(--text-sm);
+  }
+
+  .product-fit-check__submit {
+    margin-block-start: var(--space-3);
+    min-height: var(--control-height-sm);
+    padding: 0 var(--space-4);
+    background-color: var(--color-text);
+    color: var(--color-bg);
+    border: 0;
+    border-radius: var(--radius-button);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+
+  .product-fit-check__submit:hover {
+    opacity: 0.9;
+  }
+
+  .product-info-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: var(--space-8) 0 0;
+    padding: var(--space-4) 0;
+    border-block: var(--border-width) solid var(--color-border);
+    list-style: none;
+  }
+
+  .product-info-panel__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .product-info-panel__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-accent-text);
+  }
+
+  .product-info-panel__icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .product-sticky-bar {
+    display: none;
+  }
+
+  .product-noscript {
+    display: flex;
+    gap: var(--space-3);
+    padding-block: var(--space-6);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: var(--border-width);
+    height: var(--border-width);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 63.99rem) {
+    .product-layout {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .product-page__inner {
+      padding-block-end: calc(var(--control-height) * 2 + var(--space-6));
+    }
+
+    .product-sticky-bar {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: var(--z-header);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: var(--space-3) var(--page-margin);
+      background-color: var(--color-surface);
+      border-top: var(--border-width) solid var(--color-border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .product-sticky-bar__price {
+      font-family: var(--font-heading);
+      font-size: var(--text-lg);
+      font-weight: var(--weight-bold);
+      color: var(--color-text);
+    }
+
+    .product-sticky-bar__btn {
+      min-height: var(--control-height);
+      padding: 0 var(--space-6);
+      background-color: var(--color-accent);
+      color: var(--color-on-accent);
+      border: 0;
+      border-radius: var(--radius-button);
+      font: inherit;
+      font-size: var(--text-md);
+      font-weight: var(--weight-bold);
+      cursor: pointer;
+    }
+
+    .product-sticky-bar__btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-gallery__image {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.product",
+  "settings": [
+    {
+      "type": "text",
+      "id": "per_set_note",
+      "label": "t:sections.main_product.per_set_note",
+      "info": "t:sections.main_product.per_set_note_info"
+    },
+    {
+      "type": "select",
+      "id": "tiers_mode",
+      "label": "t:sections.main_product.tiers_mode",
+      "options": [
+        { "value": "everyone", "label": "t:sections.main_product.tiers_everyone" },
+        { "value": "b2b_only", "label": "t:sections.main_product.tiers_b2b" }
+      ],
+      "default": "everyone"
+    },
+    {
+      "type": "checkbox",
+      "id": "block_add_no_fit",
+      "label": "t:sections.main_product.block_add_no_fit",
+      "info": "t:sections.main_product.block_add_no_fit_info",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "dispatch_line",
+      "label": "t:sections.main_product.dispatch_line"
+    },
+    {
+      "type": "text",
+      "id": "shipping_line",
+      "label": "t:sections.main_product.shipping_line"
+    },
+    {
+      "type": "text",
+      "id": "warranty_line",
+      "label": "t:sections.main_product.warranty_line"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

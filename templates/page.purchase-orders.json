@@ -1,0 +1,97 @@
+{
+  "sections": {
+    "po_header": {
+      "type": "po-header",
+      "settings": {
+        "parent_label": "Commercial Account",
+        "parent_url": "/pages/account",
+        "heading": "Purchase Orders",
+        "badge_text": "NET-30 TERMS ACTIVE",
+        "meta_text": "PO AUTHORIZATION ENABLED",
+        "text": "Create, track, and approve purchase orders against your Net-30 commercial account.",
+        "secondary_text": "Back to Account",
+        "secondary_url": "/pages/account",
+        "primary_text": "New Purchase Order",
+        "primary_url": "/pages/purchase-orders"
+      }
+    },
+    "po_summary": {
+      "type": "account-metrics",
+      "blocks": {
+        "metric_1": {
+          "type": "metric",
+          "settings": { "label": "Open POs", "icon": "package", "value": "5", "sub": "$8,412.50 committed" }
+        },
+        "metric_2": {
+          "type": "metric",
+          "settings": { "label": "Awaiting Approval", "icon": "shield", "value": "2", "sub": "$4,120.00 awaiting sign-off" }
+        },
+        "metric_3": {
+          "type": "metric",
+          "settings": { "label": "Approved This Month", "icon": "star", "value": "12", "sub": "$14,890.00 total approved" }
+        },
+        "metric_4": {
+          "type": "metric",
+          "settings": { "label": "Open Balance", "icon": "wrench", "value": "$18,420.00", "sub": "of $25,000.00 Net-30 limit" }
+        }
+      },
+      "block_order": ["metric_1", "metric_2", "metric_3", "metric_4"]
+    },
+    "po_dashboard": {
+      "type": "po-dashboard",
+      "settings": {
+        "orders_title": "Purchase Orders",
+        "orders_text": "Open and recent purchase orders for your account.",
+        "filters_label": "Filter purchase orders",
+        "empty_text": "No purchase orders match this filter.",
+        "col_po": "PO",
+        "col_date": "Date",
+        "col_status": "Status",
+        "col_total": "Total",
+        "col_action": "Action",
+        "builder_title": "Quick PO Builder",
+        "builder_text": "Start a new purchase order against your Net-30 terms.",
+        "po_number_label": "PO Number",
+        "po_number_placeholder": "PO-2026-446",
+        "cost_center_label": "Cost Center",
+        "cost_center_options": "Fleet Maintenance,Brake & Chassis Bay,Heavy-Duty Diesel",
+        "ship_to_label": "Ship-To Location",
+        "ship_to_options": "Austin Central Bay,Houston North Bay,Dallas Fleet Depot",
+        "lines_label": "Line Items Preview",
+        "lines_total_label": "3 ITEMS",
+        "col_item": "Item",
+        "col_qty": "Qty",
+        "col_price": "Price",
+        "draft_text": "Save Draft",
+        "draft_url": "/pages/purchase-orders",
+        "submit_text": "Submit for Approval",
+        "submit_url": "/pages/purchase-orders",
+        "rules_title": "Purchasing Workflow Rules",
+        "erp_title": "PO & ERP Integration",
+        "erp_text": "Upload multi-line PO spreadsheets or connect your shop management system directly to Apex Auto.",
+        "erp_link_text": "Connect your ERP",
+        "erp_link_url": "/pages/contact"
+      },
+      "blocks": {
+        "filter_all": { "type": "filter", "settings": { "label": "All", "key": "all" } },
+        "filter_pending": { "type": "filter", "settings": { "label": "Pending", "key": "pending" } },
+        "filter_approved": { "type": "filter", "settings": { "label": "Approved", "key": "approved" } },
+        "filter_draft": { "type": "filter", "settings": { "label": "Draft", "key": "draft" } },
+        "po_1": { "type": "po", "settings": { "po_number": "PO-2026-445", "location": "Brake & Chassis Bay", "date": "Oct 12, 2026", "status_key": "pending", "status_text": "Needs Review", "status_tone": "accent", "total": "$4,280.00", "action_text": "Review", "action_tone": "accent", "link": "/pages/purchase-orders" } },
+        "po_2": { "type": "po", "settings": { "po_number": "PO-2026-444", "location": "Fleet Maintenance", "date": "Oct 11, 2026", "status_key": "pending", "status_text": "Needs Review", "status_tone": "accent", "total": "$1,940.00", "action_text": "Review", "action_tone": "accent", "link": "/pages/purchase-orders" } },
+        "po_3": { "type": "po", "settings": { "po_number": "PO-2026-441", "location": "Brake & Chassis Bay", "date": "Oct 09, 2026", "status_key": "pending", "status_text": "Needs Review", "status_tone": "accent", "total": "$3,120.00", "action_text": "Review", "action_tone": "accent", "link": "/pages/purchase-orders" } },
+        "po_4": { "type": "po", "settings": { "po_number": "PO-2026-438", "location": "Fleet Maintenance", "date": "Oct 07, 2026", "status_key": "approved", "status_text": "Approved", "status_tone": "outline", "total": "$2,760.00", "action_text": "View", "action_tone": "outline", "link": "/pages/purchase-orders" } },
+        "po_5": { "type": "po", "settings": { "po_number": "PO-2026-432", "location": "Heavy-Duty Diesel", "date": "Oct 05, 2026", "status_key": "draft", "status_text": "Draft", "status_tone": "muted", "total": "$5,430.00", "action_text": "Edit", "action_tone": "outline", "link": "/pages/purchase-orders" } },
+        "line_1": { "type": "line", "settings": { "sku": "BRK-4471-R", "name": "Ceramic Brake Pad Set — Front", "qty": "24", "price": "$2,073.60" } },
+        "line_2": { "type": "line", "settings": { "sku": "ROT-2210", "name": "Drilled & Slotted Rotor — 330mm", "qty": "12", "price": "$1,188.00" } },
+        "line_3": { "type": "line", "settings": { "sku": "SHK-8804", "name": "Gas Shock Absorber — Rear Pair", "qty": "8", "price": "$1,024.00" } },
+        "info_1": { "type": "info", "settings": { "label": "PO Checkout Requirement", "value": "Enabled · Required on all Net-30 orders", "strong": false, "divider": false } },
+        "info_2": { "type": "info", "settings": { "label": "Auto-Approve Limit", "value": "Orders under $2,500.00", "strong": false, "divider": false } },
+        "info_3": { "type": "info", "settings": { "label": "Primary Approver", "value": "Marcus Vance (Parts Director)", "strong": true, "divider": true } },
+        "info_4": { "type": "info", "settings": { "label": "Billing Consolidation", "value": "Monthly Net-30 Statement", "strong": false, "divider": true } }
+      },
+      "block_order": ["filter_all", "filter_pending", "filter_approved", "filter_draft", "po_1", "po_2", "po_3", "po_4", "po_5", "line_1", "line_2", "line_3", "info_1", "info_2", "info_3", "info_4"]
+    }
+  },
+  "order": ["po_header", "po_summary", "po_dashboard"]
+}

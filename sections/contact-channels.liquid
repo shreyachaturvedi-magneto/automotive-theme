@@ -1,0 +1,239 @@
+{% comment %}
+  Contact page direct contact channels: desk cards with phone and email.
+{% endcomment %}
+
+{%- liquid
+  assign channel_blocks = section.blocks | where: 'type', 'channel'
+-%}
+
+{%- if channel_blocks.size > 0 -%}
+  <div class="contact-channels">
+    <ul class="contact-channels__list">
+      {%- for block in channel_blocks -%}
+        {%- liquid
+          assign icon_file = 'icon-headset.svg'
+          case block.settings.icon
+            when 'package'
+              assign icon_file = 'icon-package.svg'
+            when 'store'
+              assign icon_file = 'icon-store.svg'
+            when 'truck'
+              assign icon_file = 'icon-truck.svg'
+            when 'wrench'
+              assign icon_file = 'icon-wrench.svg'
+          endcase
+        -%}
+        <li class="contact-channels__card" {{ block.shopify_attributes }}>
+          <div class="contact-channels__card-top">
+            <span class="contact-channels__icon" aria-hidden="true">{{ icon_file | inline_asset_content }}</span>
+            {%- if block.settings.badge != blank -%}
+              <span class="contact-channels__badge">{{ block.settings.badge | escape }}</span>
+            {%- endif -%}
+          </div>
+          <h2 class="contact-channels__title">{{ block.settings.title | escape }}</h2>
+          {%- if block.settings.description != blank -%}
+            <p class="contact-channels__desc">{{ block.settings.description | escape }}</p>
+          {%- endif -%}
+          <div class="contact-channels__contacts">
+            {%- if block.settings.phone != blank -%}
+              <a class="contact-channels__phone" href="tel:{{ block.settings.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' | remove: '.' }}">{{ block.settings.phone | escape }}</a>
+            {%- endif -%}
+            {%- if block.settings.email != blank -%}
+              <a class="contact-channels__email" href="mailto:{{ block.settings.email | escape }}">{{ block.settings.email | escape }}</a>
+            {%- endif -%}
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .contact-channels {
+    padding-block-end: var(--space-8);
+  }
+
+  .contact-channels__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-channels__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .contact-channels__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .contact-channels__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-height);
+    height: var(--control-height);
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-accent-text);
+  }
+
+  .contact-channels__icon svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .contact-channels__badge {
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-accent-text);
+  }
+
+  .contact-channels__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .contact-channels__desc {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .contact-channels__contacts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-block-start: var(--space-3);
+    margin-block-start: auto;
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .contact-channels__phone {
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .contact-channels__phone:hover {
+    text-decoration: underline;
+  }
+
+  .contact-channels__email {
+    font-size: var(--text-sm);
+    color: var(--color-accent-text);
+    text-decoration: none;
+  }
+
+  .contact-channels__email:hover {
+    text-decoration: underline;
+  }
+
+  .contact-channels__card a:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (min-width: 48rem) {
+    .contact-channels__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .contact-channels__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.contact_channels",
+  "blocks": [
+    {
+      "type": "channel",
+      "name": "t:sections.contact.channel",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "t:sections.contact.channel_icon", "options": [
+          { "value": "headset", "label": "t:sections.contact.icon_headset" },
+          { "value": "package", "label": "t:sections.contact.icon_package" },
+          { "value": "store", "label": "t:sections.contact.icon_store" },
+          { "value": "truck", "label": "t:sections.contact.icon_truck" },
+          { "value": "wrench", "label": "t:sections.contact.icon_wrench" }
+        ], "default": "headset" },
+        { "type": "text", "id": "badge", "label": "t:sections.contact.channel_badge" },
+        { "type": "text", "id": "title", "label": "t:sections.contact.channel_title" },
+        { "type": "textarea", "id": "description", "label": "t:sections.contact.channel_description" },
+        { "type": "text", "id": "phone", "label": "t:sections.contact.channel_phone" },
+        { "type": "text", "id": "email", "label": "t:sections.contact.channel_email" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.contact_channels",
+      "blocks": [
+        {
+          "type": "channel",
+          "settings": {
+            "icon": "headset",
+            "badge": "24/7 FITMENT LINE",
+            "title": "Technical & Fitment Desk",
+            "description": "Caliper clearance, rotor sizing, and OEM cross-reference checks.",
+            "phone": "(800) 555-0194",
+            "email": "fitment@apexautoparts.com"
+          }
+        },
+        {
+          "type": "channel",
+          "settings": {
+            "icon": "package",
+            "badge": "ORDER SUPPORT",
+            "title": "Orders & Core Returns",
+            "description": "Same-day dispatch tracking, freight claims, and prepaid core labels.",
+            "phone": "(800) 555-0148",
+            "email": "orders@apexautoparts.com"
+          }
+        },
+        {
+          "type": "channel",
+          "settings": {
+            "icon": "store",
+            "badge": "WHOLESALE",
+            "title": "Wholesale & Fleet Desk",
+            "description": "Commercial accounts, bulk SKU quotes, and shop delivery routes.",
+            "phone": "(800) 555-0172",
+            "email": "fleet@apexautoparts.com"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
