@@ -1,0 +1,268 @@
+{% comment %}
+  Account dashboard: breadcrumb + account overview header card.
+{% endcomment %}
+
+<div class="account-header">
+  <nav class="account-header__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
+    <ol class="account-header__breadcrumb-list">
+      <li>
+        <a href="{{ routes.root_url }}">{{ 'collection.breadcrumb_home' | t }}</a>
+      </li>
+      {%- if section.settings.parent_label != blank -%}
+        <li>
+          <a href="{{ section.settings.parent_url | default: routes.root_url }}">{{ section.settings.parent_label | escape }}</a>
+        </li>
+      {%- endif -%}
+      <li aria-current="page">{{ section.settings.title | default: page.title | escape }}</li>
+    </ol>
+  </nav>
+
+  <div class="account-header__card">
+    <div class="account-header__info">
+      <div class="account-header__badges">
+        {%- if section.settings.status_text != blank -%}
+          <span class="account-header__badge account-header__badge--status">
+            <span class="account-header__badge-icon" aria-hidden="true">{{ 'icon-check-circle.svg' | inline_asset_content }}</span>
+            {{ section.settings.status_text | escape }}
+          </span>
+        {%- endif -%}
+        {%- if section.settings.meta_text != blank -%}
+          <span class="account-header__badge account-header__badge--meta">{{ section.settings.meta_text | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.tier_text != blank -%}
+          <span class="account-header__badge account-header__badge--tier">{{ section.settings.tier_text | escape }}</span>
+        {%- endif -%}
+      </div>
+      <h1 class="account-header__title">{{ section.settings.heading | escape }}</h1>
+      {%- if section.settings.text != blank -%}
+        <p class="account-header__lead">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="account-header__actions">
+      {%- if section.settings.secondary_text != blank -%}
+        <a class="account-header__btn account-header__btn--secondary" href="{{ section.settings.secondary_url | default: '/pages/account' }}">
+          <span class="account-header__btn-icon" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+          {{ section.settings.secondary_text | escape }}
+        </a>
+      {%- endif -%}
+      {%- if section.settings.primary_text != blank -%}
+        <a class="account-header__btn account-header__btn--primary" href="{{ section.settings.primary_url | default: '/pages/shop' }}">
+          <span class="account-header__btn-icon" aria-hidden="true">{{ 'icon-cart.svg' | inline_asset_content }}</span>
+          {{ section.settings.primary_text | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .account-header {
+    padding-block-end: var(--space-8);
+  }
+
+  .account-header__breadcrumb-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  .account-header__breadcrumb-list li + li::before {
+    content: '/';
+    color: var(--color-text-muted);
+  }
+
+  .account-header__breadcrumb-list a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .account-header__breadcrumb-list a:hover {
+    text-decoration: underline;
+  }
+
+  .account-header__breadcrumb-list [aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .account-header__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .account-header__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .account-header__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .account-header__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    white-space: nowrap;
+  }
+
+  .account-header__badge--status {
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    color: var(--color-accent-text);
+  }
+
+  .account-header__badge-icon svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .account-header__badge--meta {
+    background: var(--color-surface-sunken);
+    color: var(--color-text-muted);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .account-header__badge--tier {
+    background: var(--color-surface-sunken);
+    color: var(--color-text);
+  }
+
+  .account-header__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .account-header__lead {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .account-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .account-header__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .account-header__btn-icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .account-header__btn--secondary {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .account-header__btn--secondary:hover {
+    border-color: var(--color-accent);
+  }
+
+  .account-header__btn--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .account-header__btn--primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .account-header a:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (min-width: 48rem) {
+    .account-header__card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .account-header__info {
+      flex: 1;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .account-header__card {
+      padding: var(--space-4);
+    }
+
+    .account-header__title {
+      font-size: var(--text-xl);
+    }
+
+    .account-header__btn {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.account_header",
+  "settings": [
+    { "type": "text", "id": "parent_label", "label": "t:sections.account_header.parent_label", "default": "Wholesale" },
+    { "type": "url", "id": "parent_url", "label": "t:sections.account_header.parent_url" },
+    { "type": "text", "id": "heading", "label": "t:sections.account_header.heading", "default": "Good afternoon, Marcus" },
+    { "type": "text", "id": "status_text", "label": "t:sections.account_header.status_text", "default": "NET-30 TERMS ACTIVE" },
+    { "type": "text", "id": "meta_text", "label": "t:sections.account_header.meta_text", "default": "ACCT #W-20841 · GOLD TIER" },
+    { "type": "text", "id": "tier_text", "label": "t:sections.account_header.tier_text" },
+    { "type": "textarea", "id": "text", "label": "t:sections.account_header.text", "default": "Here's your commercial account at a glance—open balance, upcoming invoices, and this month's activity." },
+    { "type": "text", "id": "secondary_text", "label": "t:sections.account_header.secondary_text", "default": "Download Statement" },
+    { "type": "url", "id": "secondary_url", "label": "t:sections.account_header.secondary_url" },
+    { "type": "text", "id": "primary_text", "label": "t:sections.account_header.primary_text", "default": "Place Reorder" },
+    { "type": "url", "id": "primary_url", "label": "t:sections.account_header.primary_url" }
+  ],
+  "presets": [
+    { "name": "t:general.account_header" }
+  ]
+}
+{% endschema %}

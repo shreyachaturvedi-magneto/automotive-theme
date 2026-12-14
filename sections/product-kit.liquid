@@ -1,0 +1,329 @@
+{% comment %}
+  "Complete the kit": kit_products metafield items with checkboxes,
+  live total and add-kit-to-cart. Hidden when no kit products.
+{% endcomment %}
+
+{%- liquid
+  assign kit_products = product.metafields.custom.kit_products.value
+  assign discount = section.settings.kit_discount
+  assign current_id = product.id
+-%}
+
+{%- if kit_products != blank -%}
+  <section
+    class="product-kit"
+    data-product-kit
+    data-currency="{{ shop.currency }}"
+    data-i18n-count="{{ 'product_kit.item_count' | t: count: '%COUNT%' | escape }}"
+    data-i18n-add="{{ 'products.add_to_cart' | t | escape }}"
+    data-i18n-adding="{{ 'products.adding_to_cart' | t | escape }}"
+    data-i18n-added="{{ 'products.added_to_cart' | t | escape }}"
+    data-i18n-error="{{ 'products.add_error' | t | escape }}"
+  >
+    <h2 class="product-kit__title">{{ 'product_kit.title' | t }}</h2>
+
+    <ul class="product-kit__items" role="list">
+      <li class="product-kit__item product-kit__item--current">
+        {%- assign kit_image = product.featured_image -%}
+        <label class="product-kit__check">
+          <input type="checkbox" checked disabled data-kit-fixed data-kit-variant-id="{{ product.selected_or_first_available_variant.id }}">
+          <span class="product-kit__box" aria-hidden="true"></span>
+        </label>
+        <a class="product-kit__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+          {%- if kit_image -%}
+            {{ kit_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '80px', alt: kit_image.alt | default: product.title }}
+          {%- endif -%}
+        </a>
+        <div class="product-kit__info">
+          <a class="product-kit__name" href="{{ product.url }}">{{ product.title | escape }}</a>
+          <span class="product-kit__price" data-kit-price>{{ product.selected_or_first_available_variant.price | money }}</span>
+        </div>
+      </li>
+
+      {%- for kit_product in kit_products -%}
+        {%- if kit_product.id != current_id -%}
+          <li class="product-kit__plus" aria-hidden="true">+</li>
+          {%- assign kit_variant = kit_product.selected_or_first_available_variant -%}
+          {%- assign kit_image = kit_product.featured_image -%}
+          <li class="product-kit__item">
+            <label class="product-kit__check">
+              <input type="checkbox" checked data-kit-check data-variant-id="{{ kit_variant.id }}" data-price="{{ kit_variant.price }}">
+              <span class="product-kit__box" aria-hidden="true"></span>
+            </label>
+            <a class="product-kit__media" href="{{ kit_product.url }}" tabindex="-1" aria-hidden="true">
+              {%- if kit_image -%}
+                {{ kit_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '80px', alt: kit_image.alt | default: kit_product.title }}
+              {%- endif -%}
+            </a>
+            <div class="product-kit__info">
+              <a class="product-kit__name" href="{{ kit_product.url }}">{{ kit_product.title | escape }}</a>
+              <span class="product-kit__price" data-kit-price>{{ kit_variant.price | money }}</span>
+            </div>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+
+    <div class="product-kit__summary">
+      <p class="product-kit__count" data-kit-count></p>
+      <p class="product-kit__total">
+        <span>{{ 'product_kit.total' | t }}</span>
+        <strong data-kit-total></strong>
+      </p>
+      {%- if discount > 0 -%}
+        <p class="product-kit__save">{{ 'product_kit.you_save' | t: percent: discount }}</p>
+      {%- endif -%}
+      <button type="button" class="product-kit__add" data-kit-add>
+        <span data-kit-add-label>{{ 'product_kit.add_kit' | t }}</span>
+      </button>
+      <p class="product-kit__status" data-kit-status role="status" aria-live="polite"></p>
+    </div>
+  </section>
+{%- endif -%}
+
+<script src="{{ 'product-extras.js' | asset_url }}" type="module" defer></script>
+
+{% stylesheet %}
+  .product-kit {
+    margin-block-start: var(--section-spacing);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  .product-kit__title {
+    margin: 0 0 var(--space-6);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .product-kit__items {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .product-kit__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    min-width: 0;
+  }
+
+  .product-kit__item--current {
+    border-color: var(--color-border-strong);
+  }
+
+  .product-kit__plus {
+    flex-shrink: 0;
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    color: var(--color-text-muted);
+  }
+
+  .product-kit__check {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .product-kit__check input {
+    position: absolute;
+    inset: 0;
+    width: var(--control-height);
+    height: var(--control-height);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .product-kit__box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-height-sm);
+    height: var(--control-height-sm);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .product-kit__check input:checked + .product-kit__box {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .product-kit__check input:checked + .product-kit__box::after {
+    content: '';
+    width: var(--space-2);
+    height: var(--space-3);
+    border: solid var(--color-on-accent);
+    border-width: 0 var(--border-width) var(--border-width) 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  .product-kit__check input:focus-visible + .product-kit__box {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .product-kit__media {
+    flex-shrink: 0;
+    width: var(--space-16);
+    height: var(--space-16);
+    display: block;
+    background: var(--color-media-bg);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .product-kit__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .product-kit__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .product-kit__name {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .product-kit__name:hover {
+    text-decoration: underline;
+  }
+
+  .product-kit__price {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .product-kit__summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-block-start: var(--space-6);
+    padding-block-start: var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .product-kit__count,
+  .product-kit__total,
+  .product-kit__save {
+    margin: 0;
+    font-size: var(--text-md);
+    color: var(--color-text-muted);
+  }
+
+  .product-kit__total strong {
+    font-size: var(--text-xl);
+    color: var(--color-text);
+  }
+
+  .product-kit__save {
+    color: var(--color-fits);
+    font-weight: var(--weight-semibold);
+  }
+
+  .product-kit__add {
+    margin-inline-start: auto;
+    min-height: var(--control-height);
+    padding: 0 var(--space-6);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    border: 0;
+    border-radius: var(--radius-button);
+    font: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-bold);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .product-kit__add:hover {
+    background-color: var(--color-accent-hover);
+  }
+
+  .product-kit__add:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .product-kit__status {
+    flex-basis: 100%;
+    margin: 0;
+    min-height: var(--text-sm);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .product-kit__status[data-kind='error'] {
+    color: var(--color-doesnt-fit);
+  }
+
+  @media (max-width: 47.99rem) {
+    .product-kit {
+      padding: var(--space-4);
+    }
+
+    .product-kit__items {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .product-kit__plus {
+      display: none;
+    }
+
+    .product-kit__add {
+      margin-inline-start: 0;
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.product_kit",
+  "settings": [
+    {
+      "type": "range",
+      "id": "kit_discount",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "label": "t:sections.product_kit.discount",
+      "info": "t:sections.product_kit.discount_info",
+      "default": 10
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

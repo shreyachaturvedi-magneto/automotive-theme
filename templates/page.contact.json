@@ -1,0 +1,120 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "header": {
+      "type": "contact-header",
+      "settings": {}
+    },
+    "channels": {
+      "type": "contact-channels",
+      "blocks": {
+        "channel_fitment": {
+          "type": "channel",
+          "settings": {
+            "icon": "headset",
+            "badge": "24/7 FITMENT LINE",
+            "title": "Technical & Fitment Desk",
+            "description": "Caliper clearance, rotor sizing, and OEM cross-reference checks.",
+            "phone": "(800) 555-0194",
+            "email": "fitment@apexautoparts.com"
+          }
+        },
+        "channel_orders": {
+          "type": "channel",
+          "settings": {
+            "icon": "package",
+            "badge": "ORDER SUPPORT",
+            "title": "Orders & Core Returns",
+            "description": "Same-day dispatch tracking, freight claims, and prepaid core labels.",
+            "phone": "(800) 555-0148",
+            "email": "orders@apexautoparts.com"
+          }
+        },
+        "channel_wholesale": {
+          "type": "channel",
+          "settings": {
+            "icon": "store",
+            "badge": "WHOLESALE",
+            "title": "Wholesale & Fleet Desk",
+            "description": "Commercial accounts, bulk SKU quotes, and shop delivery routes.",
+            "phone": "(800) 555-0172",
+            "email": "fleet@apexautoparts.com"
+          }
+        }
+      },
+      "block_order": [
+        "channel_fitment",
+        "channel_orders",
+        "channel_wholesale"
+      ]
+    },
+    "form": {
+      "type": "contact-form",
+      "blocks": {
+        "hour_weekdays": {
+          "type": "hour",
+          "settings": {
+            "day": "Mon – Fri",
+            "time": "7:00 AM – 6:00 PM"
+          }
+        },
+        "hour_saturday": {
+          "type": "hour",
+          "settings": {
+            "day": "Saturday",
+            "time": "8:00 AM – 2:00 PM"
+          }
+        },
+        "hour_sunday": {
+          "type": "hour",
+          "settings": {
+            "day": "Sunday",
+            "time": "Closed"
+          }
+        },
+        "link_track": {
+          "type": "slink",
+          "settings": {
+            "title": "Track Your Order",
+            "url": "/pages/track-order"
+          }
+        },
+        "link_fitment": {
+          "type": "slink",
+          "settings": {
+            "title": "Fitment Guarantee",
+            "url": "/pages/fitment-guarantee"
+          }
+        },
+        "link_returns": {
+          "type": "slink",
+          "settings": {
+            "title": "Returns & Core Charges",
+            "url": "/pages/returns"
+          }
+        }
+      },
+      "block_order": [
+        "hour_weekdays",
+        "hour_saturday",
+        "hour_sunday",
+        "link_track",
+        "link_fitment",
+        "link_returns"
+      ]
+    }
+  },
+  "order": [
+    "header",
+    "channels",
+    "form"
+  ]
+}

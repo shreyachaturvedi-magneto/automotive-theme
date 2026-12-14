@@ -1,0 +1,113 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "lookup": {
+      "type": "oem-lookup",
+      "blocks": {
+        "example_1": { "type": "example", "settings": { "label": "ML3Z-2001-A", "query": "ML3Z-2001-A" } },
+        "example_2": { "type": "example", "settings": { "label": "D1425", "query": "D1425" } },
+        "example_3": { "type": "example", "settings": { "label": "ACT2076F", "query": "ACT2076F" } },
+        "example_4": { "type": "example", "settings": { "label": "EBC Yellowstuff", "query": "EBC Yellowstuff" } }
+      },
+      "block_order": ["example_1", "example_2", "example_3", "example_4"],
+      "settings": {
+        "heading": "OEM Part Cross-Reference Lookup",
+        "badge": "FREE OEM LOOKUP",
+        "text": "Enter any OEM, dealer, or factory part number. We return the exact stocked equivalent, verified fitment, and live counter pricing—no guessing.",
+        "search_placeholder": "e.g. ML3Z-2001-A",
+        "examples_label": "Try:"
+      }
+    },
+    "summary": {
+      "type": "oem-summary",
+      "settings": {
+        "badge": "EXACT OEM MATCH",
+        "meta": "OEM REF · ML3Z-2001-A",
+        "title": "Motorcraft ML3Z-2001-A Front Brake Pad Set",
+        "text": "Factory-fit ceramic pad set for F-150 (2004–2008). Matches the dealer part number 1:1.",
+        "chip_text": "IN STOCK · SHIPS TODAY"
+      }
+    },
+    "table": {
+      "type": "oem-table",
+      "blocks": {
+        "row_1": {
+          "type": "row",
+          "settings": {
+            "name": "Brembo Ceramic Front Brake Pad Set",
+            "subtitle": "ML3Z-2001-A equivalent",
+            "oem_number": "ML3Z-2001-A",
+            "cross_number": "P 85 713",
+            "fitment_text": "Direct Fit",
+            "note_text": "OE ceramic compound",
+            "price_text": "$42.99",
+            "action_text": "View"
+          }
+        },
+        "row_2": {
+          "type": "row",
+          "settings": {
+            "name": "Bosch QuietCast Ceramic Pad Set",
+            "subtitle": "D1425 equivalent",
+            "oem_number": "D1425",
+            "cross_number": "ML3Z-2001-A",
+            "fitment_text": "Direct Fit",
+            "note_text": "Low-dust formula",
+            "price_text": "$38.50",
+            "action_text": "View"
+          }
+        },
+        "row_3": {
+          "type": "row",
+          "settings": {
+            "name": "Akebono ProACT Ultra-Premium Pads",
+            "subtitle": "ProACT equivalent",
+            "oem_number": "ACT2076F",
+            "cross_number": "ML3Z-2001-A",
+            "fitment_text": "Direct Fit",
+            "note_text": "Ultra-premium",
+            "price_text": "$64.25",
+            "action_text": "View"
+          }
+        },
+        "row_4": {
+          "type": "row",
+          "settings": {
+            "name": "Motorcraft Genuine OE Brake Pad Kit",
+            "subtitle": "Factory kit",
+            "oem_number": "ML3Z-2001-A",
+            "cross_number": "—",
+            "fitment_text": "Direct Fit",
+            "note_text": "OEM genuine",
+            "price_text": "$51.00",
+            "action_text": "View"
+          }
+        }
+      },
+      "block_order": ["row_1", "row_2", "row_3", "row_4"],
+      "settings": {
+        "title": "Cross-Reference Comparison",
+        "text": "Stocked equivalents for the looked-up number, verified against fitment data."
+      }
+    },
+    "counter": {
+      "type": "oem-counter",
+      "settings": {
+        "title": "Need more than one? Bulk SKU lookup",
+        "text": "Paste a full parts list or SKU sheet. Our counter team prices, cross-references, and reserves stock in one pass.",
+        "secondary_text": "Quick Order by SKU",
+        "primary_text": "Talk to Counter",
+        "primary_url": "/pages/contact"
+      }
+    }
+  },
+  "order": ["lookup", "summary", "table", "counter"]
+}

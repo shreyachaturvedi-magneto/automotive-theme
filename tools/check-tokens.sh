@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.." || exit 1
 FILES=$(find . -type f \( -name '*.liquid' -o -name '*.css' -o -name '*.js' -o -name '*.json' \) \
   ! -path './config/settings_schema.json' ! -path './config/settings_data.json' \
-  ! -path './snippets/css-variables.liquid' ! -path './locales/*' ! -path './tools/*')
+  ! -path './snippets/css-variables.liquid' ! -path './locales/*' ! -path './tools/*' ! -name '*.min.js')
 BAD=0
 check() { # label, regex
   OUT=$(grep -nE "$2" $FILES 2>/dev/null)

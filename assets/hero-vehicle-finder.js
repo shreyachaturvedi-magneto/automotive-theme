@@ -1,3 +1,5 @@
+import { setVehicle } from './vehicle-store.js';
+
 const instances = new Map();
 
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -83,6 +85,11 @@ const initHero = (hero) => {
           return;
         }
         queryEl.value = parts.join(' ');
+        setVehicle({
+          year: yearEl.value,
+          make: makeEl.value,
+          model: modelEl.value,
+        });
       },
       { signal }
     );

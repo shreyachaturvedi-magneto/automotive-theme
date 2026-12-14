@@ -1,0 +1,259 @@
+{% comment %}
+  Shop by Brand featured OEM & performance partner cards.
+{% endcomment %}
+
+{%- liquid
+  assign featured_blocks = section.blocks | where: 'type', 'featured'
+-%}
+
+{%- if featured_blocks.size > 0 -%}
+  <div class="brand-featured">
+    <div class="brand-featured__head">
+      <h2 class="brand-featured__title">{{ section.settings.title | escape }}</h2>
+      {%- if section.settings.text != blank -%}
+        <p class="brand-featured__desc">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <ul class="brand-featured__grid">
+      {%- for block in featured_blocks -%}
+        <li class="brand-featured__card" {{ block.shopify_attributes }}>
+          <div class="brand-featured__top">
+            <div class="brand-featured__brand">
+              {%- if block.settings.image != blank -%}
+                {{ block.settings.image | image_url: width: 400 | image_tag: class: 'brand-featured__logo', loading: 'lazy', widths: '160, 320, 400', sizes: '10rem', alt: block.settings.name }}
+              {%- else -%}
+                <span class="brand-featured__wordmark">{{ block.settings.name | escape }}</span>
+              {%- endif -%}
+            </div>
+            {%- if block.settings.badge != blank -%}
+              <span class="brand-featured__badge">{{ block.settings.badge | escape }}</span>
+            {%- endif -%}
+          </div>
+          {%- if block.settings.description != blank -%}
+            <p class="brand-featured__text">{{ block.settings.description | escape }}</p>
+          {%- endif -%}
+          <div class="brand-featured__foot">
+            {%- if block.settings.meta != blank -%}
+              <span class="brand-featured__meta">{{ block.settings.meta | escape }}</span>
+            {%- endif -%}
+            {%- if block.settings.button_text != blank -%}
+              <a class="brand-featured__btn" href="{{ block.settings.link | default: routes.all_products_collection_url }}">{{ block.settings.button_text | escape }}</a>
+            {%- endif -%}
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .brand-featured {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block-end: var(--space-8);
+  }
+
+  .brand-featured__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .brand-featured__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .brand-featured__desc {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .brand-featured__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .brand-featured__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand-featured__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--icon-md);
+  }
+
+  .brand-featured__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
+  }
+
+  .brand-featured__logo {
+    max-height: var(--icon-md);
+    width: auto;
+  }
+
+  .brand-featured__wordmark {
+    font-family: var(--font-heading);
+    font-size: var(--text-md);
+    font-weight: var(--weight-heavy);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text);
+  }
+
+  .brand-featured__badge {
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-accent-text);
+  }
+
+  .brand-featured__text {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .brand-featured__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block-start: var(--space-3);
+    margin-block-start: auto;
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .brand-featured__meta {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+  }
+
+  .brand-featured__btn {
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-accent);
+    border-radius: var(--radius-button);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-on-accent);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .brand-featured__btn:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .brand-featured__card a:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (min-width: 48rem) {
+    .brand-featured__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .brand-featured__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.brand_featured",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.brand_featured.title", "default": "Featured OEM & Performance Partners" },
+    { "type": "text", "id": "text", "label": "t:sections.brand_featured.text", "default": "Authorized distribution with full warranty backing." }
+  ],
+  "blocks": [
+    {
+      "type": "featured",
+      "name": "t:sections.brand_featured.featured",
+      "settings": [
+        { "type": "text", "id": "name", "label": "t:sections.brand_featured.featured_name" },
+        { "type": "image_picker", "id": "image", "label": "t:sections.brand_featured.featured_logo", "info": "t:sections.brand_featured.featured_logo_info" },
+        { "type": "text", "id": "badge", "label": "t:sections.brand_featured.featured_badge" },
+        { "type": "textarea", "id": "description", "label": "t:sections.brand_featured.featured_description" },
+        { "type": "text", "id": "meta", "label": "t:sections.brand_featured.featured_meta" },
+        { "type": "text", "id": "button_text", "label": "t:sections.brand_featured.featured_button_text", "default": "Shop brand" },
+        { "type": "url", "id": "link", "label": "t:sections.brand_featured.featured_link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.brand_featured",
+      "blocks": [
+        {
+          "type": "featured",
+          "settings": {
+            "name": "Brembo",
+            "badge": "OEM PARTNER",
+            "description": "Ceramic brake pads, UV-coated rotors, and big brake caliper kits engineered for street and track.",
+            "meta": "Brakes & Rotors",
+            "button_text": "Shop Brembo",
+            "link": "/collections/brakes"
+          }
+        },
+        {
+          "type": "featured",
+          "settings": {
+            "name": "Bosch",
+            "badge": "OE SUPPLIER",
+            "description": "QuietCast brake pads, oxygen sensors, fuel injectors, and OEM ignition coils.",
+            "meta": "Ignition & Sensors",
+            "button_text": "Shop Bosch",
+            "link": "/collections/electrical"
+          }
+        },
+        {
+          "type": "featured",
+          "settings": {
+            "name": "Bilstein",
+            "badge": "PERFORMANCE",
+            "description": "Monotube B6/B8 gas-pressure shocks, leveling kits, and coilover suspension systems.",
+            "meta": "Suspension",
+            "button_text": "Shop Bilstein",
+            "link": "/collections/suspension"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

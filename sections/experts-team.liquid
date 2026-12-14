@@ -1,0 +1,299 @@
+{% comment %}
+  Talk to Experts specialists grid.
+{% endcomment %}
+
+{%- liquid
+  assign expert_blocks = section.blocks | where: 'type', 'expert'
+-%}
+
+{%- if expert_blocks.size > 0 -%}
+  <div class="experts-team">
+    <div class="experts-team__head">
+      <div class="experts-team__head-text">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="experts-team__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        <h2 class="experts-team__title">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.text != blank -%}
+          <p class="experts-team__desc">{{ section.settings.text | escape }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <ul class="experts-team__grid">
+      {%- for block in expert_blocks -%}
+        {%- liquid
+          assign icon_file = 'icon-headset.svg'
+          case block.settings.icon
+            when 'wrench'
+              assign icon_file = 'icon-wrench.svg'
+            when 'engine'
+              assign icon_file = 'icon-engine.svg'
+            when 'tools'
+              assign icon_file = 'icon-tools.svg'
+            when 'car'
+              assign icon_file = 'icon-car.svg'
+            when 'shield'
+              assign icon_file = 'icon-shield-check.svg'
+            when 'star'
+              assign icon_file = 'icon-star.svg'
+          endcase
+        -%}
+        <li class="experts-team__card" {{ block.shopify_attributes }}>
+          <div class="experts-team__card-top">
+            <span class="experts-team__icon" aria-hidden="true">{{ icon_file | inline_asset_content }}</span>
+            {%- if block.settings.badge != blank -%}
+              <span class="experts-team__badge">{{ block.settings.badge | escape }}</span>
+            {%- endif -%}
+          </div>
+          <h3 class="experts-team__name">{{ block.settings.name | escape }}</h3>
+          {%- if block.settings.role != blank -%}
+            <p class="experts-team__role">{{ block.settings.role | escape }}</p>
+          {%- endif -%}
+          {%- if block.settings.bio != blank -%}
+            <p class="experts-team__bio">{{ block.settings.bio | escape }}</p>
+          {%- endif -%}
+          {%- if block.settings.button_text != blank -%}
+            <a class="experts-team__btn" href="{{ block.settings.button_url | default: '#' }}">{{ block.settings.button_text | escape }}</a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .experts-team {
+    padding-block-end: var(--space-8);
+  }
+
+  .experts-team__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-block-end: var(--space-6);
+  }
+
+  .experts-team__head-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .experts-team__eyebrow {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .experts-team__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .experts-team__desc {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .experts-team__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .experts-team__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .experts-team__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .experts-team__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-height);
+    height: var(--control-height);
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-accent-text);
+  }
+
+  .experts-team__icon svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .experts-team__badge {
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-accent-text);
+  }
+
+  .experts-team__name {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .experts-team__role {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .experts-team__bio {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .experts-team__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height);
+    margin-top: auto;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    text-decoration: none;
+    text-align: center;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .experts-team__btn:hover {
+    background: var(--color-surface-tint);
+  }
+
+  .experts-team__card a:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (min-width: 48rem) {
+    .experts-team__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .experts-team__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.experts_team",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "t:sections.experts.team_eyebrow", "default": "OUR SPECIALISTS" },
+    { "type": "text", "id": "title", "label": "t:sections.experts.team_title", "default": "Meet Our Specialists" },
+    { "type": "text", "id": "text", "label": "t:sections.experts.team_text", "default": "Every call is answered by a certified technician who has turned wrenches—never a script." }
+  ],
+  "blocks": [
+    {
+      "type": "expert",
+      "name": "t:sections.experts.expert",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "t:sections.experts.expert_icon", "options": [
+          { "value": "headset", "label": "t:sections.experts.icon_headset" },
+          { "value": "wrench", "label": "t:sections.experts.icon_wrench" },
+          { "value": "engine", "label": "t:sections.experts.icon_engine" },
+          { "value": "tools", "label": "t:sections.experts.icon_tools" },
+          { "value": "car", "label": "t:sections.experts.icon_car" },
+          { "value": "shield", "label": "t:sections.experts.icon_shield" },
+          { "value": "star", "label": "t:sections.experts.icon_star" }
+        ], "default": "headset" },
+        { "type": "text", "id": "badge", "label": "t:sections.experts.expert_badge" },
+        { "type": "text", "id": "name", "label": "t:sections.experts.expert_name" },
+        { "type": "text", "id": "role", "label": "t:sections.experts.expert_role" },
+        { "type": "textarea", "id": "bio", "label": "t:sections.experts.expert_bio" },
+        { "type": "text", "id": "button_text", "label": "t:sections.experts.expert_button_text" },
+        { "type": "url", "id": "button_url", "label": "t:sections.experts.expert_button_url" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.experts_team",
+      "blocks": [
+        {
+          "type": "expert",
+          "settings": {
+            "icon": "shield",
+            "badge": "ASE MASTER",
+            "name": "Marcus Vance",
+            "role": "ASE Master Brake & Chassis · 14 yrs exp",
+            "bio": "Former dealership service manager. Specializes in rotor metallurgy, caliper rebuilds, and stopping-distance audits.",
+            "button_text": "Ask Marcus",
+            "button_url": "#"
+          }
+        },
+        {
+          "type": "expert",
+          "settings": {
+            "icon": "engine",
+            "badge": "OEM FITMENT",
+            "name": "Elena Rostova",
+            "role": "Powertrain & OEM Fitment · 11 yrs exp",
+            "bio": "Cross-reference specialist. Verifies supersessions, VIN splits, and factory service bulletins before we quote.",
+            "button_text": "Ask Elena",
+            "button_url": "#"
+          }
+        },
+        {
+          "type": "expert",
+          "settings": {
+            "icon": "wrench",
+            "badge": "FLEET",
+            "name": "Devon Brooks",
+            "role": "Heavy-Duty & Fleet Tech · 16 yrs exp",
+            "bio": "Builds bulk service kits for municipal and commercial fleets. Knows Net-30 terms and core recovery inside out.",
+            "button_text": "Ask Devon",
+            "button_url": "#"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,160 @@
+{% comment %}
+  Wholesale page: core benefits grid.
+{% endcomment %}
+
+{%- assign benefit_blocks = section.blocks | where: 'type', 'benefit' -%}
+
+<div class="wholesale-benefits">
+  <h2 class="wholesale-benefits__title">{{ section.settings.title | escape }}</h2>
+
+  {%- if benefit_blocks.size > 0 -%}
+    <div class="wholesale-benefits__grid">
+      {%- for block in benefit_blocks -%}
+        <article class="wholesale-benefits__card" {{ block.shopify_attributes }}>
+          <span class="wholesale-benefits__icon" aria-hidden="true">
+            {%- case block.settings.icon -%}
+              {%- when 'shield' -%}
+                {{- 'icon-shield-check.svg' | inline_asset_content -}}
+              {%- when 'truck' -%}
+                {{- 'icon-truck.svg' | inline_asset_content -}}
+              {%- when 'headset' -%}
+                {{- 'icon-headset.svg' | inline_asset_content -}}
+              {%- when 'star' -%}
+                {{- 'icon-star.svg' | inline_asset_content -}}
+              {%- when 'wrench' -%}
+                {{- 'icon-wrench.svg' | inline_asset_content -}}
+              {%- else -%}
+                {{- 'icon-package.svg' | inline_asset_content -}}
+            {%- endcase -%}
+          </span>
+          <div class="wholesale-benefits__text">
+            <h3 class="wholesale-benefits__card-title">{{ block.settings.title | escape }}</h3>
+            {%- if block.settings.text != blank -%}
+              <p class="wholesale-benefits__card-text">{{ block.settings.text | escape }}</p>
+            {%- endif -%}
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .wholesale-benefits {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .wholesale-benefits__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-normal);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .wholesale-benefits__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .wholesale-benefits__card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .wholesale-benefits__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-10);
+    height: var(--space-10);
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-md);
+    color: var(--color-accent-text);
+  }
+
+  .wholesale-benefits__icon svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .wholesale-benefits__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .wholesale-benefits__card-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-normal);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .wholesale-benefits__card-text {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .wholesale-benefits__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.wholesale_benefits",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.wholesale_benefits.title", "default": "Why Shops & Fleets Choose Apex Wholesale" }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "t:sections.wholesale_benefits.benefit",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "t:labels.icon", "default": "package", "options": [
+          { "value": "package", "label": "t:options.benefit_icon.package" },
+          { "value": "shield", "label": "t:options.benefit_icon.shield" },
+          { "value": "truck", "label": "t:options.benefit_icon.truck" },
+          { "value": "headset", "label": "t:options.benefit_icon.headset" },
+          { "value": "star", "label": "t:options.benefit_icon.star" },
+          { "value": "wrench", "label": "t:options.benefit_icon.wrench" }
+        ]},
+        { "type": "text", "id": "title", "label": "t:sections.wholesale_benefits.benefit_title" },
+        { "type": "textarea", "id": "text", "label": "t:sections.wholesale_benefits.benefit_text" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.wholesale_benefits",
+      "blocks": [
+        { "type": "benefit", "settings": { "icon": "package", "title": "Volume Pricing Tiers", "text": "Automatic discounts that scale with your order size, applied at checkout." } },
+        { "type": "benefit", "settings": { "icon": "shield", "title": "Net-30 Credit Terms", "text": "Approved accounts invoice monthly so your cash flow stays intact." } },
+        { "type": "benefit", "settings": { "icon": "truck", "title": "Priority Fulfillment", "text": "Wholesale orders pick, pack, and ship ahead of retail." } },
+        { "type": "benefit", "settings": { "icon": "headset", "title": "Dedicated Counter Desk", "text": "A real parts specialist answers fitment and cross-reference questions." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

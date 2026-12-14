@@ -1,0 +1,167 @@
+{% comment %}
+  Shop by Brand category chips and A-Z index. JS lives in assets/brand-directory.js.
+{% endcomment %}
+
+{%- liquid
+  assign chip_blocks = section.blocks | where: 'type', 'chip'
+-%}
+
+<div class="brand-filters" data-brand-filters>
+  {%- if chip_blocks.size > 0 -%}
+    <div class="brand-filters__chips" role="group" aria-label="{{ 'brand_directory.chips_aria' | t }}">
+      {%- for block in chip_blocks -%}
+        <button
+          class="brand-filters__chip{% if forloop.first %} is-active{% endif %}"
+          type="button"
+          data-brand-chip
+          data-category="{{ block.settings.category | escape }}"
+          {{ block.shopify_attributes }}
+        >
+          {{ block.settings.label | escape }}
+        </button>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  <div class="brand-filters__index">
+    <span class="brand-filters__index-label">{{ section.settings.index_label | escape }}</span>
+    <nav class="brand-filters__letters" aria-label="{{ 'brand_directory.index_aria' | t }}">
+      {%- assign letters = 'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z' | split: ',' -%}
+      {%- for letter in letters -%}
+        <a class="brand-filters__letter" href="#" data-brand-letter="{{ letter }}">{{ letter }}</a>
+      {%- endfor -%}
+    </nav>
+  </div>
+</div>
+
+{% stylesheet %}
+  .brand-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    margin-block-end: var(--space-6);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand-filters__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .brand-filters__chip {
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .brand-filters__chip:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .brand-filters__chip.is-active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .brand-filters__chip:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .brand-filters__index {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block-start: var(--space-3);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .brand-filters__index-label {
+    margin-inline-end: var(--space-2);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .brand-filters__letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .brand-filters__letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--space-8);
+    min-height: var(--space-8);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .brand-filters__letter:hover {
+    background: var(--color-surface-sunken);
+  }
+
+  .brand-filters__letter:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .brand-filters__letter.is-active {
+    background: var(--color-surface-sunken);
+    color: var(--color-accent-text);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.brand_filters",
+  "settings": [
+    { "type": "text", "id": "index_label", "label": "t:sections.brand_filters.index_label", "default": "A–Z:" }
+  ],
+  "blocks": [
+    {
+      "type": "chip",
+      "name": "t:sections.brand_filters.chip",
+      "settings": [
+        { "type": "text", "id": "label", "label": "t:sections.brand_filters.chip_label" },
+        { "type": "text", "id": "category", "label": "t:sections.brand_filters.chip_category", "info": "t:sections.brand_filters.chip_category_info" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.brand_filters",
+      "blocks": [
+        { "type": "chip", "settings": { "label": "All Brands", "category": "all" } },
+        { "type": "chip", "settings": { "label": "Brakes", "category": "Brakes" } },
+        { "type": "chip", "settings": { "label": "Suspension", "category": "Suspension" } },
+        { "type": "chip", "settings": { "label": "Electrical", "category": "Electrical" } },
+        { "type": "chip", "settings": { "label": "Filtration", "category": "Filtration" } },
+        { "type": "chip", "settings": { "label": "Performance", "category": "Performance" } },
+        { "type": "chip", "settings": { "label": "Exhaust", "category": "Exhaust" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

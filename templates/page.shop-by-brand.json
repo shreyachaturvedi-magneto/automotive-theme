@@ -1,0 +1,273 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "header": {
+      "type": "brand-header",
+      "settings": {}
+    },
+    "filters": {
+      "type": "brand-filters",
+      "blocks": {
+        "chip_all": {
+          "type": "chip",
+          "settings": {
+            "label": "All Brands",
+            "category": "all"
+          }
+        },
+        "chip_brakes": {
+          "type": "chip",
+          "settings": {
+            "label": "Brakes",
+            "category": "Brakes"
+          }
+        },
+        "chip_suspension": {
+          "type": "chip",
+          "settings": {
+            "label": "Suspension",
+            "category": "Suspension"
+          }
+        },
+        "chip_electrical": {
+          "type": "chip",
+          "settings": {
+            "label": "Electrical",
+            "category": "Electrical"
+          }
+        },
+        "chip_filtration": {
+          "type": "chip",
+          "settings": {
+            "label": "Filtration",
+            "category": "Filtration"
+          }
+        },
+        "chip_performance": {
+          "type": "chip",
+          "settings": {
+            "label": "Performance",
+            "category": "Performance"
+          }
+        },
+        "chip_exhaust": {
+          "type": "chip",
+          "settings": {
+            "label": "Exhaust",
+            "category": "Exhaust"
+          }
+        }
+      },
+      "block_order": [
+        "chip_all",
+        "chip_brakes",
+        "chip_suspension",
+        "chip_electrical",
+        "chip_filtration",
+        "chip_performance",
+        "chip_exhaust"
+      ]
+    },
+    "featured": {
+      "type": "brand-featured",
+      "blocks": {
+        "featured_brembo": {
+          "type": "featured",
+          "settings": {
+            "name": "Brembo",
+            "badge": "OEM PARTNER",
+            "description": "Ceramic brake pads, UV-coated rotors, and big brake caliper kits engineered for street and track.",
+            "meta": "Brakes & Rotors",
+            "button_text": "Shop Brembo",
+            "link": "/collections/brakes"
+          }
+        },
+        "featured_bosch": {
+          "type": "featured",
+          "settings": {
+            "name": "Bosch",
+            "badge": "OE SUPPLIER",
+            "description": "QuietCast brake pads, oxygen sensors, fuel injectors, and OEM ignition coils.",
+            "meta": "Ignition & Sensors",
+            "button_text": "Shop Bosch",
+            "link": "/collections/electrical"
+          }
+        },
+        "featured_bilstein": {
+          "type": "featured",
+          "settings": {
+            "name": "Bilstein",
+            "badge": "PERFORMANCE",
+            "description": "Monotube B6/B8 gas-pressure shocks, leveling kits, and coilover suspension systems.",
+            "meta": "Suspension",
+            "button_text": "Shop Bilstein",
+            "link": "/collections/suspension"
+          }
+        }
+      },
+      "block_order": [
+        "featured_brembo",
+        "featured_bosch",
+        "featured_bilstein"
+      ]
+    },
+    "directory": {
+      "type": "brand-directory",
+      "blocks": {
+        "brand_proact": {
+          "type": "brand",
+          "settings": {
+            "name": "ProACT",
+            "category": "Brakes",
+            "subtitle": "Ceramic brake pads & rotors",
+            "product_count": "128 products",
+            "link": "/collections/brakes"
+          }
+        },
+        "brand_bilstein": {
+          "type": "brand",
+          "settings": {
+            "name": "Bilstein",
+            "category": "Suspension",
+            "subtitle": "Shocks, struts & suspension",
+            "product_count": "96 products",
+            "link": "/collections/suspension"
+          }
+        },
+        "brand_denso": {
+          "type": "brand",
+          "settings": {
+            "name": "Denso",
+            "category": "Electrical",
+            "subtitle": "Brakes, ignition & sensors",
+            "product_count": "312 products",
+            "link": "/collections/electrical"
+          }
+        },
+        "brand_mann": {
+          "type": "brand",
+          "settings": {
+            "name": "Mann",
+            "category": "Performance",
+            "subtitle": "Performance pads & rotors",
+            "product_count": "184 products",
+            "link": "/collections/brakes"
+          }
+        },
+        "brand_ngk": {
+          "type": "brand",
+          "settings": {
+            "name": "NGK",
+            "category": "Electrical",
+            "subtitle": "Spark plugs, alternators & A/C",
+            "product_count": "214 products",
+            "link": "/collections/electrical"
+          }
+        },
+        "brand_garrett": {
+          "type": "brand",
+          "settings": {
+            "name": "Garrett",
+            "category": "Performance",
+            "subtitle": "Turbochargers & intercoolers",
+            "product_count": "64 products",
+            "link": "/collections/engine"
+          }
+        },
+        "brand_kn": {
+          "type": "brand",
+          "settings": {
+            "name": "K&N",
+            "category": "Filtration",
+            "subtitle": "Cold air intakes & oil filters",
+            "product_count": "142 products",
+            "link": "/collections/filters"
+          }
+        },
+        "brand_magnaflow": {
+          "type": "brand",
+          "settings": {
+            "name": "MagnaFlow",
+            "category": "Exhaust",
+            "subtitle": "Stainless exhaust & converters",
+            "product_count": "88 products",
+            "link": "/collections/exhaust"
+          }
+        },
+        "brand_moog": {
+          "type": "brand",
+          "settings": {
+            "name": "Moog",
+            "category": "Suspension",
+            "subtitle": "Control arms, ball joints & hubs",
+            "product_count": "245 products",
+            "link": "/collections/suspension"
+          }
+        },
+        "brand_motorcraft": {
+          "type": "brand",
+          "settings": {
+            "name": "Motorcraft",
+            "category": "Filtration",
+            "subtitle": "OE filters & fluids",
+            "product_count": "276 products",
+            "link": "/collections/filters"
+          }
+        },
+        "brand_philips": {
+          "type": "brand",
+          "settings": {
+            "name": "Philips",
+            "category": "Electrical",
+            "subtitle": "Ultinon LED & HID headlights",
+            "product_count": "72 products",
+            "link": "/collections/electrical"
+          }
+        },
+        "brand_stoptech": {
+          "type": "brand",
+          "settings": {
+            "name": "StopTech",
+            "category": "Brakes",
+            "subtitle": "Slotted rotors & braided lines",
+            "product_count": "118 products",
+            "link": "/collections/brakes"
+          }
+        }
+      },
+      "block_order": [
+        "brand_proact",
+        "brand_bilstein",
+        "brand_denso",
+        "brand_mann",
+        "brand_ngk",
+        "brand_garrett",
+        "brand_kn",
+        "brand_magnaflow",
+        "brand_moog",
+        "brand_motorcraft",
+        "brand_philips",
+        "brand_stoptech"
+      ]
+    },
+    "wholesale": {
+      "type": "brand-wholesale",
+      "settings": {}
+    }
+  },
+  "order": [
+    "header",
+    "filters",
+    "featured",
+    "directory",
+    "wholesale"
+  ]
+}

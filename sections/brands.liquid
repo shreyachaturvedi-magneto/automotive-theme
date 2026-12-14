@@ -1,0 +1,288 @@
+{%- comment -%}
+  Brands. Small label above an automatic marquee of brand logos. Each brand
+  block shows a text wordmark, or an uploaded logo image when one is set.
+  The track is duplicated for a seamless loop; CSS pauses it off-screen via
+  assets/brands.js and fully under prefers-reduced-motion.
+{%- endcomment -%}
+
+{%- if section.blocks.size > 0 -%}
+  <section
+    class="brands full-width{% if section.settings.direction == 'right' %} brands--reverse{% endif %}{% if section.settings.pause_hover %} brands--pause-hover{% endif %}"
+    style="--brands-duration: {{ section.settings.speed }}s;"
+  >
+    <div class="brands__inner">
+      {%- if section.settings.label != blank -%}
+        <p class="brands__label">{{ section.settings.label | escape }}</p>
+      {%- endif -%}
+
+      <div class="brands__marquee" data-brands>
+        <div class="brands__track">
+          {%- for copy in (1..2) -%}
+            <div class="brands__set"{% if copy == 2 %} aria-hidden="true"{% endif %}>
+              {%- for block in section.blocks -%}
+                {%- assign brand_name = block.settings.name -%}
+                {%- assign brand_image = block.settings.image -%}
+                {%- if brand_name != blank or brand_image != blank -%}
+                  {%- if block.settings.link != blank -%}
+                    <a class="brands__brand" href="{{ block.settings.link }}">
+                  {%- else -%}
+                    <span class="brands__brand">
+                  {%- endif -%}
+                    {%- if brand_image != blank -%}
+                      {% render 'image',
+                        image: brand_image,
+                        class: 'brands__brand-image',
+                        widths: '160, 320, 480',
+                        sizes: '10rem',
+                        loading: 'lazy'
+                      %}
+                    {%- else -%}
+                      <span class="brands__brand-name">{{ brand_name | escape }}</span>
+                    {%- endif -%}
+                  {%- if block.settings.link != blank -%}</a>{%- else -%}</span>{%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </section>
+  <script src="{{ 'brands.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .brands {
+    background: var(--color-bg);
+    border-block: var(--border-width) solid var(--color-border);
+    padding-block: var(--space-10);
+  }
+
+  .brands__inner {
+    width: min(var(--page-width), 100% - var(--page-margin) * 2);
+    margin-inline: auto;
+  }
+
+  .brands__label {
+    margin: 0 0 var(--space-6);
+    text-align: center;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .brands__marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--color-text) 12%,
+      var(--color-text) 88%,
+      transparent
+    );
+    mask-mode: alpha;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--color-text) 12%,
+      var(--color-text) 88%,
+      transparent
+    );
+  }
+
+  .brands__track {
+    display: flex;
+    width: max-content;
+    animation: brands-scroll var(--brands-duration) linear infinite;
+  }
+
+  .brands--reverse .brands__track {
+    animation-direction: reverse;
+  }
+
+  .brands__marquee.is-paused .brands__track {
+    animation-play-state: paused;
+  }
+
+  .brands--pause-hover .brands__marquee:hover .brands__track {
+    animation-play-state: paused;
+  }
+
+  .brands__set {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding-right: var(--space-8);
+  }
+
+  .brands__brand {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height);
+    padding-inline: var(--space-3);
+    color: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  /* Soft accent glow behind the wordmark, only on the hovered brand */
+  .brands__brand::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--space-2) * -1);
+    border-radius: var(--radius-pill);
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-accent) 30%, transparent),
+      transparent 75%
+    );
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .brands__brand:hover::before {
+    opacity: 1;
+  }
+
+  a.brands__brand:hover {
+    color: var(--color-text);
+  }
+
+  .brands__brand-name {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    letter-spacing: var(--tracking-wide);
+    white-space: nowrap;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      text-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .brands__brand:hover .brands__brand-name {
+    color: var(--color-text);
+    text-shadow:
+      0 0 var(--space-2) color-mix(in srgb, var(--color-accent) 55%, transparent),
+      0 0 var(--space-6) color-mix(in srgb, var(--color-accent) 30%, transparent);
+  }
+
+  .brands__brand-image {
+    height: var(--icon-md);
+    width: auto;
+  }
+
+  .brands__brand-image > img {
+    height: var(--icon-md);
+    width: auto;
+    object-fit: contain;
+  }
+
+  @keyframes brands-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brands__track {
+      animation: none;
+    }
+
+    .brands__marquee {
+      overflow-x: auto;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.brands.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:sections.brands.label",
+      "info": "t:sections.brands.label_info",
+      "default": "Brands we carry"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "t:sections.brands.speed",
+      "info": "t:sections.brands.speed_info",
+      "min": 10,
+      "max": 90,
+      "step": 5,
+      "unit": "s",
+      "default": 30
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "t:sections.brands.direction",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_hover",
+      "label": "t:sections.brands.pause_hover",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "brand",
+      "name": "t:sections.brands.brand",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "t:sections.brands.brand_name",
+          "info": "t:sections.brands.brand_name_info"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link",
+          "info": "t:sections.brands.brand_link_info"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.image",
+          "info": "t:sections.brands.brand_image_info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.brands.name",
+      "blocks": [
+        { "type": "brand", "settings": { "name": "Brembo" } },
+        { "type": "brand", "settings": { "name": "Bosch" } },
+        { "type": "brand", "settings": { "name": "Bilstein" } },
+        { "type": "brand", "settings": { "name": "Akebono" } },
+        { "type": "brand", "settings": { "name": "Garrett" } },
+        { "type": "brand", "settings": { "name": "MagnaFlow" } },
+        { "type": "brand", "settings": { "name": "K&N Filters" } },
+        { "type": "brand", "settings": { "name": "MOOG" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -56,3 +56,8 @@ Skeleton v1.0.0 (sections + JSON templates). Read this before changing code.
 - Placement: add new sections to the template the task names, keeping the auto-generated comment block at the top of JSON templates.
 - Finish: run bash tools/verify.sh and fix everything it reports.
 - Final report, max 10 lines: tokens added, files changed, approximated colours, open doubts. No file listings or long summaries.
+
+## Pull requests
+- Before every PR run `bash tools/check-all.sh`. All checks must pass.
+- Paste the check-all output in the PR description.
+- Never reference a section/snippet/asset that is not in the same PR.

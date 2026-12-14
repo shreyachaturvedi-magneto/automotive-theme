@@ -1,0 +1,134 @@
+{% comment %}
+  Wholesale page: application callout banner.
+{% endcomment %}
+
+<div class="wholesale-apply">
+  <div class="wholesale-apply__info">
+    <h2 class="wholesale-apply__title">{{ section.settings.title | escape }}</h2>
+    {%- if section.settings.text != blank -%}
+      <p class="wholesale-apply__lead">{{ section.settings.text | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  <div class="wholesale-apply__actions">
+    {%- if section.settings.secondary_text != blank -%}
+      <a class="wholesale-apply__btn wholesale-apply__btn--secondary" href="{{ section.settings.secondary_url | default: '/pages/wholesale' }}">{{ section.settings.secondary_text | escape }}</a>
+    {%- endif -%}
+    {%- if section.settings.primary_text != blank -%}
+      <a class="wholesale-apply__btn wholesale-apply__btn--primary" href="{{ section.settings.primary_url | default: '/pages/contact' }}">{{ section.settings.primary_text | escape }}</a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .wholesale-apply {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .wholesale-apply__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .wholesale-apply__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-normal);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .wholesale-apply__lead {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .wholesale-apply__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .wholesale-apply__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height-sm);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-button);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .wholesale-apply__btn--secondary {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .wholesale-apply__btn--secondary:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .wholesale-apply__btn--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .wholesale-apply__btn--primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .wholesale-apply a:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (min-width: 48rem) {
+    .wholesale-apply {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-6);
+    }
+
+    .wholesale-apply__info {
+      flex: 1;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.wholesale_apply",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.wholesale_apply.title", "default": "Ready to open a wholesale account?" },
+    { "type": "textarea", "id": "text", "label": "t:sections.wholesale_apply.text", "default": "Tell us your shop type and monthly volume. Most accounts are approved within one business day." },
+    { "type": "text", "id": "secondary_text", "label": "t:sections.wholesale_apply.secondary_text", "default": "View Pricing Sheet" },
+    { "type": "url", "id": "secondary_url", "label": "t:sections.wholesale_apply.secondary_url" },
+    { "type": "text", "id": "primary_text", "label": "t:sections.wholesale_apply.primary_text", "default": "Start Application" },
+    { "type": "url", "id": "primary_url", "label": "t:sections.wholesale_apply.primary_url" }
+  ],
+  "presets": [
+    { "name": "t:general.wholesale_apply" }
+  ]
+}
+{% endschema %}

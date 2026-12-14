@@ -213,6 +213,113 @@
         "show_compare": true,
         "show_colors": true
       }
+    },
+    "spec-explorer": {
+      "type": "spec-explorer",
+      "settings": {}
+    },
+    "image-with-text": {
+      "type": "image-with-text",
+      "settings": {}
+    },
+    "brand-statement": {
+      "type": "brand-statement",
+      "settings": {}
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "review-1": {
+          "type": "review",
+          "settings": {}
+        },
+        "review-2": {
+          "type": "review",
+          "settings": {
+            "quote": "We run six service bays and order daily. The fitment check and wholesale pricing save our writers an hour every morning.",
+            "author": "Elena Rostova",
+            "tag": "Workshop"
+          }
+        },
+        "review-3": {
+          "type": "review",
+          "settings": {
+            "quote": "I tow heavy trailers every weekend and these slotted rotors handle steep grades without a hint of fade. Best upgrade on the truck.",
+            "author": "Derek Vance",
+            "tag": "2021 Ford F-150"
+          }
+        }
+      },
+      "block_order": [
+        "review-1",
+        "review-2",
+        "review-3"
+      ],
+      "settings": {}
+    },
+    "brand-logos": {
+      "type": "brand-logos",
+      "blocks": {
+        "logo-1": {
+          "type": "logo",
+          "settings": {
+            "name": "Northline"
+          }
+        },
+        "logo-2": {
+          "type": "logo",
+          "settings": {
+            "name": "Vantor"
+          }
+        },
+        "logo-3": {
+          "type": "logo",
+          "settings": {
+            "name": "Kessler"
+          }
+        },
+        "logo-4": {
+          "type": "logo",
+          "settings": {
+            "name": "Ardent"
+          }
+        },
+        "logo-5": {
+          "type": "logo",
+          "settings": {
+            "name": "Torqwell"
+          }
+        },
+        "logo-6": {
+          "type": "logo",
+          "settings": {
+            "name": "Halden"
+          }
+        },
+        "logo-7": {
+          "type": "logo",
+          "settings": {
+            "name": "Stratus"
+          }
+        },
+        "logo-8": {
+          "type": "logo",
+          "settings": {
+            "name": "Corvane"
+          }
+        }
+      },
+      "block_order": [
+        "logo-1",
+        "logo-2",
+        "logo-3",
+        "logo-4",
+        "logo-5",
+        "logo-6",
+        "logo-7",
+        "logo-8"
+      ],
+      "settings": {}
     }
   },
   "order": [
@@ -220,6 +327,11 @@
     "hero-globe",
     "trust-bar",
     "category-grid",
-    "product_row"
+    "product_row",
+    "spec-explorer",
+    "testimonials",
+    "brand-logos",
+    "image-with-text",
+    "brand-statement"
   ]
 }

@@ -19,6 +19,7 @@
     "note_placeholder": "Add special instructions for your order",
     "title": "Cart",
     "update": "Update",
+    "quantity": "Quantity",
     "remove": "Remove"
   },
   "products": {
@@ -26,10 +27,54 @@
     "sold_out": "Sold out",
     "fits_vehicle": "Fits your vehicle",
     "compare": "Compare",
-    "compare_add_aria": "Add {{ title }} to compare"
+    "compare_add_aria": "Add {{ title }} to compare",
+    "variant_label": "Options",
+    "quantity_label": "Quantity",
+    "add_to_cart": "Add to cart",
+    "gallery_label": "Product images",
+    "image_position": "View image {{ position }}",
+    "rating_aria": "{{ rating }} out of 5 stars based on {{ count }} reviews",
+    "part_number": "Part # {{ sku }}",
+    "oem_number": "OEM # {{ number }}",
+    "fits_vehicle_named": "Fits your {vehicle}",
+    "doesnt_fit_named": "This part doesn't list fitment for {vehicle}",
+    "select_vehicle_prompt": "Select your vehicle to check fitment",
+    "change": "Change",
+    "select_vehicle": "Select vehicle",
+    "check_fit": "Check fit",
+    "in_stock": "In stock",
+    "qty_decrease": "Decrease quantity",
+    "qty_increase": "Increase quantity",
+    "wholesale_tiers_title": "Wholesale pricing",
+    "tier_each": "each",
+    "adding_to_cart": "Adding…",
+    "added_to_cart": "Added to cart",
+    "add_error": "Couldn't add to cart. Try again.",
+    "fit_blocked": "This part isn't confirmed for your vehicle",
+    "js_required": "JavaScript is required to add items to your cart.",
+    "fits_badge": "Fits",
+    "no_fit_badge": "No fit"
+  },
+  "product_details": {
+    "tabs_label": "Product information",
+    "tab_description": "Description",
+    "tab_specifications": "Specifications",
+    "tab_compatibility": "Compatibility",
+    "tab_reviews": "Reviews",
+    "years": "Years",
+    "make": "Make",
+    "model": "Model",
+    "notes": "Notes",
+    "reviews_summary": "{{ rating }} out of 5 based on {{ count }} reviews"
+  },
+  "product_kit": {
+    "title": "Complete the kit",
+    "item_count": "{{ count }} items",
+    "total": "Kit total",
+    "you_save": "You save {{ percent }}% on this kit",
+    "add_kit": "Add kit to cart"
   },
   "social": {
-    "label": "Social media",
     "instagram": "Instagram",
     "facebook": "Facebook",
     "youtube": "YouTube",
@@ -37,19 +82,19 @@
     "x_twitter": "X (Twitter)",
     "linkedin": "LinkedIn"
   },
-  "customers": {
-    "login": {
-      "email": "Email",
-      "password": "Password",
-      "submit": "Sign in",
-      "title": "Login"
-    }
-  },
   "collections": {
-    "title": "Collections"
+    "title": "Collections",
+    "parts_count": "{{ count }} parts",
+    "browse_collection": "Browse collection",
+    "specialized_heading": "Specialized collections"
   },
   "footer": {
-    "nav_label": "Footer navigation"
+    "name_label": "Name",
+    "email_label": "Email address",
+    "consent_label": "I agree to receive marketing emails",
+    "subscribe": "Subscribe",
+    "success": "Thanks for subscribing",
+    "error": "Something went wrong. Please try again."
   },
   "gift_card": {
     "add_to_apple_wallet": "Add to Apple Wallet",
@@ -96,9 +141,7 @@
     "search_placeholder": "Search by part name, number or OEM"
   },
   "hero_finder": {
-    "default_eyebrow": "Exact OEM & aftermarket fitment",
     "default_heading": "Find parts that fit your vehicle",
-    "default_subtext": "Select your year, make, and model to verify guaranteed compatibility across 250,000+ in-stock parts—priced for both weekend repairs and commercial shops.",
     "default_button": "Find parts",
     "default_link": "Search by part number instead",
     "form_label": "Find parts by vehicle",
@@ -119,5 +162,56 @@
   },
   "trust_bar": {
     "label": "Store guarantees"
+  },
+  "spec_explorer": {
+    "sku": "SKU",
+    "prev": "Previous slide",
+    "next": "Next slide",
+    "dot": "Go to slide {i}",
+    "dots_label": "Slides",
+    "full_specs": "Full specifications",
+    "placeholder_sku": "SKU-0000",
+    "placeholder_title": "Product title",
+    "placeholder_vendor": "Brand name",
+    "placeholder_price": "Price",
+    "placeholder_spec": "Spec",
+    "placeholder_value": "—"
+  },
+  "testimonials": {
+    "out_of": "/ 5.0",
+    "rated": "Rated {{ rating }} out of 5",
+    "prev": "Previous review",
+    "next": "Next review",
+    "dots_label": "Reviews",
+    "dot": "Go to review {i}"
+  },
+  "collection": {
+    "breadcrumb_aria": "Breadcrumb",
+    "breadcrumb_home": "Home",
+    "all_products": "All",
+    "showing": "Showing {{ start }}–{{ end }} of {{ total }}",
+    "filter_sort": "Filter & sort",
+    "filters_heading": "Filters",
+    "drawer_close": "Close filters",
+    "sort_label": "Sort by",
+    "apply": "Apply",
+    "clear_all": "Clear all",
+    "remove_filter": "Remove {{ label }} filter",
+    "price_min": "Min",
+    "price_max": "Max",
+    "previous": "Previous",
+    "next": "Next",
+    "page_of": "Page {{ current }} of {{ total }}",
+    "pagination_aria": "Pagination",
+    "empty": "No products here yet.",
+    "empty_filtered": "No products match the current filters."
+  },
+  "contact": {
+    "form_success": "Thanks — your message has been sent. We will reply within one business day."
+  },
+  "brand_directory": {
+    "chips_aria": "Filter brands by category",
+    "index_aria": "Jump to brand by letter",
+    "empty": "No brands match your filters."
   }
 }

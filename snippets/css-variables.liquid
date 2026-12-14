@@ -1,6 +1,6 @@
 {%- comment -%}
   GLOBAL TOKENS. With config/settings_schema.json this is the only place raw colours,
-  font names, sizes, radii, durations or easings may appear. Everything else uses var(--token).
+  font names, sizes, radii, durations or easings may appear. Everything else uses theme CSS variables.
 {%- endcomment -%}
 {%- liquid
   case settings.type_heading_weight
@@ -117,10 +117,8 @@
     --card-min-sm: 12.5rem;
     --card-min-md: 17.5rem;
     --card-min-lg: 31.25rem;
-    --card-image-aspect: 5 / 3;
-    --swatch-size: 1.25rem;
-    --card-basis-mobile: 80%;
-    --card-image-aspect: 5 / 3;
+    --card-image-aspect: 1 / 1;
+    --split-card-min-height: 27rem;
     --swatch-size: 1.25rem;
     --card-basis-mobile: 80%;
     --z-header: 100;
@@ -165,18 +163,13 @@
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
     --ease-in: cubic-bezier(0.3, 0, 1, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-
-    /* Legacy Skeleton names, aliased so existing blocks keep working.
-       Delete once `grep -rn "color-background\|color-foreground\|style-border-radius-inputs" .` finds nothing. */
-    --color-background: var(--color-bg);
-    --color-foreground: var(--color-text);
-    --style-border-radius-inputs: var(--radius-input);
   }
 
   :root,
   :root[data-theme='light'] {
     color-scheme: light;
     --color-bg: {{ settings.light_bg }};
+    --color-media-bg: #ffffff;
     --color-surface: {{ settings.light_surface }};
     --color-surface-sunken: {{ settings.light_surface_sunken }};
     --color-surface-tint: {{ settings.light_surface_tint }};
@@ -216,6 +209,7 @@
   :root[data-theme='dark'] {
     color-scheme: dark;
     --color-bg: {{ settings.dark_bg }};
+    --color-media-bg: #f1f3f5;
     --color-surface: {{ settings.dark_surface }};
     --color-surface-sunken: {{ settings.dark_surface_sunken }};
     --color-surface-tint: {{ settings.dark_surface_tint }};
@@ -237,6 +231,8 @@
     --color-warning-container: {{ settings.dark_warning_container }};
     --color-on-warning-container: {{ settings.dark_on_warning_container }};
     --color-focus: var(--color-accent-text);
+    --color-accent-tint: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    --color-accent-border: color-mix(in srgb, var(--color-accent) 30%, transparent);
     --color-hero-grid: color-mix(in srgb, var(--color-text) 3%, transparent);
     --color-hero-glow: color-mix(in srgb, var(--color-accent) 12%, transparent);
     --color-globe-glow: color-mix(in srgb, var(--color-accent) 14%, transparent);
@@ -256,4 +252,41 @@
       --stagger-step: var(--dur-instant);
     }
   }
+  /* Brand statement and shared motion tokens */
+  :root {
+    --text-display: clamp(2.5rem, 4vw + 1rem, 4rem);
+    --text-wordmark: clamp(1.5rem, 9vw, 11.6rem);
+    --weight-light: 300;
+    --tracking-display: -0.025em;
+    --tracking-wordmark: -0.03em;
+    --tracking-caps: 0.2em;
+    --measure-heading: 11ch;
+    --measure-body: 28rem;
+    --media-card-width: 25rem;
+    --glow-size: 18rem;
+    --motion-lift: 1rem;
+    --motion-parallax: 4rem;
+    --motion-rotate: 120deg;
+  }
+  /* 3D wheel colours */
+  :root {
+    --wheel-gunmetal: #6b7176;
+    --wheel-black: #1b1d1f;
+    --wheel-bronze: #8a6a3f;
+    --wheel-silver: #b9bec2;
+    --wheel-dark: #0d0e0f;
+    --wheel-cap-ring: #9aa0a5;
+    --wheel-env-1: #ffffff;
+    --wheel-env-2: #9aa3aa;
+    --wheel-env-3: #2a2e32;
+    --wheel-env-4: #6d7479;
+  }
+  /* Testimonials tokens */
+  :root {
+    --star-size: 1rem;
+    --star-size-lg: 1.25rem;
+  }
+  /* Brand logos: monochrome filter per mode */
+  :root { --logo-mono-filter: grayscale(1) brightness(0); }
+  :root[data-theme='dark'] { --logo-mono-filter: grayscale(1) brightness(0) invert(1); }
 {% endstyle %}
