@@ -5,7 +5,7 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/search
 {% endcomment %}
 
-<div class="search-section">
+<div class="search-section {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <h1>{{ 'search.title' | t }}</h1>
 
 <form action="{{ routes.search_url }}" method="get" role="search">
@@ -55,7 +55,8 @@
 
 {% stylesheet %}
   .search-section {
-    padding-block: var(--section-spacing);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
   .search-results {
     display: grid;
@@ -77,6 +78,35 @@
 {% schema %}
 {
   "name": "t:general.search",
-  "settings": []
+  "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    }
+]
 }
 {% endschema %}

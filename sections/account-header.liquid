@@ -2,7 +2,7 @@
   Account dashboard: breadcrumb + account overview header card.
 {% endcomment %}
 
-<div class="account-header">
+<div class="account-header {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <nav class="account-header__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
     <ol class="account-header__breadcrumb-list">
       <li>
@@ -26,14 +26,22 @@
             {{ section.settings.status_text | escape }}
           </span>
         {%- endif -%}
-        {%- if section.settings.meta_text != blank -%}
+        {%- if section.settings.meta_customer and customer -%}
+          <span class="account-header__badge account-header__badge--meta">{{ 'account.orders_count' | t: count: customer.orders_count }}</span>
+        {%- elsif section.settings.meta_text != blank -%}
           <span class="account-header__badge account-header__badge--meta">{{ section.settings.meta_text | escape }}</span>
         {%- endif -%}
         {%- if section.settings.tier_text != blank -%}
           <span class="account-header__badge account-header__badge--tier">{{ section.settings.tier_text | escape }}</span>
         {%- endif -%}
       </div>
-      <h1 class="account-header__title">{{ section.settings.heading | escape }}</h1>
+      <h1 class="account-header__title">
+        {%- if section.settings.greeting_customer and customer and customer.first_name != blank -%}
+          {{ 'account.greeting' | t: name: customer.first_name }}
+        {%- else -%}
+          {{ section.settings.heading | escape }}
+        {%- endif -%}
+      </h1>
       {%- if section.settings.text != blank -%}
         <p class="account-header__lead">{{ section.settings.text | escape }}</p>
       {%- endif -%}
@@ -58,7 +66,8 @@
 
 {% stylesheet %}
   .account-header {
-    padding-block-end: var(--space-8);
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
+    padding-block-start: var(--ss-top, var(--section-spacing));
   }
 
   .account-header__breadcrumb-list {
@@ -249,6 +258,37 @@
 {
   "name": "t:general.account_header",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
+    { "type": "checkbox", "id": "greeting_customer", "label": "t:sections.account_header.greeting_customer", "info": "t:sections.account_header.greeting_customer_info", "default": true },
+    { "type": "checkbox", "id": "meta_customer", "label": "t:sections.account_header.meta_customer", "info": "t:sections.account_header.meta_customer_info", "default": true },
     { "type": "text", "id": "parent_label", "label": "t:sections.account_header.parent_label", "default": "Wholesale" },
     { "type": "url", "id": "parent_url", "label": "t:sections.account_header.parent_url" },
     { "type": "text", "id": "heading", "label": "t:sections.account_header.heading", "default": "Good afternoon, Marcus" },

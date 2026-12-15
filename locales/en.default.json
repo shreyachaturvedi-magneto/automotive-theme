@@ -213,5 +213,21 @@
     "chips_aria": "Filter brands by category",
     "index_aria": "Jump to brand by letter",
     "empty": "No brands match your filters."
+  },
+  "account": {
+    "greeting": "Hello, {{ name }}",
+    "orders_count": {
+      "one": "{{ count }} order",
+      "other": "{{ count }} orders"
+    },
+    "items_count": {
+      "one": "{{ count }} item",
+      "other": "{{ count }} items"
+    },
+    "status_processing": "Processing",
+    "status_fulfilled": "Fulfilled",
+    "status_partial": "Partially fulfilled",
+    "status_restocked": "Restocked",
+    "status_refunded": "Refunded"
   }
 }

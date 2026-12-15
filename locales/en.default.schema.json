@@ -207,7 +207,9 @@
     "show_colors": "Show colour swatches",
     "car_image": "Car image (optional, replaces line drawing)",
     "hotspot_x": "Hotspot horizontal position (%)",
-    "hotspot_y": "Hotspot vertical position (%)"
+    "hotspot_y": "Hotspot vertical position (%)",
+    "spacing_top": "Top spacing",
+    "spacing_bottom": "Bottom spacing"
   },
   "options": {
     "alignment": {
@@ -310,6 +312,25 @@
       "headset": "Headset / support",
       "star": "Star / quality",
       "wrench": "Wrench / tools"
+    },
+    "spacing": {
+      "default": "Default (follows theme setting)",
+      "none": "None",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "xlarge": "Extra large"
+    },
+    "section_spacing": {
+      "compact": "Compact",
+      "default": "Default",
+      "spacious": "Spacious"
+    },
+    "metric_source": {
+      "manual": "Manual text",
+      "orders_count": "Customer order count",
+      "total_spent": "Customer total spent",
+      "month_orders": "Orders this month"
     }
   },
   "info": {
@@ -904,13 +925,18 @@
       "secondary_text": "Secondary button",
       "secondary_url": "Secondary link",
       "primary_text": "Primary button",
-      "primary_url": "Primary link"
+      "primary_url": "Primary link",
+      "greeting_customer": "Greet customer by name",
+      "greeting_customer_info": "Replaces the heading with a greeting using the customer's first name.",
+      "meta_customer": "Show order count chip",
+      "meta_customer_info": "Replaces the meta chip with the customer's real order count."
     },
     "account_metrics": {
       "metric": "Metric card",
       "metric_label": "Label",
       "metric_value": "Value",
-      "metric_sub": "Sub text"
+      "metric_sub": "Sub text",
+      "metric_source": "Value source"
     },
     "account_dashboard": {
       "group_orders": "Orders table",
@@ -940,7 +966,7 @@
       "tone_muted": "Muted",
       "order_total": "Total",
       "order_link": "Details link",
-      "action_text": "Button text",
+      "action_text": "Details button text",
       "kits_title": "Kits title",
       "kits_text": "Kits description",
       "kits_link_text": "View-all link text",
@@ -963,7 +989,12 @@
       "info_label": "Label",
       "info_value": "Value",
       "info_strong": "Emphasize value",
-      "info_divider": "Show divider above"
+      "info_divider": "Show divider above",
+      "live_orders": "Live customer orders",
+      "live_orders_info": "On: shows the signed-in customer's real orders and a sign-in prompt for guests. Off: shows the order blocks below.",
+      "login_text": "Signed-out message",
+      "login_button_text": "Sign-in button text",
+      "no_orders_text": "No orders message"
     },
     "po_header": {
       "parent_label": "Parent crumb label",

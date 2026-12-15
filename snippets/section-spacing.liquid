@@ -1,0 +1,15 @@
+{%- comment -%}
+  Shared section spacing classes. Add to a section's root element class attribute:
+
+    class="my-section {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}"
+
+  Emits ss-top-*/ss-bottom-* classes for non-default values; the matching
+  utilities in critical.css set --ss-top/--ss-bottom, which section stylesheets
+  consume via var(--ss-top, <fallback>) / var(--ss-bottom, <fallback>).
+{%- endcomment -%}
+{%- liquid
+  assign ss_top = top | default: 'default'
+  assign ss_bottom = bottom | default: 'default'
+-%}
+{%- unless ss_top == 'default' -%}ss-top-{{ ss_top }} {%- endunless -%}
+{%- unless ss_bottom == 'default' -%}ss-bottom-{{ ss_bottom }} {%- endunless -%}

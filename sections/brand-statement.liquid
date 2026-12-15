@@ -40,7 +40,7 @@
 {%- endcapture -%}
 
 <section
-  class="brand-statement full-width{% if section.settings.sticky_scroll %} brand-statement--sticky{% endif %}{% if section.settings.spin_media %} brand-statement--spin{% endif %}{% if media_type != 'svg' %}{% unless section.settings.media_card %} brand-statement--bare{% endunless %}{% endif %}"
+  class="brand-statement full-width{% if section.settings.sticky_scroll %} brand-statement--sticky{% endif %}{% if section.settings.spin_media %} brand-statement--spin{% endif %}{% if media_type != 'svg' %}{% unless section.settings.media_card %} brand-statement--bare{% endunless %}{% endif %} {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}"
   style="--scroll-length: {{ section.settings.scroll_length }}svh; --media-card-width: {{ section.settings.media_width }}rem; --media-ratio: {{ section.settings.media_ratio }}; --media-scale: {{ section.settings.media_scale | divided_by: 100.0 }};"
   data-brand-statement
 >
@@ -149,7 +149,8 @@
     display: grid;
     align-items: center;
     overflow: hidden;
-    padding-block: var(--section-spacing);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .brand-statement--sticky .brand-statement__stage {
@@ -475,6 +476,35 @@
 {
   "name": "t:sections.brand_statement.name",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     {
       "type": "header",
       "content": "t:sections.brand_statement.content"

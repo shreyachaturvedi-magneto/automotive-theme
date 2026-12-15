@@ -201,15 +201,25 @@
         "default": 20
       },
       {
-        "type": "range",
+        "type": "select",
         "id": "section_spacing",
-        "min": 16,
-        "max": 96,
-        "step": 4,
-        "unit": "px",
         "label": "t:labels.section_spacing",
         "info": "t:info.section_spacing",
-        "default": 48
+        "options": [
+          {
+            "value": "compact",
+            "label": "t:options.section_spacing.compact"
+          },
+          {
+            "value": "default",
+            "label": "t:options.section_spacing.default"
+          },
+          {
+            "value": "spacious",
+            "label": "t:options.section_spacing.spacious"
+          }
+        ],
+        "default": "default"
       },
       {
         "type": "range",
@@ -429,7 +439,7 @@
         "type": "color",
         "id": "light_accent_text",
         "label": "t:labels.color_accent_text",
-        "default": "#E10600"
+        "default": "#C20500"
       },
       {
         "type": "color",
@@ -564,7 +574,7 @@
         "type": "color",
         "id": "dark_accent_text",
         "label": "t:labels.color_accent_text",
-        "default": "#FF4D47"
+        "default": "#FF6B66"
       },
       {
         "type": "color",

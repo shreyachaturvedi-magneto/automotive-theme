@@ -6,7 +6,7 @@
   assign stat_blocks = section.blocks | where: 'type', 'stat'
 -%}
 
-<div class="wholesale-hero">
+<div class="wholesale-hero {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <nav class="wholesale-hero__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
     <ol class="wholesale-hero__breadcrumb-list">
       <li>
@@ -53,7 +53,8 @@
 
 {% stylesheet %}
   .wholesale-hero {
-    padding-block-end: var(--space-8);
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
+    padding-block-start: var(--ss-top, var(--section-spacing));
   }
 
   .wholesale-hero__breadcrumb-list {
@@ -246,6 +247,35 @@
 {
   "name": "t:general.wholesale_hero",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "heading", "label": "t:sections.wholesale_hero.heading", "default": "Wholesale Parts for Shops & Fleets" },
     { "type": "text", "id": "badge", "label": "t:sections.wholesale_hero.badge", "default": "WHOLESALE PROGRAM" },
     { "type": "textarea", "id": "text", "label": "t:sections.wholesale_hero.text", "default": "Volume pricing, net terms, and dedicated counter support for repair shops, dealers, and fleet operators." },

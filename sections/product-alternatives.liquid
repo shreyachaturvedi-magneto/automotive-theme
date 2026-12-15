@@ -9,7 +9,7 @@
 
 {%- if alternatives != blank -%}
   <section
-    class="product-alts"
+    class="product-alts {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}"
     data-product-alts
     data-currency="{{ shop.currency }}"
     data-i18n-fits="{{ 'products.fits_badge' | t | escape }}"
@@ -78,7 +78,8 @@
 
 {% stylesheet %}
   .product-alts {
-    margin-block-start: var(--section-spacing);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .product-alts__title {
@@ -258,6 +259,35 @@
 {
   "name": "t:general.product_alternatives",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     {
       "type": "text",
       "id": "heading",

@@ -3,7 +3,7 @@
   assign view_all_href = section.settings.view_all_url | default: row_collection.url
 -%}
 
-<div class="product-row full-width">
+<div class="product-row full-width {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <div class="product-row__inner" style="--row-cols: {{ section.settings.columns_desktop }}">
     <div class="product-row__header">
       {%- if section.settings.heading != blank -%}
@@ -44,7 +44,8 @@
   .product-row {
     background-color: var(--color-bg);
     border-top: var(--border-width) solid var(--color-border);
-    padding-block: var(--section-spacing);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .product-row__inner {
@@ -137,6 +138,35 @@
 {
   "name": "t:general.product_row",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     {
       "type": "text",
       "id": "heading",

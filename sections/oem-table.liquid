@@ -4,7 +4,7 @@
 
 {%- assign rows = section.blocks | where: 'type', 'row' -%}
 
-<div class="oem-table">
+<div class="oem-table {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <div class="oem-table__head">
     <h2 class="oem-table__title">{{ section.settings.title | escape }}</h2>
     {%- if section.settings.text != blank -%}
@@ -76,6 +76,8 @@
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
     overflow: hidden;
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .oem-table__head {
@@ -259,6 +261,35 @@
 {
   "name": "t:general.oem_table",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "title", "label": "t:sections.oem_table.title", "default": "Cross-Reference Comparison" },
     { "type": "textarea", "id": "text", "label": "t:sections.oem_table.text", "default": "Stocked equivalents for the looked-up number, verified against fitment data." },
     { "type": "text", "id": "col_product", "label": "t:sections.oem_table.col_product", "default": "Product" },

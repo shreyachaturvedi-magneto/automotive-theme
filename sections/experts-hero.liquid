@@ -2,7 +2,7 @@
   Talk to Experts hero: breadcrumb + live tech desk banner split.
 {% endcomment %}
 
-<div class="experts-hero">
+<div class="experts-hero {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <nav class="experts-hero__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
     <ol class="experts-hero__breadcrumb-list">
       <li>
@@ -72,7 +72,8 @@
 
 {% stylesheet %}
   .experts-hero {
-    padding-block: var(--section-spacing);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .experts-hero__breadcrumb-list {
@@ -356,6 +357,35 @@
 {
   "name": "t:general.experts_hero",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "eyebrow", "label": "t:sections.experts.eyebrow", "default": "LIVE TECH DESK" },
     { "type": "text", "id": "title", "label": "t:sections.experts.title", "default": "Talk to a Real Parts Expert" },
     { "type": "textarea", "id": "text", "label": "t:sections.experts.text", "default": "Get VIN-verified fitment answers, torque specs, and cross-reference checks from ASE-certified specialists—no automated phone trees." },

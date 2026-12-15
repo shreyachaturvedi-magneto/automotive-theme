@@ -14,7 +14,7 @@
 -%}
 
 <section
-  class="hero-globe full-width"
+  class="hero-globe full-width {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}"
   {% if section.settings.heading != blank %}
     aria-labelledby="HeroGlobeHeading-{{ section.id }}"
   {% else %}
@@ -461,7 +461,8 @@
     }
 
     .hero-globe__inner {
-      padding-block: var(--section-spacing);
+      padding-block-start: var(--ss-top, var(--section-spacing));
+      padding-block-end: var(--ss-bottom, var(--section-spacing));
     }
 
     .hero-globe__visual {
@@ -492,6 +493,35 @@
   "tag": "div",
   "max_blocks": 12,
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     {
       "type": "text",
       "id": "eyebrow",

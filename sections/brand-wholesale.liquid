@@ -2,7 +2,7 @@
   Shop by Brand wholesale brand authorization banner.
 {% endcomment %}
 
-<div class="brand-wholesale">
+<div class="brand-wholesale {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <div class="brand-wholesale__text">
     <h2 class="brand-wholesale__title">{{ section.settings.title | escape }}</h2>
     {%- if section.settings.text != blank -%}
@@ -27,6 +27,8 @@
     justify-content: space-between;
     gap: var(--space-4);
     padding: var(--space-4);
+    padding-block-start: var(--ss-top, var(--space-4));
+    padding-block-end: var(--ss-bottom, var(--space-4));
     margin-block-end: var(--space-8);
     background: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
@@ -111,6 +113,35 @@
 {
   "name": "t:general.brand_wholesale",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "title", "label": "t:sections.brand_wholesale.title", "default": "Wholesale Brand Authorization" },
     { "type": "text", "id": "text", "label": "t:sections.brand_wholesale.text", "default": "Register your shop for authorized dealer pricing, Net-30 terms, and priority core returns across all lines." },
     { "type": "text", "id": "secondary_text", "label": "t:sections.brand_wholesale.secondary_text", "default": "Commercial login" },

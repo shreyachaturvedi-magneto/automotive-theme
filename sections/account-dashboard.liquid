@@ -6,11 +6,18 @@
   assign filter_blocks = section.blocks | where: 'type', 'filter'
   assign order_blocks = section.blocks | where: 'type', 'order'
   assign kit_blocks = section.blocks | where: 'type', 'kit'
+  assign live_orders = section.settings.live_orders
+  assign show_filters = false
+  if filter_blocks.size > 0
+    if live_orders == false or customer
+      assign show_filters = true
+    endif
+  endif
 -%}
 
 <script src="{{ 'account-dashboard.js' | asset_url }}" defer></script>
 
-<div class="account-dash">
+<div class="account-dash {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <div class="account-dash__main">
     <div class="account-dash__card account-orders" data-account-orders>
       <div class="account-orders__head">
@@ -20,7 +27,7 @@
             <p class="account-orders__lead">{{ section.settings.orders_text | escape }}</p>
           {%- endif -%}
         </div>
-        {%- if filter_blocks.size > 0 -%}
+        {%- if show_filters -%}
           <div class="account-orders__filters" role="group" aria-label="{{ section.settings.filters_label | escape }}">
             {%- for block in filter_blocks -%}
               <button
@@ -35,7 +42,86 @@
         {%- endif -%}
       </div>
 
-      {%- if order_blocks.size > 0 -%}
+      {%- if live_orders and customer == blank -%}
+        <div class="account-orders__gate">
+          <p class="account-orders__gate-text">{{ section.settings.login_text | escape }}</p>
+          <a class="account-orders__details" href="{{ routes.account_login_url }}">
+            <span class="account-orders__details-icon" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+            {{ section.settings.login_button_text | escape }}
+          </a>
+        </div>
+      {%- elsif live_orders -%}
+        {%- if customer.orders.size > 0 -%}
+          <div class="account-orders__scroll">
+            <table class="account-orders__grid">
+              <thead>
+                <tr>
+                  <th scope="col">{{ section.settings.col_order | escape }}</th>
+                  <th scope="col">{{ section.settings.col_date | escape }}</th>
+                  <th scope="col">{{ section.settings.col_status | escape }}</th>
+                  <th scope="col" class="account-orders__num">{{ section.settings.col_total | escape }}</th>
+                  <th scope="col"><span class="visually-hidden">{{ section.settings.col_action | escape }}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {%- for order in customer.orders limit: 20 -%}
+                  {%- liquid
+                    assign status_key = 'processing'
+                    assign status_tone = 'accent'
+                    assign status_label = 'processing'
+                    case order.fulfillment_status
+                      when 'fulfilled'
+                        assign status_key = 'shipped'
+                        assign status_tone = 'muted'
+                        assign status_label = 'fulfilled'
+                      when 'partial'
+                        assign status_label = 'partial'
+                      when 'restocked'
+                        assign status_key = 'shipped'
+                        assign status_tone = 'muted'
+                        assign status_label = 'restocked'
+                      else
+                        if order.financial_status == 'refunded'
+                          assign status_tone = 'muted'
+                          assign status_label = 'refunded'
+                        endif
+                    endcase
+                  -%}
+                  <tr data-status="{{ status_key }}">
+                    <td class="account-orders__order">
+                      <span class="account-orders__order-num">{{ order.name }}</span>
+                      <span class="account-orders__order-po">{{ 'account.items_count' | t: count: order.item_count }}</span>
+                    </td>
+                    <td>{{ order.created_at | date: '%b %d, %Y' }}</td>
+                    <td>
+                      <span class="account-orders__status account-orders__status--{{ status_tone }}">
+                        <span class="account-orders__status-icon" aria-hidden="true">{{ 'icon-check-circle.svg' | inline_asset_content }}</span>
+                        {%- case status_label -%}
+                          {%- when 'fulfilled' -%}{{ 'account.status_fulfilled' | t }}
+                          {%- when 'partial' -%}{{ 'account.status_partial' | t }}
+                          {%- when 'restocked' -%}{{ 'account.status_restocked' | t }}
+                          {%- when 'refunded' -%}{{ 'account.status_refunded' | t }}
+                          {%- else -%}{{ 'account.status_processing' | t }}
+                        {%- endcase -%}
+                      </span>
+                    </td>
+                    <td class="account-orders__num">{{ order.total_price | money }}</td>
+                    <td class="account-orders__action">
+                      <a class="account-orders__details" href="{{ order.customer_url }}">
+                        <span class="account-orders__details-icon" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+                        {{ section.settings.action_text | escape }}
+                      </a>
+                    </td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+          </div>
+          <p class="account-orders__empty" data-orders-empty hidden>{{ section.settings.empty_text | escape }}</p>
+        {%- else -%}
+          <p class="account-orders__empty">{{ section.settings.no_orders_text | escape }}</p>
+        {%- endif -%}
+      {%- elsif order_blocks.size > 0 -%}
         <div class="account-orders__scroll">
           <table class="account-orders__grid">
             <thead>
@@ -183,6 +269,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .account-dash__card {
@@ -384,6 +472,22 @@
     font-size: var(--text-sm);
     color: var(--color-text-muted);
     text-align: center;
+  }
+
+  .account-orders__gate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-4);
+    text-align: center;
+  }
+
+  .account-orders__gate-text {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
   }
 
   /* Kits */
@@ -654,6 +758,36 @@
 {
   "name": "t:general.account_dashboard",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
+    { "type": "checkbox", "id": "live_orders", "label": "t:sections.account_dashboard.live_orders", "info": "t:sections.account_dashboard.live_orders_info", "default": true },
     { "type": "header", "content": "t:sections.account_dashboard.group_orders" },
     { "type": "text", "id": "orders_title", "label": "t:sections.account_dashboard.orders_title", "default": "Recent Commercial Orders" },
     { "type": "textarea", "id": "orders_text", "label": "t:sections.account_dashboard.orders_text", "default": "Your latest purchase orders, invoices, and fulfillment status." },
@@ -664,6 +798,10 @@
     { "type": "text", "id": "col_status", "label": "t:sections.account_dashboard.col_status", "default": "Status" },
     { "type": "text", "id": "col_total", "label": "t:sections.account_dashboard.col_total", "default": "Total" },
     { "type": "text", "id": "col_action", "label": "t:sections.account_dashboard.col_action", "default": "Action" },
+    { "type": "text", "id": "action_text", "label": "t:sections.account_dashboard.action_text", "default": "Details" },
+    { "type": "text", "id": "login_text", "label": "t:sections.account_dashboard.login_text", "default": "Sign in to see your order history, tracking and invoices." },
+    { "type": "text", "id": "login_button_text", "label": "t:sections.account_dashboard.login_button_text", "default": "Sign in" },
+    { "type": "text", "id": "no_orders_text", "label": "t:sections.account_dashboard.no_orders_text", "default": "No orders yet." },
     { "type": "header", "content": "t:sections.account_dashboard.group_kits" },
     { "type": "text", "id": "kits_title", "label": "t:sections.account_dashboard.kits_title", "default": "Frequent Shop Reorder Kits" },
     { "type": "textarea", "id": "kits_text", "label": "t:sections.account_dashboard.kits_text", "default": "Your go-to cases and kits, ready to reorder in one click." },

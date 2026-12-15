@@ -2,7 +2,7 @@
   Contact page header: breadcrumb, eyebrow badge, title and intro copy.
 {% endcomment %}
 
-<div class="contact-header">
+<div class="contact-header {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <nav class="contact-header__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
     <ol class="contact-header__breadcrumb-list">
       <li>
@@ -28,7 +28,8 @@
 
 {% stylesheet %}
   .contact-header {
-    padding-block: var(--section-spacing) var(--space-8);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .contact-header__breadcrumb-list {
@@ -118,6 +119,35 @@
 {
   "name": "t:general.contact_header",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "eyebrow", "label": "t:sections.contact.eyebrow", "default": "CUSTOMER SUPPORT" },
     { "type": "text", "id": "title", "label": "t:sections.contact.title", "default": "Contact Apex Auto Parts" },
     { "type": "textarea", "id": "text", "label": "t:sections.contact.text", "default": "Have a VIN fitment question, need a core return label, or setting up a commercial fleet account? Connect directly with our ASE-certified parts specialists—no automated phone trees." }

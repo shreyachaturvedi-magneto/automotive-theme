@@ -9,7 +9,7 @@
   assign windows = section.settings.windows | newline_to_br | split: '<br />'
 -%}
 
-<div class="experts-callback">
+<div class="experts-callback {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <div class="experts-callback__card experts-callback__card--form">
     <div class="experts-callback__head">
       <h2 class="experts-callback__title">{{ section.settings.form_title | escape }}</h2>
@@ -129,7 +129,8 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--space-6);
-    padding-block-end: var(--space-8);
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
+    padding-block-start: var(--ss-top, var(--section-spacing));
   }
 
   .experts-callback__card {
@@ -385,6 +386,35 @@
 {
   "name": "t:general.experts_callback",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "form_title", "label": "t:sections.experts.form_title", "default": "Request a 15-Min Tech Callback" },
     { "type": "text", "id": "form_hint", "label": "t:sections.experts.form_hint", "default": "Share your vehicle and part question—an ASE specialist will call you with verified SKUs." },
     { "type": "text", "id": "category_label", "label": "t:sections.experts.category_label", "default": "System / Category" },

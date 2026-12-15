@@ -6,7 +6,7 @@
   assign hero_image = section.settings.hero_image
 -%}
 
-<div class="about-hero">
+<div class="about-hero {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <nav class="about-hero__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
     <ol class="about-hero__breadcrumb-list">
       <li>
@@ -65,7 +65,8 @@
 
 {% stylesheet %}
   .about-hero {
-    padding-block: var(--section-spacing);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .about-hero__breadcrumb-list {
@@ -293,6 +294,35 @@
 {
   "name": "t:general.about_hero",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "hero_eyebrow", "label": "t:sections.about.hero_eyebrow", "default": "OUR STORY" },
     { "type": "text", "id": "hero_title", "label": "t:sections.about.hero_title", "default": "Built for Technicians, Fleets & Dedicated Builders" },
     { "type": "textarea", "id": "hero_text", "label": "t:sections.about.hero_text", "default": "Apex Auto Parts started with a simple frustration: independent repair bays and weekend builders shouldn't have to gamble on counterfeit brake hardware or vague catalog fitment." },

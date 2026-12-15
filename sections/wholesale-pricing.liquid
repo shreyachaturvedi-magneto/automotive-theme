@@ -4,7 +4,7 @@
 
 {%- assign tier_blocks = section.blocks | where: 'type', 'tier' -%}
 
-<div class="wholesale-pricing">
+<div class="wholesale-pricing {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <div class="wholesale-pricing__head">
     <h2 class="wholesale-pricing__title">{{ section.settings.title | escape }}</h2>
     {%- if section.settings.text != blank -%}
@@ -52,6 +52,8 @@
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
     overflow: hidden;
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .wholesale-pricing__head {
@@ -157,6 +159,35 @@
 {
   "name": "t:general.wholesale_pricing",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "title", "label": "t:sections.wholesale_pricing.title", "default": "Sample Volume Pricing" },
     { "type": "textarea", "id": "text", "label": "t:sections.wholesale_pricing.text", "default": "Representative tiers for fast-moving SKUs. Final pricing is confirmed on your account." },
     { "type": "text", "id": "col_product", "label": "t:sections.wholesale_pricing.col_product", "default": "Product" },

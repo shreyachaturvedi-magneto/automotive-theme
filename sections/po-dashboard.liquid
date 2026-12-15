@@ -12,7 +12,7 @@
 
 <script src="{{ 'account-dashboard.js' | asset_url }}" defer></script>
 
-<div class="po-dash">
+<div class="po-dash {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <div class="po-dash__main">
     <div class="po-dash__card po-orders" data-account-orders>
       <div class="po-orders__head">
@@ -216,6 +216,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .po-dash__card {
@@ -804,6 +806,35 @@
 {
   "name": "t:general.po_dashboard",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "header", "content": "t:sections.po_dashboard.orders_header" },
     { "type": "text", "id": "orders_title", "label": "t:sections.po_dashboard.orders_title", "default": "Purchase Orders" },
     { "type": "textarea", "id": "orders_text", "label": "t:sections.po_dashboard.orders_text", "default": "Open and recent purchase orders for your account." },

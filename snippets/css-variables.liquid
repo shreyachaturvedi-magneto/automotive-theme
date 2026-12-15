@@ -22,6 +22,15 @@
     assign badge_sale_bg = 'var(--color-accent)'
     assign badge_sale_text = 'var(--color-on-accent)'
   endif
+
+  case settings.section_spacing
+    when 'compact'
+      assign section_spacing_token = 'var(--space-8)'
+    when 'spacious'
+      assign section_spacing_token = 'var(--space-16)'
+    else
+      assign section_spacing_token = 'var(--space-12)'
+  endcase
 -%}
 {% style %}
   {% # Loads all font variations with display: swap %}
@@ -83,7 +92,7 @@
     /* Layout (existing Skeleton settings kept) */
     --page-width: {{ settings.max_page_width }};
     --page-margin: {{ settings.min_page_margin }}px;
-    --section-spacing: {{ settings.section_spacing }}px;
+    --section-spacing: {{ section_spacing_token }};
     --header-height: 5rem;
     --bar-height: 2.25rem;
     --control-height: 2.75rem;

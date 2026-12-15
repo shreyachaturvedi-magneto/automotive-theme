@@ -2,7 +2,7 @@
   OEM lookup page: bulk SKU / parts counter callout banner.
 {% endcomment %}
 
-<div class="oem-counter">
+<div class="oem-counter {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <div class="oem-counter__info">
     <h2 class="oem-counter__title">{{ section.settings.title | escape }}</h2>
     {%- if section.settings.text != blank -%}
@@ -26,6 +26,8 @@
     flex-direction: column;
     gap: var(--space-4);
     padding: var(--space-4);
+    padding-block-start: var(--ss-top, var(--space-4));
+    padding-block-end: var(--ss-bottom, var(--space-4));
     background: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-md);
@@ -120,6 +122,35 @@
 {
   "name": "t:general.oem_counter",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "title", "label": "t:sections.oem_counter.title", "default": "Need more than one? Bulk SKU lookup" },
     { "type": "textarea", "id": "text", "label": "t:sections.oem_counter.text", "default": "Paste a full parts list or SKU sheet. Our counter team prices, cross-references, and reserves stock in one pass." },
     { "type": "text", "id": "secondary_text", "label": "t:sections.oem_counter.secondary_text", "default": "Quick Order by SKU" },

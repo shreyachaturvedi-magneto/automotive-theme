@@ -154,6 +154,28 @@ a {
   grid-column: 1 / -1;
 }
 
+/**
+ * Section spacing overrides. Sections add these classes via
+ * {% render 'section-spacing' %}; their stylesheets consume the variables as
+ * var(--ss-top, <fallback>) / var(--ss-bottom, <fallback>).
+ */
+.ss-top-none { --ss-top: 0; }
+.ss-top-small { --ss-top: var(--space-6); }
+.ss-top-medium { --ss-top: var(--space-8); }
+.ss-top-large { --ss-top: var(--space-12); }
+.ss-top-xlarge { --ss-top: var(--space-16); }
+.ss-bottom-none { --ss-bottom: 0; }
+.ss-bottom-small { --ss-bottom: var(--space-6); }
+.ss-bottom-medium { --ss-bottom: var(--space-8); }
+.ss-bottom-large { --ss-bottom: var(--space-12); }
+.ss-bottom-xlarge { --ss-bottom: var(--space-16); }
+
+/* Applies the section spacing vars for sections without their own stylesheet. */
+.ss-pad {
+  padding-block-start: var(--ss-top, var(--section-spacing));
+  padding-block-end: var(--ss-bottom, var(--section-spacing));
+}
+
 /** Badges & Cards */
 .card {
   border-radius: var(--radius-card);

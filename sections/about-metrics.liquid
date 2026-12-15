@@ -7,7 +7,7 @@
 -%}
 
 {%- if metric_blocks.size > 0 -%}
-  <ul class="about-metrics" role="list">
+  <ul class="about-metrics {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}" role="list">
     {%- for block in metric_blocks -%}
       <li class="about-metrics__item" {{ block.shopify_attributes }}>
         <p class="about-metrics__value{% if block.settings.highlight %} about-metrics__value--accent{% endif %}">{{ block.settings.value | escape }}</p>
@@ -26,7 +26,8 @@
     grid-template-columns: repeat(4, 1fr);
     gap: var(--space-4);
     margin: 0;
-    padding-block: var(--section-spacing);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
     list-style: none;
   }
 
@@ -83,7 +84,36 @@
 {% schema %}
 {
   "name": "t:general.about_metrics",
-  "settings": [],
+  "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    }
+],
   "blocks": [
     {
       "type": "metric",

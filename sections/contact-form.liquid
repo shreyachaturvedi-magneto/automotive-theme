@@ -8,7 +8,7 @@
   assign topics = section.settings.topics | newline_to_br | split: '<br />'
 -%}
 
-<div class="contact-form">
+<div class="contact-form {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <div class="contact-form__card contact-form__card--form">
     <div class="contact-form__head">
       <h2 class="contact-form__title">{{ section.settings.form_title | escape }}</h2>
@@ -133,7 +133,8 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--space-6);
-    padding-block-end: var(--space-8);
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
+    padding-block-start: var(--ss-top, var(--section-spacing));
   }
 
   .contact-form__card {
@@ -451,6 +452,35 @@
 {
   "name": "t:general.contact_form",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "form_title", "label": "t:sections.contact.form_title", "default": "Send a Message" },
     { "type": "text", "id": "form_hint", "label": "t:sections.contact.form_hint", "default": "Include your 17-digit VIN or order number for the fastest counter lookup." },
     { "type": "text", "id": "topic_label", "label": "t:sections.contact.topic_label", "default": "Inquiry Topic" },

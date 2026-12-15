@@ -13,7 +13,7 @@
   assign rating_count = product.metafields.reviews.rating_count.value
 -%}
 
-<div class="product-details" data-product-details>
+<div class="product-details {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}" data-product-details>
   <div class="product-details__tabs" role="tablist" aria-label="{{ 'product_details.tabs_label' | t }}">
     <button
       type="button"
@@ -185,7 +185,8 @@
 
 {% stylesheet %}
   .product-details {
-    margin-block-start: var(--section-spacing);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .product-details__tabs {
@@ -481,7 +482,36 @@
 {% schema %}
 {
   "name": "t:general.product_details",
-  "settings": [],
+  "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    }
+],
   "blocks": [
     {
       "type": "@app"

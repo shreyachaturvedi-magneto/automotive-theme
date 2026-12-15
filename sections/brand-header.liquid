@@ -2,7 +2,7 @@
   Shop by Brand header: breadcrumb, title, count chip, subtitle and quick filter.
 {% endcomment %}
 
-<div class="brand-header">
+<div class="brand-header {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <nav class="brand-header__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
     <ol class="brand-header__breadcrumb-list">
       <li>
@@ -47,7 +47,8 @@
 
 {% stylesheet %}
   .brand-header {
-    padding-block: var(--section-spacing) var(--space-8);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .brand-header__breadcrumb-list {
@@ -202,6 +203,35 @@
 {
   "name": "t:general.brand_header",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "title", "label": "t:sections.brand_header.title", "default": "Shop by Brand" },
     { "type": "text", "id": "count_badge", "label": "t:sections.brand_header.count_badge", "default": "40+ OEM PARTNERS" },
     { "type": "text", "id": "text", "label": "t:sections.brand_header.text", "default": "Factory-authorized lines for brakes, suspension, filtration, and performance—every SKU cross-referenced by our tech desk." },

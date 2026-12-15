@@ -3,8 +3,18 @@
 {% endcomment %}
 
 {%- assign metric_blocks = section.blocks | where: 'type', 'metric' -%}
+{%- assign month_key = 'now' | date: '%Y-%m' -%}
+{%- assign month_orders = 0 -%}
+{%- if customer -%}
+  {%- for order in customer.orders limit: 50 -%}
+    {%- assign order_month = order.created_at | date: '%Y-%m' -%}
+    {%- if order.cancelled_at == blank and order_month == month_key -%}
+      {%- assign month_orders = month_orders | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
 
-<div class="account-metrics">
+<div class="account-metrics {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   {%- for block in metric_blocks -%}
     <div class="account-metrics__card" {{ block.shopify_attributes }}>
       <div class="account-metrics__top">
@@ -26,7 +36,30 @@
           {%- endcase -%}
         </span>
       </div>
-      <span class="account-metrics__value">{{ block.settings.value | escape }}</span>
+      {%- liquid
+        assign metric_value = block.settings.value
+        case block.settings.source
+          when 'orders_count'
+            if customer
+              assign metric_value = customer.orders_count
+            else
+              assign metric_value = '—'
+            endif
+          when 'total_spent'
+            if customer
+              assign metric_value = customer.total_spent | money
+            else
+              assign metric_value = '—'
+            endif
+          when 'month_orders'
+            if customer
+              assign metric_value = month_orders
+            else
+              assign metric_value = '—'
+            endif
+        endcase
+      -%}
+      <span class="account-metrics__value">{{ metric_value | escape }}</span>
       {%- if block.settings.sub != blank -%}
         <span class="account-metrics__sub">{{ block.settings.sub | escape }}</span>
       {%- endif -%}
@@ -39,6 +72,8 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: var(--space-4);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .account-metrics__card {
@@ -102,7 +137,36 @@
 {% schema %}
 {
   "name": "t:general.account_metrics",
-  "settings": [],
+  "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    }
+],
   "blocks": [
     {
       "type": "metric",
@@ -116,6 +180,12 @@
           { "value": "headset", "label": "t:options.benefit_icon.headset" },
           { "value": "star", "label": "t:options.benefit_icon.star" },
           { "value": "wrench", "label": "t:options.benefit_icon.wrench" }
+        ]},
+        { "type" : "select", "id": "source", "label": "t:sections.account_metrics.metric_source", "default": "manual", "options": [
+          { "value": "manual", "label": "t:options.metric_source.manual" },
+          { "value": "orders_count", "label": "t:options.metric_source.orders_count" },
+          { "value": "total_spent", "label": "t:options.metric_source.total_spent" },
+          { "value": "month_orders", "label": "t:options.metric_source.month_orders" }
         ]},
         { "type": "text", "id": "value", "label": "t:sections.account_metrics.metric_value" },
         { "type": "text", "id": "sub", "label": "t:sections.account_metrics.metric_sub" }

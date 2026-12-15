@@ -2,7 +2,7 @@
   Wholesale page: application callout banner.
 {% endcomment %}
 
-<div class="wholesale-apply">
+<div class="wholesale-apply {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   <div class="wholesale-apply__info">
     <h2 class="wholesale-apply__title">{{ section.settings.title | escape }}</h2>
     {%- if section.settings.text != blank -%}
@@ -26,6 +26,8 @@
     flex-direction: column;
     gap: var(--space-4);
     padding: var(--space-4);
+    padding-block-start: var(--ss-top, var(--space-4));
+    padding-block-end: var(--ss-bottom, var(--space-4));
     background: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-md);
@@ -120,6 +122,35 @@
 {
   "name": "t:general.wholesale_apply",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "title", "label": "t:sections.wholesale_apply.title", "default": "Ready to open a wholesale account?" },
     { "type": "textarea", "id": "text", "label": "t:sections.wholesale_apply.text", "default": "Tell us your shop type and monthly volume. Most accounts are approved within one business day." },
     { "type": "text", "id": "secondary_text", "label": "t:sections.wholesale_apply.secondary_text", "default": "View Pricing Sheet" },

@@ -7,7 +7,7 @@
 
 {%- if section.blocks.size > 0 -%}
   <section
-    class="brands full-width{% if section.settings.direction == 'right' %} brands--reverse{% endif %}{% if section.settings.pause_hover %} brands--pause-hover{% endif %}"
+    class="brands full-width{% if section.settings.direction == 'right' %} brands--reverse{% endif %}{% if section.settings.pause_hover %} brands--pause-hover{% endif %} {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}"
     style="--brands-duration: {{ section.settings.speed }}s;"
   >
     <div class="brands__inner">
@@ -55,7 +55,8 @@
   .brands {
     background: var(--color-bg);
     border-block: var(--border-width) solid var(--color-border);
-    padding-block: var(--space-10);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .brands__inner {
@@ -202,6 +203,35 @@
 {
   "name": "t:sections.brands.name",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     {
       "type": "text",
       "id": "label",

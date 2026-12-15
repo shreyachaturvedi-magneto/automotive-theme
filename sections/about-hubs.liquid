@@ -8,7 +8,7 @@
   assign quality_image = section.settings.quality_image
 -%}
 
-<div class="about-hubs">
+<div class="about-hubs {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   {%- if hub_blocks.size > 0 -%}
     <div class="about-hubs__list">
       <div class="about-hubs__head">
@@ -75,7 +75,8 @@
     grid-template-columns: 1.35fr 1fr;
     gap: var(--space-4);
     align-items: stretch;
-    padding-block: var(--section-spacing);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .about-hubs__list,
@@ -280,6 +281,35 @@
 {
   "name": "t:general.about_hubs",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "hubs_eyebrow", "label": "t:sections.about.hubs_eyebrow", "default": "LOGISTICS NETWORK" },
     { "type": "text", "id": "hubs_title", "label": "t:sections.about.hubs_title", "default": "6 Regional Distribution Hubs" },
     { "type": "textarea", "id": "hubs_text", "label": "t:sections.about.hubs_text", "default": "Inventory is balanced daily across six climate-controlled facilities for rapid ground transit." },

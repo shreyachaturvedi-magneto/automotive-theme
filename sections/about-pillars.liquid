@@ -6,7 +6,7 @@
   assign pillar_blocks = section.blocks | where: 'type', 'pillar'
 -%}
 
-<div class="about-pillars">
+<div class="about-pillars {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
   {%- if pillar_blocks.size > 0 -%}
     <div class="about-pillars__head">
       <div class="about-pillars__head-text">
@@ -35,7 +35,8 @@
 
 {% stylesheet %}
   .about-pillars {
-    padding-block: var(--section-spacing);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
   }
 
   .about-pillars__head {
@@ -150,6 +151,35 @@
 {
   "name": "t:general.about_pillars",
   "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
     { "type": "text", "id": "pillars_eyebrow", "label": "t:sections.about.pillars_eyebrow", "default": "WHY APEX" },
     { "type": "text", "id": "pillars_title", "label": "t:sections.about.pillars_title", "default": "Built for the bay, not the browser" },
     { "type": "textarea", "id": "pillars_text", "label": "t:sections.about.pillars_text", "default": "Three commitments that show up in every order." }

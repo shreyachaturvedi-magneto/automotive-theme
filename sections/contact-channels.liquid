@@ -7,7 +7,7 @@
 -%}
 
 {%- if channel_blocks.size > 0 -%}
-  <div class="contact-channels">
+  <div class="contact-channels {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
     <ul class="contact-channels__list">
       {%- for block in channel_blocks -%}
         {%- liquid
@@ -50,7 +50,8 @@
 
 {% stylesheet %}
   .contact-channels {
-    padding-block-end: var(--space-8);
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
+    padding-block-start: var(--ss-top, var(--section-spacing));
   }
 
   .contact-channels__list {
@@ -180,6 +181,35 @@
       "type": "channel",
       "name": "t:sections.contact.channel",
       "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+
         { "type": "select", "id": "icon", "label": "t:sections.contact.channel_icon", "options": [
           { "value": "headset", "label": "t:sections.contact.icon_headset" },
           { "value": "package", "label": "t:sections.contact.icon_package" },
