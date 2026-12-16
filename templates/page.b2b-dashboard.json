@@ -1,0 +1,63 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "dashboard": {
+      "type": "b2b-dashboard",
+      "blocks": {
+        "metric_1": { "type": "metric", "settings": { "label": "Open Balance", "icon": "shield", "value": "$18,420.00", "sub": "of $25,000.00 Net-30 limit" } },
+        "metric_2": { "type": "metric", "settings": { "label": "Next Invoice", "icon": "package", "value": "$6,580.00", "sub": "Next invoice due Dec 30, 2026" } },
+        "metric_3": { "type": "metric", "settings": { "label": "This Month", "icon": "star", "value": "14", "sub": "$11,240.00 total monthly spend" } },
+        "metric_4": { "type": "metric", "settings": { "label": "Next Delivery", "icon": "truck", "value": "2", "sub": "Next delivery tomorrow by 10:30 AM" } },
+        "filter_all": { "type": "filter", "settings": { "label": "All", "key": "all" } },
+        "filter_processing": { "type": "filter", "settings": { "label": "Processing", "key": "processing" } },
+        "filter_shipped": { "type": "filter", "settings": { "label": "Shipped", "key": "shipped" } },
+        "order_1": { "type": "order", "settings": { "order_number": "ORD-88412", "po_number": "PO-2026-441", "date": "Dec 12", "status_key": "processing", "status_text": "Processing", "status_tone": "accent", "total": "$4,820.00" } },
+        "order_2": { "type": "order", "settings": { "order_number": "ORD-88350", "po_number": "PO-2026-438", "date": "Dec 10", "status_key": "processing", "status_text": "Processing", "status_tone": "accent", "total": "$2,140.50" } },
+        "order_3": { "type": "order", "settings": { "order_number": "ORD-88190", "po_number": "PO-2026-429", "date": "Dec 08", "status_key": "shipped", "status_text": "Shipped", "status_tone": "muted", "total": "$1,675.00" } },
+        "order_4": { "type": "order", "settings": { "order_number": "ORD-87945", "po_number": "PO-2026-412", "date": "Dec 05", "status_key": "shipped", "status_text": "Delivered", "status_tone": "muted", "total": "$3,905.25" } },
+        "kit_1": { "type": "kit", "settings": { "sku": "APX-BRK-4420", "name": "Heavy-Duty Ceramic Brake Pad Set", "text": "Case of 6 axle sets · In stock", "price": "$228.00" } },
+        "kit_2": { "type": "kit", "settings": { "sku": "APX-FLT-9108", "name": "OEM Spin-On Oil Filter (12-Pack)", "text": "Ford / GM fleet spec · In stock", "price": "$71.40" } },
+        "kit_3": { "type": "kit", "settings": { "sku": "APX-SUS-7730", "name": "Monotube Fleet Shock Pair", "text": "F-150 / Silverado 1500 · In stock", "price": "$186.00" } },
+        "info_1": { "type": "info", "settings": { "group": "primary", "label": "Primary Buyer", "value": "Marcus Vance · Parts Director" } },
+        "info_2": { "type": "info", "settings": { "group": "primary", "label": "Work Email", "value": "m.vance@lonestarfleet.com" } },
+        "info_3": { "type": "info", "settings": { "group": "primary", "label": "Direct Phone", "value": "(512) 555-0148" } },
+        "info_4": { "type": "info", "settings": { "group": "primary", "label": "Authorized Buyers", "value": "4 active team members" } },
+        "info_5": { "type": "info", "settings": { "group": "primary", "label": "Dedicated Account Rep", "value": "Elena Rostova · (800) 555-0199 ext. 214", "divider": true } },
+        "info_6": { "type": "info", "settings": { "group": "business", "label": "Legal Entity", "value": "Lone Star Fleet & Brake Service LLC" } },
+        "info_7": { "type": "info", "settings": { "group": "business", "label": "Federal EIN", "value": "74-XXXX892", "strong": true } },
+        "info_8": { "type": "info", "settings": { "group": "business", "label": "State Resale Permit", "value": "TX-1904822-EX (Valid thru Dec 2027)" } },
+        "info_9": { "type": "info", "settings": { "group": "business", "label": "Payment Terms", "value": "Net-30 Commercial Credit · PO Required" } },
+        "info_10": { "type": "info", "settings": { "group": "business", "label": "Primary Shipping Hub", "value": "Austin Central Bay, 4120 Industrial Blvd, Austin, TX 78744" } }
+      },
+      "block_order": [
+        "metric_1", "metric_2", "metric_3", "metric_4",
+        "filter_all", "filter_processing", "filter_shipped",
+        "order_1", "order_2", "order_3", "order_4",
+        "kit_1", "kit_2", "kit_3",
+        "info_1", "info_2", "info_3", "info_4", "info_5",
+        "info_6", "info_7", "info_8", "info_9", "info_10"
+      ],
+      "settings": {
+        "parent_label": "Wholesale",
+        "parent_url": "/pages/wholesale",
+        "title": "B2B Customer Dashboard",
+        "heading": "Good afternoon, Marcus",
+        "status_text": "NET-30 TERMS ACTIVE",
+        "meta_text": "ACCT #W-20841 · GOLD TIER",
+        "text": "Here's your commercial account at a glance—open balance, upcoming invoices, and this month's activity.",
+        "secondary_text": "Download Statement",
+        "primary_text": "Place Reorder",
+        "primary_url": "/pages/shop"
+      }
+    }
+  },
+  "order": ["dashboard"]
+}

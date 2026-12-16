@@ -1,0 +1,1150 @@
+{% comment %}
+  B2B customer dashboard (static sample data): overview, KPI cards, orders table with filters, reorder kits, account and business info cards. Renders block data only.
+{% endcomment %}
+
+{%- liquid
+  assign metric_blocks = section.blocks | where: 'type', 'metric'
+  assign filter_blocks = section.blocks | where: 'type', 'filter'
+  assign order_blocks = section.blocks | where: 'type', 'order'
+  assign kit_blocks = section.blocks | where: 'type', 'kit'
+-%}
+
+<script src="{{ 'account-dashboard.js' | asset_url }}" defer></script>
+
+<div class="b2b-dashboard {% render 'section-spacing', top: section.settings.spacing_top, bottom: section.settings.spacing_bottom %}">
+  <nav class="b2b-overview__breadcrumb" aria-label="{{ 'collection.breadcrumb_aria' | t }}">
+    <ol class="b2b-overview__breadcrumb-list">
+      <li>
+        <a href="{{ routes.root_url }}">{{ 'collection.breadcrumb_home' | t }}</a>
+      </li>
+      {%- if section.settings.parent_label != blank -%}
+        <li>
+          <a href="{{ section.settings.parent_url | default: routes.root_url }}">{{ section.settings.parent_label | escape }}</a>
+        </li>
+      {%- endif -%}
+      <li aria-current="page">{{ section.settings.title | default: page.title | escape }}</li>
+    </ol>
+  </nav>
+
+  <div class="b2b-overview__card">
+    <div class="b2b-overview__info">
+      <div class="b2b-overview__badges">
+        {%- if section.settings.status_text != blank -%}
+          <span class="b2b-overview__badge b2b-overview__badge--status">
+            <span class="b2b-overview__badge-icon" aria-hidden="true">{{ 'icon-check-circle.svg' | inline_asset_content }}</span>
+            {{ section.settings.status_text | escape }}
+          </span>
+        {%- endif -%}
+        {%- if section.settings.meta_text != blank -%}
+          <span class="b2b-overview__badge b2b-overview__badge--meta">{{ section.settings.meta_text | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.tier_text != blank -%}
+          <span class="b2b-overview__badge b2b-overview__badge--tier">{{ section.settings.tier_text | escape }}</span>
+        {%- endif -%}
+      </div>
+      <h1 class="b2b-overview__title">{{ section.settings.heading | escape }}</h1>
+      {%- if section.settings.text != blank -%}
+        <p class="b2b-overview__lead">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="b2b-overview__actions">
+      {%- if section.settings.secondary_text != blank -%}
+        <a class="b2b-overview__btn b2b-overview__btn--secondary" href="{{ section.settings.secondary_url | default: '/pages/account' }}">
+          <span class="b2b-overview__btn-icon" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+          {{ section.settings.secondary_text | escape }}
+        </a>
+      {%- endif -%}
+      {%- if section.settings.primary_text != blank -%}
+        <a class="b2b-overview__btn b2b-overview__btn--primary" href="{{ section.settings.primary_url | default: '/pages/shop' }}">
+          <span class="b2b-overview__btn-icon" aria-hidden="true">{{ 'icon-cart.svg' | inline_asset_content }}</span>
+          {{ section.settings.primary_text | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if metric_blocks.size > 0 -%}
+    <div class="b2b-metrics">
+      {%- for block in metric_blocks -%}
+        <div class="b2b-metrics__card" {{ block.shopify_attributes }}>
+          <div class="b2b-metrics__top">
+            <span class="b2b-metrics__label">{{ block.settings.label | escape }}</span>
+            <span class="b2b-metrics__icon" aria-hidden="true">
+              {%- case block.settings.icon -%}
+                {%- when 'shield' -%}
+                  {{- 'icon-shield-check.svg' | inline_asset_content -}}
+                {%- when 'truck' -%}
+                  {{- 'icon-truck.svg' | inline_asset_content -}}
+                {%- when 'headset' -%}
+                  {{- 'icon-headset.svg' | inline_asset_content -}}
+                {%- when 'star' -%}
+                  {{- 'icon-star.svg' | inline_asset_content -}}
+                {%- when 'wrench' -%}
+                  {{- 'icon-wrench.svg' | inline_asset_content -}}
+                {%- else -%}
+                  {{- 'icon-package.svg' | inline_asset_content -}}
+              {%- endcase -%}
+            </span>
+          </div>
+          <span class="b2b-metrics__value">{{ block.settings.value | escape }}</span>
+          {%- if block.settings.sub != blank -%}
+            <span class="b2b-metrics__sub">{{ block.settings.sub | escape }}</span>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  <div class="b2b-dashboard__grid">
+    <div class="b2b-dashboard__main">
+    <div class="b2b-dashboard__card b2b-orders" data-account-orders>
+      <div class="b2b-orders__head">
+        <div class="b2b-orders__head-text">
+          <h2 class="b2b-orders__title">{{ section.settings.orders_title | escape }}</h2>
+          {%- if section.settings.orders_text != blank -%}
+            <p class="b2b-orders__lead">{{ section.settings.orders_text | escape }}</p>
+          {%- endif -%}
+        </div>
+        {%- if filter_blocks.size > 0 -%}
+          <div class="b2b-orders__filters" role="group" aria-label="{{ section.settings.filters_label | escape }}">
+            {%- for block in filter_blocks -%}
+              <button
+                class="b2b-orders__filter"
+                type="button"
+                data-filter="{{ block.settings.key | default: 'all' | escape }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                {{ block.shopify_attributes }}
+              >{{ block.settings.label | escape }}</button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if order_blocks.size > 0 -%}
+        <div class="b2b-orders__scroll">
+          <table class="b2b-orders__grid">
+            <thead>
+              <tr>
+                <th scope="col">{{ section.settings.col_order | escape }}</th>
+                <th scope="col">{{ section.settings.col_date | escape }}</th>
+                <th scope="col">{{ section.settings.col_status | escape }}</th>
+                <th scope="col" class="b2b-orders__num">{{ section.settings.col_total | escape }}</th>
+                <th scope="col"><span class="visually-hidden">{{ section.settings.col_action | escape }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for block in order_blocks -%}
+                <tr data-status="{{ block.settings.status_key | default: 'all' | escape }}" {{ block.shopify_attributes }}>
+                  <td class="b2b-orders__order">
+                    <span class="b2b-orders__order-num">{{ block.settings.order_number | escape }}</span>
+                    {%- if block.settings.po_number != blank -%}
+                      <span class="b2b-orders__order-po">{{ block.settings.po_number | escape }}</span>
+                    {%- endif -%}
+                  </td>
+                  <td>{{ block.settings.date | escape }}</td>
+                  <td>
+                    {%- if block.settings.status_text != blank -%}
+                      <span class="b2b-orders__status b2b-orders__status--{{ block.settings.status_tone | default: 'muted' }}">
+                        <span class="b2b-orders__status-icon" aria-hidden="true">{{ 'icon-check-circle.svg' | inline_asset_content }}</span>
+                        {{ block.settings.status_text | escape }}
+                      </span>
+                    {%- endif -%}
+                  </td>
+                  <td class="b2b-orders__num">{{ block.settings.total | escape }}</td>
+                  <td class="b2b-orders__action">
+                    {%- if block.settings.link != blank -%}
+                      <a class="b2b-orders__details" href="{{ block.settings.link }}">
+                        <span class="b2b-orders__details-icon" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+                        {{ block.settings.action_text | escape }}
+                      </a>
+                    {%- endif -%}
+                  </td>
+                </tr>
+              {%- endfor -%}
+            </tbody>
+          </table>
+        </div>
+        <p class="b2b-orders__empty" data-orders-empty hidden>{{ section.settings.empty_text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if kit_blocks.size > 0 -%}
+      <div class="b2b-dashboard__card b2b-kits">
+        <div class="b2b-kits__head">
+          <div class="b2b-kits__head-text">
+            <h2 class="b2b-kits__title">{{ section.settings.kits_title | escape }}</h2>
+            {%- if section.settings.kits_text != blank -%}
+              <p class="b2b-kits__lead">{{ section.settings.kits_text | escape }}</p>
+            {%- endif -%}
+          </div>
+          {%- if section.settings.kits_link_text != blank -%}
+            <a class="b2b-kits__link" href="{{ section.settings.kits_link_url | default: routes.all_products_collection_url }}">{{ section.settings.kits_link_text | escape }}</a>
+          {%- endif -%}
+        </div>
+
+        <div class="b2b-kits__grid">
+          {%- for block in kit_blocks -%}
+            <div class="b2b-kits__kit" {{ block.shopify_attributes }}>
+              <div class="b2b-kits__kit-info">
+                {%- if block.settings.sku != blank -%}
+                  <span class="b2b-kits__kit-sku">{{ block.settings.sku | escape }}</span>
+                {%- endif -%}
+                <h3 class="b2b-kits__kit-name">{{ block.settings.name | escape }}</h3>
+                {%- if block.settings.text != blank -%}
+                  <p class="b2b-kits__kit-text">{{ block.settings.text | escape }}</p>
+                {%- endif -%}
+              </div>
+              <div class="b2b-kits__kit-foot">
+                <span class="b2b-kits__kit-price">{{ block.settings.price | escape }}</span>
+                {%- if block.settings.button_text != blank -%}
+                  <a class="b2b-kits__kit-btn" href="{{ block.settings.link | default: routes.all_products_collection_url }}">
+                    <span class="b2b-kits__kit-btn-icon" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+                    {{ block.settings.button_text | escape }}
+                  </a>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="b2b-dashboard__side">
+    {%- assign info_cards = 'primary,business' | split: ',' -%}
+    {%- for card in info_cards -%}
+      {%- assign row_count = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'info' and block.settings.group == card -%}
+          {%- assign row_count = row_count | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if row_count > 0 -%}
+        <div class="b2b-dashboard__card b2b-info">
+          <div class="b2b-info__head">
+            <div class="b2b-info__head-text">
+              <span class="b2b-info__icon" aria-hidden="true">
+                {%- if card == 'primary' -%}
+                  {{- 'icon-account.svg' | inline_asset_content -}}
+                {%- else -%}
+                  {{- 'icon-shield-check.svg' | inline_asset_content -}}
+                {%- endif -%}
+              </span>
+              <h2 class="b2b-info__title">
+                {%- if card == 'primary' -%}{{ section.settings.card_primary_title | escape }}{%- else -%}{{ section.settings.card_business_title | escape }}{%- endif -%}
+              </h2>
+            </div>
+            {%- assign edit_text = section.settings.card_primary_edit_text -%}
+            {%- assign edit_url = section.settings.card_primary_edit_url -%}
+            {%- if card == 'business' -%}
+              {%- assign edit_text = section.settings.card_business_edit_text -%}
+              {%- assign edit_url = section.settings.card_business_edit_url -%}
+            {%- endif -%}
+            {%- if edit_text != blank -%}
+              <a class="b2b-info__edit" href="{{ edit_url | default: routes.account_url }}">
+                <span class="b2b-info__edit-icon" aria-hidden="true">{{ 'icon-arrow-right.svg' | inline_asset_content }}</span>
+                {{ edit_text | escape }}
+              </a>
+            {%- endif -%}
+          </div>
+          <dl class="b2b-info__list">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'info' and block.settings.group == card -%}
+                <div class="b2b-info__item{% if block.settings.divider %} b2b-info__item--divider{% endif %}" {{ block.shopify_attributes }}>
+                  <dt class="b2b-info__term">{{ block.settings.label | escape }}</dt>
+                  <dd class="b2b-info__details{% if block.settings.strong %} b2b-info__details--strong{% endif %}">{{ block.settings.value | escape }}</dd>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </dl>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .b2b-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-block-start: var(--ss-top, var(--section-spacing));
+    padding-block-end: var(--ss-bottom, var(--section-spacing));
+  }
+
+  .b2b-dashboard__grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .b2b-dashboard__card {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .b2b-dashboard .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: calc(var(--border-width) * -1);
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Overview */
+  .b2b-overview__breadcrumb-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  .b2b-overview__breadcrumb-list li + li::before {
+    content: '/';
+    color: var(--color-text-muted);
+  }
+
+  .b2b-overview__breadcrumb-list a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .b2b-overview__breadcrumb-list a:hover {
+    text-decoration: underline;
+  }
+
+  .b2b-overview__breadcrumb-list [aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .b2b-overview__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .b2b-overview__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .b2b-overview__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .b2b-overview__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    white-space: nowrap;
+  }
+
+  .b2b-overview__badge--status {
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    color: var(--color-accent-text);
+  }
+
+  .b2b-overview__badge-icon svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .b2b-overview__badge--meta {
+    background: var(--color-surface-sunken);
+    color: var(--color-text-muted);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .b2b-overview__badge--tier {
+    background: var(--color-surface-sunken);
+    color: var(--color-text);
+  }
+
+  .b2b-overview__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .b2b-overview__lead {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .b2b-overview__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .b2b-overview__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .b2b-overview__btn-icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .b2b-overview__btn--secondary {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .b2b-overview__btn--secondary:hover {
+    border-color: var(--color-accent);
+  }
+
+  .b2b-overview__btn--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .b2b-overview__btn--primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  /* Metrics */
+  .b2b-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+  }
+
+  .b2b-metrics__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .b2b-metrics__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .b2b-metrics__label {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .b2b-metrics__icon {
+    display: inline-flex;
+    color: var(--color-accent-text);
+  }
+
+  .b2b-metrics__icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .b2b-metrics__value {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .b2b-metrics__sub {
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  /* Orders */
+  .b2b-orders__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .b2b-orders__head-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .b2b-orders__title,
+  .b2b-kits__title,
+  .b2b-info__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-normal);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .b2b-orders__lead,
+  .b2b-kits__lead {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .b2b-orders__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .b2b-orders__filter {
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-button);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .b2b-orders__filter[aria-pressed='true'] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .b2b-orders__filter:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  .b2b-orders__scroll {
+    overflow-x: auto;
+  }
+
+  .b2b-orders__grid {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    font-size: var(--text-xs);
+  }
+
+  .b2b-orders__grid thead th {
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg);
+    border-bottom: var(--border-width) solid var(--color-border);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .b2b-orders__grid tbody td {
+    padding: var(--space-3) var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+    vertical-align: middle;
+    color: var(--color-text);
+  }
+
+  .b2b-orders__grid tbody tr:first-child td {
+    border-top: 0;
+  }
+
+  .b2b-orders__num {
+    text-align: right;
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+
+  .b2b-orders__order-num {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text);
+  }
+
+  .b2b-orders__order-po {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .b2b-orders__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    white-space: nowrap;
+  }
+
+  .b2b-orders__status-icon svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .b2b-orders__status--accent {
+    background: var(--color-surface-sunken);
+    border: var(--border-width) solid var(--color-border);
+    color: var(--color-accent-text);
+  }
+
+  .b2b-orders__status--muted {
+    background: var(--color-surface-sunken);
+    color: var(--color-text-muted);
+  }
+
+  .b2b-orders__action {
+    text-align: right;
+  }
+
+  .b2b-orders__details {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .b2b-orders__details:hover {
+    border-color: var(--color-accent);
+  }
+
+  .b2b-orders__details-icon svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .b2b-orders__empty {
+    margin: 0;
+    padding: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  /* Frequent reorders */
+  .b2b-kits {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .b2b-kits__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .b2b-kits__head-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .b2b-kits__link {
+    flex-shrink: 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-accent-text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .b2b-kits__link:hover {
+    text-decoration: underline;
+  }
+
+  .b2b-kits__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .b2b-kits__kit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .b2b-kits__kit-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .b2b-kits__kit-sku {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+  }
+
+  .b2b-kits__kit-name {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-normal);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .b2b-kits__kit-text {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
+  }
+
+  .b2b-kits__kit-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .b2b-kits__kit-price {
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .b2b-kits__kit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-accent);
+    border-radius: var(--radius-button);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-on-accent);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .b2b-kits__kit-btn:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .b2b-kits__kit-btn-icon svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  /* Info cards */
+  .b2b-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .b2b-info__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .b2b-info__head-text {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .b2b-info__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-accent-text);
+  }
+
+  .b2b-info__icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .b2b-info__edit {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-shrink: 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--color-accent-text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .b2b-info__edit:hover {
+    text-decoration: underline;
+  }
+
+  .b2b-info__edit-icon svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .b2b-info__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .b2b-info__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .b2b-info__item--divider {
+    padding-top: var(--space-3);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .b2b-info__term {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .b2b-info__details {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+    color: var(--color-text);
+  }
+
+  .b2b-info__details--strong {
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .b2b-dashboard a:focus-visible,
+  .b2b-orders__details:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-width);
+  }
+
+  @media (min-width: 48rem) {
+    .b2b-overview__card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-6);
+    }
+
+    .b2b-overview__info {
+      flex: 1;
+    }
+
+    .b2b-overview__title {
+      font-size: var(--text-2xl);
+    }
+
+    .b2b-metrics {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .b2b-dashboard__grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      align-items: start;
+      gap: var(--space-6);
+    }
+
+    .b2b-dashboard__main,
+    .b2b-dashboard__side {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+      min-width: 0;
+    }
+
+    .b2b-orders__head {
+      padding: var(--space-4);
+    }
+
+    .b2b-kits__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .b2b-overview__btn {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.b2b_dashboard",
+  "settings": [
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "default", "label": "t:options.spacing.default" },
+        { "value": "none", "label": "t:options.spacing.none" },
+        { "value": "small", "label": "t:options.spacing.small" },
+        { "value": "medium", "label": "t:options.spacing.medium" },
+        { "value": "large", "label": "t:options.spacing.large" },
+        { "value": "xlarge", "label": "t:options.spacing.xlarge" }
+      ],
+      "default": "default"
+    },
+    { "type": "text", "id": "parent_label", "label": "t:sections.account_header.parent_label", "default": "Wholesale" },
+    { "type": "url", "id": "parent_url", "label": "t:sections.account_header.parent_url" },
+    { "type": "text", "id": "title", "label": "t:sections.account_header.heading", "default": "B2B Customer Dashboard" },
+    { "type": "text", "id": "heading", "label": "t:sections.account_header.heading", "default": "Good afternoon, Marcus" },
+    { "type": "text", "id": "status_text", "label": "t:sections.account_header.status_text", "default": "NET-30 TERMS ACTIVE" },
+    { "type": "text", "id": "meta_text", "label": "t:sections.account_header.meta_text", "default": "ACCT #W-20841 · GOLD TIER" },
+    { "type": "text", "id": "tier_text", "label": "t:sections.account_header.tier_text" },
+    { "type": "textarea", "id": "text", "label": "t:sections.account_header.text", "default": "Here's your commercial account at a glance—open balance, upcoming invoices, and this month's activity." },
+    { "type": "text", "id": "secondary_text", "label": "t:sections.account_header.secondary_text", "default": "Download Statement" },
+    { "type": "url", "id": "secondary_url", "label": "t:sections.account_header.secondary_url" },
+    { "type": "text", "id": "primary_text", "label": "t:sections.account_header.primary_text", "default": "Place Reorder" },
+    { "type": "url", "id": "primary_url", "label": "t:sections.account_header.primary_url" },
+    { "type": "header", "content": "t:sections.account_dashboard.group_orders" },
+    { "type": "text", "id": "orders_title", "label": "t:sections.account_dashboard.orders_title", "default": "Recent Commercial Orders" },
+    { "type": "textarea", "id": "orders_text", "label": "t:sections.account_dashboard.orders_text", "default": "Your latest purchase orders, invoices, and fulfillment status." },
+    { "type": "text", "id": "filters_label", "label": "t:sections.account_dashboard.filters_label", "default": "Filter orders by status" },
+    { "type": "text", "id": "empty_text", "label": "t:sections.account_dashboard.empty_text", "default": "No orders match this filter." },
+    { "type": "text", "id": "col_order", "label": "t:sections.account_dashboard.col_order", "default": "Order" },
+    { "type": "text", "id": "col_date", "label": "t:sections.account_dashboard.col_date", "default": "Date" },
+    { "type": "text", "id": "col_status", "label": "t:sections.account_dashboard.col_status", "default": "Status" },
+    { "type": "text", "id": "col_total", "label": "t:sections.account_dashboard.col_total", "default": "Total" },
+    { "type": "text", "id": "col_action", "label": "t:sections.account_dashboard.col_action", "default": "Action" },
+    { "type": "text", "id": "action_text", "label": "t:sections.account_dashboard.action_text", "default": "Details" },
+    { "type": "header", "content": "t:sections.account_dashboard.group_kits" },
+    { "type": "text", "id": "kits_title", "label": "t:sections.account_dashboard.kits_title", "default": "Frequent Shop Reorder Kits" },
+    { "type": "textarea", "id": "kits_text", "label": "t:sections.account_dashboard.kits_text", "default": "Your go-to cases and kits, ready to reorder in one click." },
+    { "type": "text", "id": "kits_link_text", "label": "t:sections.account_dashboard.kits_link_text", "default": "View all kits" },
+    { "type": "url", "id": "kits_link_url", "label": "t:sections.account_dashboard.kits_link_url" },
+    { "type": "header", "content": "t:sections.account_dashboard.group_cards" },
+    { "type": "text", "id": "card_primary_title", "label": "t:sections.account_dashboard.card_primary_title", "default": "Account Information" },
+    { "type": "text", "id": "card_primary_edit_text", "label": "t:sections.account_dashboard.card_edit_text", "default": "Edit" },
+    { "type": "url", "id": "card_primary_edit_url", "label": "t:sections.account_dashboard.card_edit_url" },
+    { "type": "text", "id": "card_business_title", "label": "t:sections.account_dashboard.card_business_title", "default": "Business Details & Tax Credentials" },
+    { "type": "text", "id": "card_business_edit_text", "label": "t:sections.account_dashboard.card_edit_text", "default": "Edit" },
+    { "type": "url", "id": "card_business_edit_url", "label": "t:sections.account_dashboard.card_edit_url" }
+  ],
+  "blocks": [
+    {
+      "type": "metric",
+      "name": "t:sections.account_metrics.metric",
+      "settings": [
+        { "type": "text", "id": "label", "label": "t:sections.account_metrics.metric_label" },
+        { "type": "select", "id": "icon", "label": "t:labels.icon", "default": "package", "options": [
+          { "value": "package", "label": "t:options.benefit_icon.package" },
+          { "value": "shield", "label": "t:options.benefit_icon.shield" },
+          { "value": "truck", "label": "t:options.benefit_icon.truck" },
+          { "value": "headset", "label": "t:options.benefit_icon.headset" },
+          { "value": "star", "label": "t:options.benefit_icon.star" },
+          { "value": "wrench", "label": "t:options.benefit_icon.wrench" }
+        ]},
+        { "type": "text", "id": "value", "label": "t:sections.account_metrics.metric_value" },
+        { "type": "text", "id": "sub", "label": "t:sections.account_metrics.metric_sub" }
+      ]
+    },
+    {
+      "type": "filter",
+      "name": "t:sections.account_dashboard.filter",
+      "settings": [
+        { "type": "text", "id": "label", "label": "t:sections.account_dashboard.filter_label" },
+        { "type": "text", "id": "key", "label": "t:sections.account_dashboard.filter_key", "info": "t:sections.account_dashboard.filter_key_info", "default": "all" }
+      ]
+    },
+    {
+      "type": "order",
+      "name": "t:sections.account_dashboard.order",
+      "settings": [
+        { "type": "text", "id": "order_number", "label": "t:sections.account_dashboard.order_number" },
+        { "type": "text", "id": "po_number", "label": "t:sections.account_dashboard.po_number" },
+        { "type": "text", "id": "date", "label": "t:sections.account_dashboard.order_date" },
+        { "type": "text", "id": "status_key", "label": "t:sections.account_dashboard.status_key", "info": "t:sections.account_dashboard.filter_key_info", "default": "all" },
+        { "type": "text", "id": "status_text", "label": "t:sections.account_dashboard.status_text" },
+        { "type": "select", "id": "status_tone", "label": "t:sections.account_dashboard.status_tone", "default": "muted", "options": [
+          { "value": "accent", "label": "t:sections.account_dashboard.tone_accent" },
+          { "value": "muted", "label": "t:sections.account_dashboard.tone_muted" }
+        ]},
+        { "type": "text", "id": "total", "label": "t:sections.account_dashboard.order_total", "default": "$0.00" },
+        { "type": "url", "id": "link", "label": "t:sections.account_dashboard.order_link" },
+        { "type": "text", "id": "action_text", "label": "t:sections.account_dashboard.action_text", "default": "Details" }
+      ]
+    },
+    {
+      "type": "kit",
+      "name": "t:sections.account_dashboard.kit",
+      "settings": [
+        { "type": "text", "id": "sku", "label": "t:sections.account_dashboard.kit_sku" },
+        { "type": "text", "id": "name", "label": "t:sections.account_dashboard.kit_name" },
+        { "type": "textarea", "id": "text", "label": "t:sections.account_dashboard.kit_text" },
+        { "type": "text", "id": "price", "label": "t:sections.account_dashboard.kit_price", "default": "$0.00" },
+        { "type": "url", "id": "link", "label": "t:sections.account_dashboard.kit_link" },
+        { "type": "text", "id": "button_text", "label": "t:sections.account_dashboard.kit_button", "default": "Reorder" }
+      ]
+    },
+    {
+      "type": "info",
+      "name": "t:sections.account_dashboard.info",
+      "settings": [
+        { "type": "select", "id": "group", "label": "t:sections.account_dashboard.info_group", "default": "primary", "options": [
+          { "value": "primary", "label": "t:sections.account_dashboard.info_group_primary" },
+          { "value": "business", "label": "t:sections.account_dashboard.info_group_business" }
+        ]},
+        { "type": "text", "id": "label", "label": "t:sections.account_dashboard.info_label" },
+        { "type": "text", "id": "value", "label": "t:sections.account_dashboard.info_value" },
+        { "type": "checkbox", "id": "strong", "label": "t:sections.account_dashboard.info_strong", "default": false },
+        { "type": "checkbox", "id": "divider", "label": "t:sections.account_dashboard.info_divider", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.b2b_dashboard",
+      "blocks": [
+        { "type": "metric", "settings": { "label": "Open Balance", "icon": "shield", "value": "$18,420.00", "sub": "of $25,000.00 Net-30 limit" } },
+        { "type": "metric", "settings": { "label": "Next Invoice", "icon": "package", "value": "$6,580.00", "sub": "Next invoice due Dec 30, 2026" } },
+        { "type": "metric", "settings": { "label": "This Month", "icon": "star", "value": "14", "sub": "$11,240.00 total monthly spend" } },
+        { "type": "metric", "settings": { "label": "Next Delivery", "icon": "truck", "value": "2", "sub": "Next delivery tomorrow by 10:30 AM" } },
+        { "type": "filter", "settings": { "label": "All", "key": "all" } },
+        { "type": "filter", "settings": { "label": "Processing", "key": "processing" } },
+        { "type": "filter", "settings": { "label": "Shipped", "key": "shipped" } },
+        { "type": "order", "settings": { "order_number": "ORD-88412", "po_number": "PO-2026-441", "date": "Dec 12", "status_key": "processing", "status_text": "Processing", "status_tone": "accent", "total": "$4,820.00" } },
+        { "type": "order", "settings": { "order_number": "ORD-88350", "po_number": "PO-2026-438", "date": "Dec 10", "status_key": "processing", "status_text": "Processing", "status_tone": "accent", "total": "$2,140.50" } },
+        { "type": "order", "settings": { "order_number": "ORD-88190", "po_number": "PO-2026-429", "date": "Dec 08", "status_key": "shipped", "status_text": "Shipped", "status_tone": "muted", "total": "$1,675.00" } },
+        { "type": "order", "settings": { "order_number": "ORD-87945", "po_number": "PO-2026-412", "date": "Dec 05", "status_key": "shipped", "status_text": "Delivered", "status_tone": "muted", "total": "$3,905.25" } },
+        { "type": "kit", "settings": { "sku": "APX-BRK-4420", "name": "Heavy-Duty Ceramic Brake Pad Set", "text": "Case of 6 axle sets · In stock", "price": "$228.00" } },
+        { "type": "kit", "settings": { "sku": "APX-FLT-9108", "name": "OEM Spin-On Oil Filter (12-Pack)", "text": "Ford / GM fleet spec · In stock", "price": "$71.40" } },
+        { "type": "kit", "settings": { "sku": "APX-SUS-7730", "name": "Monotube Fleet Shock Pair", "text": "F-150 / Silverado 1500 · In stock", "price": "$186.00" } },
+        { "type": "info", "settings": { "group": "primary", "label": "Primary Buyer", "value": "Marcus Vance · Parts Director" } },
+        { "type": "info", "settings": { "group": "primary", "label": "Work Email", "value": "m.vance@lonestarfleet.com" } },
+        { "type": "info", "settings": { "group": "primary", "label": "Direct Phone", "value": "(512) 555-0148" } },
+        { "type": "info", "settings": { "group": "primary", "label": "Authorized Buyers", "value": "4 active team members" } },
+        { "type": "info", "settings": { "group": "primary", "label": "Dedicated Account Rep", "value": "Elena Rostova · (800) 555-0199 ext. 214", "divider": true } },
+        { "type": "info", "settings": { "group": "business", "label": "Legal Entity", "value": "Lone Star Fleet & Brake Service LLC" } },
+        { "type": "info", "settings": { "group": "business", "label": "Federal EIN", "value": "74-XXXX892", "strong": true } },
+        { "type": "info", "settings": { "group": "business", "label": "State Resale Permit", "value": "TX-1904822-EX (Valid thru Dec 2027)" } },
+        { "type": "info", "settings": { "group": "business", "label": "Payment Terms", "value": "Net-30 Commercial Credit · PO Required" } },
+        { "type": "info", "settings": { "group": "business", "label": "Primary Shipping Hub", "value": "Austin Central Bay, 4120 Industrial Blvd, Austin, TX 78744" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
